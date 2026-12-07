@@ -39,6 +39,10 @@ const DOC_ROOT  = __DIR__ . '/..';
 const HOST      = '127.0.0.1';
 const PORT      = 8959;
 const STUB_PORT = 8960;
+// A second proxy with no ffmpeg of its own, whose "uploaded" binary is a file
+// the suite rewrites between requests to stage each bad-upload case.
+const BARE_PORT = 8972;
+const BARE_API  = 'http://' . HOST . ':' . BARE_PORT . '/app/proxys/vrata.php';
 const API       = 'http://' . HOST . ':' . PORT . '/app/proxys/vrata.php';
 const VRATA_KEY = 'test-vrata-key-123';
 
@@ -47,16 +51,38 @@ $GUEST_SID = str_repeat('b', 64);
 
 $attemptsFile = __DIR__ . '/vrata-attempts.test.json';
 $stubLog      = __DIR__ . '/tuya-stub.test.log';
-// Never the real views/vrata/frame/shots: publishing prunes to the newest few.
+// Never the real views/vrata/frame/shots: publishing prunes to the newest one.
 $shotsDir     = __DIR__ . '/vrata-shots.test';
+$scenarioFile = __DIR__ . '/tuya-stub-scenario.test.txt';
+$fakeBin      = __DIR__ . '/vrata-fake-ffmpeg.test';
 
-/** A runnable ffmpeg, or null. The decode test needs one; nothing else does. */
+/** A runnable ffmpeg, or null. The capture tests need one; nothing else does. */
 function vrataTestFfmpeg(): ?string
 {
+    $env = getenv('FFMPEG_BIN');
+    if (is_string($env) && $env !== '' && is_executable($env)) return $env;
     foreach ([DOC_ROOT . '/app/bin/ffmpeg', '/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg'] as $p) {
         if (is_executable($p)) return $p;
     }
+    if (PHP_OS_FAMILY === 'Windows') {
+        exec('where ffmpeg 2>NUL', $out, $code);
+        if ($code === 0 && isset($out[0]) && is_executable(trim($out[0]))) return trim($out[0]);
+    }
     return null;
+}
+
+function setScenario(?string $word): void
+{
+    global $scenarioFile;
+    if ($word === null) @unlink($scenarioFile);
+    else file_put_contents($scenarioFile, $word);
+}
+
+/** Published stills on disk right now. */
+function shotsOnDisk(): array
+{
+    global $shotsDir;
+    return glob($shotsDir . '/shot-*.jpg') ?: [];
 }
 
 $passed = 0;
@@ -89,8 +115,7 @@ function request(string $method, string $url, ?string $sid = null, ?string $cont
         $opts['http']['content'] = $content;
     }
     if ($headers) $opts['http']['header'] = implode("\r\n", $headers);
-    $raw = @file_get_contents($url, false, stream_context_create($opts));
-    $status = 0;
+    $raw = @file_get_contents($url, false, stream_context_create($opts));    $status = 0;
     foreach ($http_response_header ?? [] as $h) {
         if (preg_match('#^HTTP/\S+\s+(\d{3})#', $h, $m)) {
             $status = (int) $m[1];
@@ -156,18 +181,22 @@ if ($adminId === 0 || $guestId === 0) {
 $pdo->prepare('DELETE FROM user_project_roles WHERE user_id = ? AND project_id = ?')
     ->execute([$guestId, $projectId]);
 
-register_shutdown_function(function () use ($pdo, $guestId, $projectId, $attemptsFile, $shotsDir) {
+register_shutdown_function(function () use ($pdo, $guestId, $projectId, $attemptsFile, $shotsDir, $fakeBin) {
+    @unlink($fakeBin);
     $pdo->prepare('DELETE FROM user_project_roles WHERE user_id = ? AND project_id = ?')
         ->execute([$guestId, $projectId]);
     @unlink($attemptsFile);
-    foreach (glob($shotsDir . '/*') ?: [] as $f) {
+    // glob('*') skips dotfiles, and the proxy keeps .lock and .capture-* there.
+    foreach (array_merge(glob($shotsDir . '/*') ?: [], glob($shotsDir . '/.[!.]*') ?: []) as $f) {
         @unlink($f);
     }
     @rmdir($shotsDir);
+    setScenario(null);
     clearStubLog();
 });
 
 @unlink($attemptsFile);
+setScenario(null);
 clearStubLog();
 
 // ------------------------------------------------------------------
@@ -176,8 +205,9 @@ clearStubLog();
 
 $nullDev = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
 $commonEnv = [
-    'PATH'          => getenv('PATH') ?: '/usr/bin:/bin',
-    'TUYA_STUB_LOG' => $stubLog,
+    'PATH'               => getenv('PATH') ?: '/usr/bin:/bin',
+    'TUYA_STUB_LOG'      => $stubLog,
+    'TUYA_STUB_SCENARIO' => $scenarioFile,
 ];
 if (PHP_OS_FAMILY === 'Windows') {
     $commonEnv['SystemRoot'] = getenv('SystemRoot') ?: 'C:\\Windows';
@@ -204,9 +234,18 @@ $proxyEnv = $commonEnv + [
     'TUYA_CAMERA_ID' => 'stub-camera',
     'TUYA_BASE_URL'  => 'http://' . HOST . ':' . STUB_PORT . '/tests/fixtures/tuya-stub.php',
 ];
+if (($ffmpegForTests = vrataTestFfmpeg()) !== null) {
+    $proxyEnv['FFMPEG_BIN'] = $ffmpegForTests;
+}
+
+// No FFMPEG_BIN and a PATH with no ffmpeg on it, so the planted file is the
+// only ffmpeg in play (the hard-coded /usr/bin fallbacks aside, see below).
+$bareEnv = array_diff_key($proxyEnv, ['FFMPEG_BIN' => 1]);
+$bareEnv['VRATA_FFMPEG_BUNDLED'] = $fakeBin;
+$bareEnv['PATH'] = PHP_OS_FAMILY === 'Windows' ? (getenv('SystemRoot') ?: 'C:\\Windows') : '/nonexistent';
 
 $servers = [];
-foreach ([[PORT, $proxyEnv], [STUB_PORT, $commonEnv]] as [$port, $env]) {
+foreach ([[PORT, $proxyEnv], [STUB_PORT, $commonEnv], [BARE_PORT, $bareEnv]] as [$port, $env]) {
     $servers[] = proc_open(
         [PHP_BIN, '-d', 'variables_order=EGPCS', '-S', HOST . ':' . $port, '-t', DOC_ROOT],
         [1 => ['file', $nullDev, 'w'], 2 => ['file', $nullDev, 'w']],
@@ -224,7 +263,7 @@ register_shutdown_function(function () use ($servers) {
     }
 });
 
-foreach ([PORT, STUB_PORT] as $port) {
+foreach ([PORT, STUB_PORT, BARE_PORT] as $port) {
     $ready = false;
     for ($i = 0; $i < 50; $i++) {
         $sock = @fsockopen(HOST, $port, $errno, $errstr, 0.2);
@@ -304,17 +343,39 @@ clearStubLog();
 $res = postJson(API, ['key' => VRATA_KEY, 'action' => 'stream']);
 check('stream with key is 200', $res['status'] === 200, "got {$res['status']} " . json_encode($res['body']));
 check('stream returns the HLS url', str_ends_with($res['body']['url'] ?? '', '/hls/cam.m3u8'), json_encode($res['body']));
+$calls = stubCalls();
+check('stream allocates type hls (the live page plays it in the browser)',
+    str_contains((string) ($calls[1]['body'] ?? ''), '"hls"'), json_encode($calls));
 
-// The capture pipeline end to end against the stub's HLS tree: curl walks
-// master playlist -> media playlist -> relative segment URI, and ffmpeg only
-// decodes the file that lands on disk. Skipped where there is no ffmpeg,
-// which is a local-environment fact, not a failure of the proxy.
+/** The type the proxy asked Tuya to allocate on its last stream call. */
+function allocatedTypes(): array
+{
+    $types = [];
+    foreach (stubCalls() as $c) {
+        if (str_contains((string) $c['path'], '/stream/')) {
+            $types[] = json_decode((string) $c['body'], true)['type'] ?? null;
+        }
+    }
+    return $types;
+}
+
+// The capture pipeline end to end: the proxy allocates an RTSP stream (on
+// prod that is rtsps:// on 443, the one stream port the egress firewall
+// allows) and ffmpeg pulls one frame from it over the network. The stub
+// answers with an http URL to a short clip, since PHP cannot serve RTSP.
+// Skipped where there is no ffmpeg, which is a local-environment fact, not a
+// failure of the proxy.
 if (vrataTestFfmpeg() === null) {
     echo "  ..  snapshot pipeline skipped (no ffmpeg on this machine)\n";
 } else {
     clearStubLog();
     $res = postJson(API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
     check('snapshot with key is 200', $res['status'] === 200, "got {$res['status']} " . json_encode($res['body']));
+    check('snapshot allocates type rtsp, never hls (8080 is blocked on prod)',
+        allocatedTypes() === ['rtsp'], json_encode(allocatedTypes()));
+    check('ffmpeg pulled the stream itself',
+        count(array_filter(array_column(stubCalls(), 'path'), fn($p) => str_contains((string) $p, '/media/cam.ts'))) >= 1,
+        json_encode(array_column(stubCalls(), 'path')));
 
     $file = $res['body']['file'] ?? '';
     check('snapshot returns a random shot filename',
@@ -327,13 +388,130 @@ if (vrataTestFfmpeg() === null) {
         is_file($onDisk) && str_starts_with((string) file_get_contents($onDisk), "\xFF\xD8\xFF"),
         is_file($onDisk) ? bin2hex(substr((string) file_get_contents($onDisk), 0, 3)) : 'missing');
 
-    // The segment must have been pulled by curl, not by ffmpeg reaching out.
-    $paths = array_column(stubCalls(), 'path');
-    check('snapshot fetched master, media and segment',
-        count(array_filter($paths, fn($p) => str_contains((string) $p, '/hls/cam.m3u8'))) === 1
-        && count(array_filter($paths, fn($p) => str_contains((string) $p, '/hls/media.m3u8'))) === 1
-        && count(array_filter($paths, fn($p) => str_contains((string) $p, '/hls/seg1.ts'))) === 1,
-        json_encode($paths));
+    // A second capture replaces the first: one still on disk, under a new name.
+    $res2 = postJson(API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
+    $file2 = $res2['body']['file'] ?? '';
+    check('second snapshot is 200 under a new name',
+        $res2['status'] === 200 && $file2 !== '' && $file2 !== $file, json_encode($res2['body']));
+    check('only the newest still is kept',
+        array_map('basename', shotsOnDisk()) === [basename($file2)], json_encode(array_map('basename', shotsOnDisk())));
+    check('no temp capture file is left behind', (glob($shotsDir . '/.capture-*') ?: []) === [],
+        json_encode(glob($shotsDir . '/.capture-*')));
+
+    // A dead stream fails as capture_failed, keeps the last good still, and
+    // never echoes the signed stream URL from ffmpeg's error output.
+    setScenario('broken');
+    $res = postJson(API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
+    setScenario(null);
+    $raw = json_encode($res['body']);
+    check('dead stream is 502 capture_failed', $res['status'] === 502
+        && ($res['body']['error'] ?? '') === 'capture_failed', "got {$res['status']} $raw");
+    check('failure output does not leak the signed url',
+        !str_contains($raw, 'stub-secret-signature') && !str_contains($raw, 'missing.ts'), $raw);
+    // There is no shell on the host: the response is the whole diagnosis.
+    check('a dead stream is explained, not just reported',
+        ($res['body']['stage'] ?? '') === 'capture'
+        && ($res['body']['reason'] ?? '') === 'stream_not_found'
+        && ($res['body']['detail'] ?? '') !== '' && ($res['body']['hint'] ?? '') !== '', $raw);
+    check('a failed capture keeps the last good still',
+        array_map('basename', shotsOnDisk()) === [basename($file2)], json_encode(array_map('basename', shotsOnDisk())));
+
+    // ffmpeg's -i also reads local files; a non-stream URL must never reach it.
+    setScenario('file');
+    $res = postJson(API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
+    setScenario(null);
+    check('a file:// stream url is refused before ffmpeg runs',
+        $res['status'] === 502 && str_contains(json_encode($res['body']), 'refused stream scheme')
+        && ($res['body']['reason'] ?? '') === 'bad_stream_url',
+        "got {$res['status']} " . json_encode($res['body']));
+}
+
+// Tuya's own refusals carry its code and message plus what to do, and stop
+// before any capture is attempted.
+setScenario('token_denied');
+$res = postJson(API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
+check('a refused token says which setting to check',
+    $res['status'] === 502 && ($res['body']['error'] ?? '') === 'token_failed'
+    && ($res['body']['stage'] ?? '') === 'tuya'
+    && str_contains($res['body']['detail'] ?? '', '1004')
+    && str_contains($res['body']['hint'] ?? '', 'TUYA_SECRET'),
+    "got {$res['status']} " . json_encode($res['body']));
+// diag keeps going without Tuya: the local layers are still worth seeing.
+$res = postJson(API, ['key' => VRATA_KEY, 'action' => 'diag']);
+check('diag still reports the local layers when Tuya fails',
+    $res['status'] === 200 && ($res['body']['tuya']['ok'] ?? null) === false
+    && isset($res['body']['php']['exec'], $res['body']['storage']['writable'])
+    && ($res['body']['verdict']['ok'] ?? null) === false,
+    "got {$res['status']} " . json_encode($res['body']));
+setScenario('offline');
+$res = postJson(API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
+check('an offline camera is named as such',
+    $res['status'] === 502 && ($res['body']['error'] ?? '') === 'stream_failed'
+    && str_contains($res['body']['hint'] ?? '', 'offline'),
+    "got {$res['status']} " . json_encode($res['body']));
+setScenario(null);
+
+// Bad uploads of the ffmpeg binary, the likeliest way the first deploy goes
+// wrong. Each is caught from the file's header before anything runs it.
+$hostMachine = match (strtolower(php_uname('m'))) {
+    'x86_64', 'amd64'  => 62,
+    'aarch64', 'arm64' => 183,
+    default            => null,
+};
+/** A 64-byte ELF64 header for $machine whose section table ends at $tableEnd. */
+function fakeElf(int $machine, int $tableEnd): string
+{
+    $h = "\x7fELF" . chr(2) . chr(1) . chr(1) . str_repeat("\0", 9);
+    $h .= pack('v', 2) . pack('v', $machine) . pack('V', 1);
+    $h .= pack('P', 0) . pack('P', 64) . pack('P', $tableEnd - 64 * 10);
+    $h .= pack('V', 0) . pack('v', 64) . pack('v', 56) . pack('v', 0) . pack('v', 64) . pack('v', 10) . pack('v', 0);
+    return $h;
+}
+$plant = function (string $bytes) use ($fakeBin): void {
+    file_put_contents($fakeBin, $bytes);
+    @chmod($fakeBin, 0755);
+};
+$uploads = [
+    'a zip'               => ["PK\x03\x04" . str_repeat("\0", 200), 'ffmpeg_bad_binary', 'zip'],
+    'the .tar.xz'         => ["\xFD7zXZ\0" . str_repeat("\0", 200), 'ffmpeg_bad_binary', 'tar.xz'],
+    'a Windows .exe'      => ['MZ' . str_repeat("\0", 200), 'ffmpeg_bad_binary', 'Windows'],
+    'a cut-short upload'  => $hostMachine === null ? null
+        : [str_pad(fakeElf($hostMachine, 100000), 4096, "\0"), 'ffmpeg_truncated', 'should be 100000'],
+    'the wrong CPU build' => $hostMachine === null ? null
+        : [str_pad(fakeElf($hostMachine === 62 ? 183 : 62, 4096), 4096, "\0"), 'ffmpeg_wrong_arch', 'built for'],
+];
+// A system ffmpeg at a hard-coded path wins over a bad upload, so none of
+// this is reachable on such a machine.
+$systemFfmpeg = PHP_OS_FAMILY !== 'Windows'
+    && (is_executable('/usr/bin/ffmpeg') || is_executable('/usr/local/bin/ffmpeg') || is_executable('/opt/bin/ffmpeg'));
+if ($systemFfmpeg) {
+    echo "  SKIP  bad-upload checks: a system ffmpeg is installed\n";
+} else {
+    foreach ($uploads as $label => $case) {
+        if ($case === null) continue;
+        [$bytes, $error, $needle] = $case;
+        $plant($bytes);
+        $res = postJson(BARE_API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
+        check("an upload that is $label is named before it runs",
+            $res['status'] === 502 && ($res['body']['error'] ?? '') === $error
+            && str_contains($res['body']['detail'] ?? '', $needle) && ($res['body']['hint'] ?? '') !== '',
+            "got {$res['status']} " . json_encode($res['body']));
+    }
+
+    @unlink($fakeBin);
+    $res = postJson(BARE_API, ['key' => VRATA_KEY, 'action' => 'snapshot']);
+    check('no upload at all says where to put it',
+        $res['status'] === 502 && ($res['body']['error'] ?? '') === 'ffmpeg_missing'
+        && str_contains($res['body']['hint'] ?? '', 'app/bin/ffmpeg'),
+        "got {$res['status']} " . json_encode($res['body']));
+
+    $plant("PK\x03\x04" . str_repeat("\0", 200));
+    $res = postJson(BARE_API, ['key' => VRATA_KEY, 'action' => 'diag']);
+    check('diag puts a bad upload first in its verdict',
+        $res['status'] === 200 && ($res['body']['verdict']['reason'] ?? '') === 'ffmpeg_bad_binary'
+        && ($res['body']['bundled']['present'] ?? false) === true,
+        "got {$res['status']} " . json_encode($res['body']));
+    @unlink($fakeBin);
 }
 
 // The diagnostic action. It carries the same gate as everything else, and it
@@ -345,15 +523,17 @@ check('diag without key is 401', $res['status'] === 401, "got {$res['status']}")
 
 clearStubLog();
 $res = postJson(API, ['key' => VRATA_KEY, 'action' => 'diag']);
-check('diag with key is 200', $res['status'] === 200, "got {$res['status']} " . json_encode($res['body']));
+check('diag with key is 200', $res['status'] === 200, "got {$res['status']} " . json_encode($res['body']));check('diag diagnoses the rtsp stream', allocatedTypes() === ['rtsp'], json_encode(allocatedTypes()));
 check('diag reports the stream host', ($res['body']['host'] ?? '') === HOST, json_encode($res['body']));
-check('diag runs the real capture pipeline',
+check('diag probes the stream port', isset($res['body']['tcp'][(string) STUB_PORT]['ok']), json_encode($res['body']['tcp'] ?? null));
+check('diag runs a real capture',
     array_key_exists('stopped_at', $res['body']['capture'] ?? []), json_encode($res['body']['capture'] ?? null));
-check('diag probes a tcp port', isset($res['body']['tcp']['443']['ok']), json_encode($res['body']['tcp'] ?? null));
-check('diag reports the fetch attempt', isset($res['body']['fetch']['as_allocated']['errno']), json_encode($res['body']['fetch'] ?? null));
-check('diag reports ffmpeg', array_key_exists('bin', $res['body']['ffmpeg'] ?? []), json_encode($res['body']['ffmpeg'] ?? null));
+check('diag reports ffmpeg and its tls support',
+    array_key_exists('bin', $res['body']['ffmpeg'] ?? [])
+    && ($res['body']['ffmpeg']['bin'] === null || array_key_exists('tls', $res['body']['ffmpeg'])),
+    json_encode($res['body']['ffmpeg'] ?? null));
 // The allocated URL is signed: host and port may be reported, the URL never.
-check('diag does not leak the signed url', !str_contains(json_encode($res['body']), 'cam.m3u8'), json_encode($res['body']));
+check('diag does not leak the signed url', !str_contains(json_encode($res['body']), 'cam.ts'), json_encode($res['body']));
 
 $res = postJson(API, ['key' => VRATA_KEY, 'action' => 'reboot']);
 check('unknown action is 400', $res['status'] === 400, "got {$res['status']}");

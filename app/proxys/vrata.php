@@ -30,7 +30,9 @@ require_once __DIR__ . '/../config/auth.php';
 function vrata_respond(int $code, array $payload): never
 {
     http_response_code($code);
-    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    // Payloads can carry ffmpeg output and OS error strings, which are not
+    // always UTF-8; an encode failure would otherwise send an empty body.
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
     exit;
 }
 
@@ -39,6 +41,38 @@ function vrata_env(string $name): string
     $v = $_ENV[$name] ?? getenv($name);
     return is_string($v) ? $v : '';
 }
+
+/**
+ * Every failure names the layer that broke (`stage`), what happened there
+ * (`detail`) and what to do about it (`hint`). The host has no shell and no
+ * log we can read, so this response is the only diagnostic channel there is,
+ * and the frame page prints all three.
+ */
+function vrata_fail(int $code, string $error, string $stage, string $detail, string $hint, array $extra = []): never
+{
+    vrata_respond($code, ['error' => $error, 'stage' => $stage, 'detail' => $detail, 'hint' => $hint] + $extra);
+}
+
+// A fatal error (the host's time limit, a missing extension) would otherwise
+// end the request with an empty or HTML body, which the page could only call
+// "something went wrong". Turn it into the same JSON shape.
+register_shutdown_function(static function (): void {
+    $e = error_get_last();
+    if ($e === null || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) return;
+    if (!headers_sent()) {
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+    }
+    $limit = str_contains((string) $e['message'], 'Maximum execution time');
+    echo json_encode([
+        'error'  => $limit ? 'php_time_limit' : 'php_fatal',
+        'stage'  => 'php',
+        'detail' => vrata_redact((string) $e['message']) . ' (' . basename((string) $e['file']) . ':' . $e['line'] . ')',
+        'hint'   => $limit
+            ? 'PHP\'s max_execution_time (' . ini_get('max_execution_time') . ' s) ended the request while it waited on the camera. Raise it in the hosting panel\'s PHP settings.'
+            : 'PHP itself crashed; the detail is the error message.',
+    ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+});
 
 // ------------------------------------------------------------------
 //  Per-IP rate limiting for shared-key attempts (a file of timestamps)
@@ -114,13 +148,19 @@ function vrata_clear_failures(string $ip): void
 // ------------------------------------------------------------------
 //
 // The Tesla browser only paints <video>, and anything decoded from it, while
-// the car is in Park, so views/vrata/frame cannot touch the HLS feed itself.
-// It asks for a snapshot instead: ffmpeg pulls one frame here and writes it
-// under shots/ for the page to point a plain <img> at.
+// the car is in Park, so views/vrata/frame never touches the stream. It asks
+// for a snapshot instead: ffmpeg pulls one frame here and writes it under
+// shots/ for the page to point a plain <img> at, which loads in Drive.
 //
-// Each capture gets a fresh random name so the still is not sitting at a
-// guessable URL, and so the browser can never serve a stale cached copy. Only
-// the newest few are kept.
+// The frame comes from the camera's RTSP stream, not its HLS one. Tuya hands
+// out HLS (and FLV) on port 8080 and RTMP on 1935, which prod's egress
+// firewall refuses; RTSP comes back as rtsps:// on 443, which it allows.
+// RTSP also skips the ~6 s black 1080p placeholder Tuya puts at the head of
+// every HLS stream: its first frame is already the camera's real picture.
+//
+// Only the newest still is kept, under a fresh random name each time: never
+// at a guessable URL (it shows the inside of the garage), and never a name
+// the browser could have cached.
 
 /** Where published stills land. Overridable so tests never touch the real one. */
 function vrata_snapshot_dir(): string
@@ -131,14 +171,13 @@ function vrata_snapshot_dir(): string
         : __DIR__ . '/../../views/vrata/frame/shots';
 }
 
-const VRATA_SNAPSHOT_KEEP = 3;       // newest files to keep on disk
-const VRATA_SNAPSHOT_TRIES = 6;      // grabs before giving up on the warm-up
-const VRATA_SNAPSHOT_GAP = 3;        // seconds between grabs
-const VRATA_SNAPSHOT_TIMEOUT = 25;   // hard kill for one ffmpeg run
-const VRATA_SNAPSHOT_BUDGET = 45;    // total seconds of retrying
-const VRATA_BLANK_LUMA = 6;          // mean luma below this is the placeholder
+const VRATA_SNAPSHOT_TRIES = 3;      // grabs before accepting a black frame
+const VRATA_SNAPSHOT_GAP = 2;        // seconds between grabs
+const VRATA_SNAPSHOT_TIMEOUT = 20;   // hard kill for one ffmpeg run
+const VRATA_SNAPSHOT_BUDGET = 40;    // seconds after which no new grab starts
+const VRATA_IO_TIMEOUT_US = 10000000; // ffmpeg's own socket timeout, for hosts without `timeout`
+const VRATA_BLANK_LUMA = 6;          // mean luma below this counts as black
 const VRATA_PROBE_TIMEOUT = 3;       // seconds for one TCP reachability probe
-const VRATA_FETCH_TIMEOUT = 10;      // seconds for one playlist/segment fetch
 
 /** True when PHP is actually allowed to run external commands. */
 function vrata_exec_available(): bool
@@ -146,6 +185,30 @@ function vrata_exec_available(): bool
     if (!function_exists('exec')) return false;
     $disabled = array_map('trim', explode(',', (string) ini_get('disable_functions')));
     return !in_array('exec', $disabled, true);
+}
+
+/**
+ * Where a hand-uploaded ffmpeg lives: app/bin/ffmpeg in the site root.
+ * Overridable so the tests can plant broken uploads without touching it.
+ */
+function vrata_bundled_ffmpeg(): string
+{
+    $override = getenv('VRATA_FFMPEG_BUNDLED');
+    return is_string($override) && $override !== '' ? $override : dirname(__DIR__) . '/bin/ffmpeg';
+}
+
+/** A server path as seen from the site root, the way an SFTP client shows it. */
+function vrata_site_path(string $path): string
+{
+    $root = str_replace('\\', '/', dirname(__DIR__, 2));
+    // Fold "a/../" segments without realpath(), which fails on a missing path.
+    $parts = [];
+    foreach (explode('/', str_replace('\\', '/', $path)) as $i => $seg) {
+        if ($seg === '..' && $parts !== [] && end($parts) !== '') array_pop($parts);
+        elseif ($seg !== '.' && ($seg !== '' || $i === 0)) $parts[] = $seg;
+    }
+    $path = implode('/', $parts);
+    return str_starts_with($path, $root . '/') ? substr($path, strlen($root) + 1) : $path;
 }
 
 /**
@@ -161,17 +224,17 @@ function vrata_ffmpeg_bin(): ?string
     $resolved = true;
 
     // A configured path is preferred but still verified: an FFMPEG_BIN typo
-    // must not send us into the retry loop only to fail 15s later.
+    // must not send us into the retry loop only to fail later.
     $env = $_ENV['FFMPEG_BIN'] ?? getenv('FFMPEG_BIN');
     if (is_string($env) && $env !== '') {
-        if (str_contains($env, '/')) {
+        if (str_contains($env, '/') || str_contains($env, '\\')) {
             if (is_executable($env)) return $bin = $env;
         } elseif (($found = vrata_which($env)) !== null) {
             return $bin = $found;
         }
     }
 
-    $bundled = __DIR__ . '/../bin/ffmpeg';
+    $bundled = vrata_bundled_ffmpeg();
     if (is_file($bundled)) {
         // SFTP uploads usually drop the executable bit; restore it once.
         if (!is_executable($bundled)) @chmod($bundled, 0755);
@@ -192,7 +255,7 @@ function vrata_ffmpeg_bin(): ?string
 /** Resolves a bare command name on PATH, or null. */
 function vrata_which(string $name): ?string
 {
-    if (!vrata_exec_available()) return null;
+    if (!vrata_exec_available() || PHP_OS_FAMILY === 'Windows') return null;
     // No `env` wrapper: `command` is a shell builtin, so env would try to exec
     // a binary by that name and always report 127.
     exec('command -v ' . escapeshellarg($name) . ' 2>/dev/null', $out, $code);
@@ -217,9 +280,8 @@ function vrata_last_error(?array $set = null): array
  *
  * env: XAMPP exports LD_LIBRARY_PATH=/opt/lampp/lib, whose old libstdc++
  * breaks the system ffmpeg, so it is unset where possible.
- * timeout: ffmpeg must not keep reading the live playlist, it blocks
- * indefinitely waiting for the next segment and ignores TERM inside a TLS
- * read. -frames:v 1 normally returns in a second regardless.
+ * timeout: a stalled RTSP read must not hold the request forever.
+ * -frames:v 1 normally returns within a few seconds regardless.
  */
 function vrata_cmd_prefix(int $seconds): string
 {
@@ -233,35 +295,14 @@ function vrata_cmd_prefix(int $seconds): string
     return $prefix;
 }
 
-// ------------------------------------------------------------------
-//  Reaching the stream host at all
-// ------------------------------------------------------------------
-//
-// Tuya hands out stream URLs on port 8080, and plenty of managed hosts refuse
-// outbound connections to anything but 80/443. Observed on prod: the edge
-// also answers on 443 for some allocations, so the URL is worth retrying
-// there before giving up. vrata_probe is for the diag action only: a socket
-// that opens proves nothing on its own, since one has opened and then died
-// mid-HTTP here, so the capture path validates by content instead.
-
-/** @return array{ok:bool, errno:int, error:string, ms:int} */
-function vrata_probe(string $host, int $port): array
+/**
+ * Replaces every URL in ffmpeg's output with its scheme, host and port. The
+ * stream URL is signed (it is a credential), and ffmpeg echoes it in errors.
+ */
+function vrata_redact(string $line): string
 {
-    $t0 = microtime(true);
-    $errno = 0;
-    $errstr = '';
-    $sock = @stream_socket_client(
-        'tcp://' . $host . ':' . $port,
-        $errno,
-        $errstr,
-        VRATA_PROBE_TIMEOUT
-    );
-    $ms = (int) round((microtime(true) - $t0) * 1000);
-    if ($sock !== false) {
-        fclose($sock);
-        return ['ok' => true, 'errno' => 0, 'error' => '', 'ms' => $ms];
-    }
-    return ['ok' => false, 'errno' => $errno, 'error' => $errstr, 'ms' => $ms];
+    return (string) preg_replace_callback('#\b([a-z][a-z0-9+.-]*)://([^/\s:?]+)(:\d+)?\S*#i',
+        fn($m) => $m[1] . '://' . $m[2] . ($m[3] ?? '') . '/<redacted>', $line);
 }
 
 /** The port a URL actually connects on. */
@@ -269,277 +310,60 @@ function vrata_url_port(string $url): int
 {
     $p = parse_url($url);
     if (isset($p['port'])) return (int) $p['port'];
-    return ($p['scheme'] ?? 'https') === 'http' ? 80 : 443;
+    return match (strtolower($p['scheme'] ?? 'https')) {
+        'http' => 80,
+        'rtsp' => 554,
+        default => 443,   // https, rtsps
+    };
 }
 
 /**
- * The same URL moved to port 443, or null when it is already there. Some
- * Tuya stream edges answer HLS on both 8080 and 443; where they do, this is
- * the entire fix for a host that only allows standard ports out.
+ * Pulls one frame from a stream URL straight into $dest. Only the schemes a
+ * camera stream uses are accepted: the URL is Tuya's, but it still lands in
+ * ffmpeg's -i, which would otherwise read local files too.
  */
-function vrata_url_on_443(string $url): ?string
-{
-    $p = parse_url($url);
-    if (!is_array($p) || !isset($p['host']) || !isset($p['port'])) return null;
-    if ((int) $p['port'] === 443) return null;
-
-    return 'https://' . $p['host']
-        . ($p['path'] ?? '')
-        . (isset($p['query']) ? '?' . $p['query'] : '');
-}
-
-// ------------------------------------------------------------------
-//  Fetching HLS with curl, not with ffmpeg
-// ------------------------------------------------------------------
-//
-// ffmpeg's own HTTP client is the least reliable thing in this path: on prod
-// it has failed both with a refused connection (port 8080 blocked outbound)
-// and, once moved to 443, with "Error reading HTTP response: End of file".
-// PHP's curl is the host's own, with its CA store and proxy settings, and its
-// errno says what actually went wrong instead of a log line to scrape.
-//
-// So the split is: curl does every network read, ffmpeg only decodes a file
-// already on disk. That also makes a blocked port impossible to mistake for a
-// broken binary, because the two now fail in different functions.
-
-/** @return array{body:?string, http:int, errno:int, error:string} */
-function vrata_fetch(string $url, int $timeout = VRATA_FETCH_TIMEOUT): array
-{
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_CONNECTTIMEOUT => VRATA_PROBE_TIMEOUT,
-        CURLOPT_TIMEOUT        => $timeout,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_MAXREDIRS      => 3,
-    ]);
-    $body = curl_exec($ch);
-    $out = [
-        'body'  => is_string($body) && $body !== '' ? $body : null,
-        'http'  => (int) curl_getinfo($ch, CURLINFO_HTTP_CODE),
-        'errno' => curl_errno($ch),
-        'error' => curl_error($ch),
-    ];
-    curl_close($ch);
-    if ($out['http'] >= 400) $out['body'] = null;
-    return $out;
-}
-
-/** Resolves a playlist-relative URI against the playlist's own URL. */
-function vrata_resolve_url(string $base, string $ref): string
-{
-    if (preg_match('#^https?://#i', $ref)) return $ref;
-
-    $p = parse_url($base);
-    $root = ($p['scheme'] ?? 'https') . '://' . ($p['host'] ?? '')
-        . (isset($p['port']) ? ':' . $p['port'] : '');
-    if (str_starts_with($ref, '/')) return $root . $ref;
-
-    $dir = preg_replace('#/[^/]*$#', '/', $p['path'] ?? '/');
-    return $root . $dir . $ref;
-}
-
-/** Non-comment lines of a playlist, which are its URIs. */
-function vrata_playlist_uris(string $body): array
-{
-    $uris = [];
-    foreach (preg_split('/\R/', $body) ?: [] as $line) {
-        $line = trim($line);
-        if ($line !== '' && $line[0] !== '#') $uris[] = $line;
-    }
-    return $uris;
-}
-
-/**
- * Fetches the playlist this host can actually read, following one level of
- * master playlist, and falling back to port 443 when the allocated URL is
- * unreachable. Validated by content: a socket that opens but returns no
- * playlist is not a working stream, which a bare TCP probe cannot tell.
- *
- * @return array{url:?string, body:?string, tried:array<string, array>}
- */
-function vrata_open_playlist(string $url): array
-{
-    $tried = [];
-    foreach ([$url, vrata_url_on_443($url)] as $candidate) {
-        if ($candidate === null) continue;
-
-        $port = (string) vrata_url_port($candidate);
-        $res = vrata_fetch($candidate, VRATA_FETCH_TIMEOUT);
-        $tried[$port] = [
-            'http'  => $res['http'],
-            'errno' => $res['errno'],
-            'error' => $res['error'],
-            'bytes' => $res['body'] === null ? 0 : strlen($res['body']),
-        ];
-        if ($res['body'] === null || !str_starts_with(ltrim($res['body']), '#EXTM3U')) {
-            continue;
-        }
-
-        // A master playlist only lists other playlists; take the first variant.
-        if (str_contains($res['body'], '#EXT-X-STREAM-INF')) {
-            $uris = vrata_playlist_uris($res['body']);
-            if ($uris === []) continue;
-            $variant = vrata_resolve_url($candidate, $uris[0]);
-            $res = vrata_fetch($variant, VRATA_FETCH_TIMEOUT);
-            $tried[$port . '/variant'] = [
-                'http'  => $res['http'],
-                'errno' => $res['errno'],
-                'error' => $res['error'],
-                'bytes' => $res['body'] === null ? 0 : strlen($res['body']),
-            ];
-            if ($res['body'] === null) continue;
-            $candidate = $variant;
-        }
-
-        return ['url' => $candidate, 'body' => $res['body'], 'tried' => $tried];
-    }
-
-    return ['url' => null, 'body' => null, 'tried' => $tried];
-}
-
-/**
- * Fetches a URL, retrying on 443 when the allocated port is unreachable.
- * Playlists resolve their segments relatively, so those inherit whichever
- * port worked, but an absolute URI inside the playlist (the EXT-X-KEY is
- * one) still points at 8080 and needs the same fallback.
- */
-function vrata_fetch_maybe_443(string $url): array
-{
-    $res = vrata_fetch($url);
-    if ($res['body'] !== null) return $res;
-
-    $alt = vrata_url_on_443($url);
-    return $alt === null ? $res : vrata_fetch($alt);
-}
-
-/**
- * The AES-128 key and IV a playlist declares for its last segment.
- *
- * **Tuya encrypts every segment**, so this is the normal path, not an edge
- * case: without it the downloaded .ts is ciphertext and ffmpeg rejects it
- * with "Invalid data found when processing input". ffmpeg was doing this
- * itself back when it fetched the playlist.
- *
- * @return array{method:string, key:?string, iv:string}|null  null when in the clear
- */
-function vrata_playlist_key(string $base, string $body, int $sequence): ?array
-{
-    // Keys can rotate; the last declaration is the one covering the last
-    // segment, which is the one this code always picks.
-    if (!preg_match_all('/#EXT-X-KEY:([^\r\n]+)/', $body, $all)) return null;
-    $attrs = (string) end($all[1]);
-
-    $method = preg_match('/METHOD=([A-Za-z0-9-]+)/', $attrs, $m) ? $m[1] : 'NONE';
-    if ($method === 'NONE') return null;
-    if ($method !== 'AES-128' || !preg_match('/URI="([^"]+)"/', $attrs, $u)) {
-        return ['method' => $method, 'key' => null, 'iv' => ''];
-    }
-
-    $res = vrata_fetch_maybe_443(vrata_resolve_url($base, $u[1]));
-    if ($res['body'] === null || strlen($res['body']) !== 16) {
-        return ['method' => $method, 'key' => null, 'iv' => ''];
-    }
-
-    // An explicit IV wins; otherwise HLS uses the segment's media sequence
-    // number as a 16-byte big-endian counter.
-    $iv = preg_match('/IV=0x([0-9A-Fa-f]+)/', $attrs, $i)
-        ? (string) hex2bin(str_pad($i[1], 32, '0', STR_PAD_LEFT))
-        : pack('N4', 0, 0, 0, $sequence);
-
-    return ['method' => $method, 'key' => $res['body'], 'iv' => $iv];
-}
-
-/**
- * Writes the newest media segment of an open playlist to $dest, decrypted.
- * An fMP4 playlist needs its EXT-X-MAP init segment in front or the decoder
- * sees headerless fragments; a plain MPEG-TS one has no map and needs none.
- */
-function vrata_fetch_segment(array $playlist, string $dest): bool
-{
-    $body = (string) $playlist['body'];
-    $base = (string) $playlist['url'];
-
-    $uris = vrata_playlist_uris($body);
-    if ($uris === []) {
-        vrata_last_error(['code' => null, 'out' => ['playlist listed no segments']]);
-        return false;
-    }
-
-    $init = '';
-    if (preg_match('/#EXT-X-MAP:[^\r\n]*URI="([^"]+)"/', $body, $m)) {
-        $res = vrata_fetch_maybe_443(vrata_resolve_url($base, $m[1]));
-        if ($res['body'] === null) {
-            vrata_last_error(['code' => $res['errno'], 'out' => ['init segment: ' . $res['error']]]);
-            return false;
-        }
-        $init = $res['body'];
-    }
-
-    // Last URI is the most recent segment: the live edge, not the backlog.
-    $index = count($uris) - 1;
-    $seg = vrata_fetch_maybe_443(vrata_resolve_url($base, $uris[$index]));
-    if ($seg['body'] === null) {
-        vrata_last_error(['code' => $seg['errno'], 'out' => ['segment: ' . $seg['error']]]);
-        return false;
-    }
-    $bytes = $seg['body'];
-
-    $mediaSeq = preg_match('/#EXT-X-MEDIA-SEQUENCE:(\d+)/', $body, $s) ? (int) $s[1] : 0;
-    $crypt = vrata_playlist_key($base, $body, $mediaSeq + $index);
-    if ($crypt !== null) {
-        if ($crypt['key'] === null) {
-            vrata_last_error(['code' => null, 'out' => ['unusable ' . $crypt['method'] . ' key']]);
-            return false;
-        }
-        $plain = openssl_decrypt($bytes, 'aes-128-cbc', $crypt['key'], OPENSSL_RAW_DATA, $crypt['iv']);
-        if ($plain === false) {
-            // HLS specifies PKCS7, but not every packager pads; retry raw
-            // rather than fail on a segment that is merely unpadded.
-            $plain = openssl_decrypt(
-                $bytes,
-                'aes-128-cbc',
-                $crypt['key'],
-                OPENSSL_RAW_DATA | OPENSSL_ZERO_PADDING,
-                $crypt['iv']
-            );
-        }
-        if ($plain === false || $plain === '') {
-            vrata_last_error(['code' => null, 'out' => ['AES-128 decrypt failed']]);
-            return false;
-        }
-        $bytes = $plain;
-    }
-
-    // Not filesize(): the retry loop writes this same path repeatedly and the
-    // stat cache would answer for the previous attempt.
-    $written = @file_put_contents($dest, $init . $bytes);
-    return $written !== false && $written > 0;
-}
-
-/** Decodes a single frame out of an already-downloaded segment file. */
 function vrata_grab_frame(string $source, string $dest): bool
 {
     $ffmpeg = vrata_ffmpeg_bin();
     if ($ffmpeg === null || !vrata_exec_available()) return false;
 
+    $scheme = strtolower((string) parse_url($source, PHP_URL_SCHEME));
+    if (!in_array($scheme, ['rtsps', 'rtsp', 'https', 'http'], true)) {
+        vrata_last_error(['code' => null, 'out' => ['refused stream scheme: ' . $scheme], 'refused' => true]);
+        return false;
+    }
+    // Interleaved TCP: UDP would need inbound ports, which no host opens.
+    // ffmpeg's own socket timeout as well as the `timeout` wrapper: shared
+    // hosts often lack the wrapper, and a stalled read would then hang until
+    // the web server gave up, with no error to show for it.
+    $input = str_starts_with($scheme, 'rtsp')
+        ? ' -rtsp_transport tcp -timeout ' . VRATA_IO_TIMEOUT_US
+        : ' -rw_timeout ' . VRATA_IO_TIMEOUT_US;
+    $quiet = PHP_OS_FAMILY === 'Windows' ? '' : ' </dev/null';
+
     $cmd = vrata_cmd_prefix(VRATA_SNAPSHOT_TIMEOUT)
         . escapeshellarg($ffmpeg) . ' -y -loglevel error -nostdin'
-        . ' -i ' . escapeshellarg($source)
+        . $input . ' -i ' . escapeshellarg($source)
         . ' -frames:v 1 -update 1 -q:v 4 ' . escapeshellarg($dest)
-        . ' </dev/null 2>&1';
+        . $quiet . ' 2>&1';
     $out = [];
-    exec($cmd, $out, $code);
-    // The loop reuses $dest, so the cached size would be the previous frame's.
+    $code = -1;
+    if (@exec($cmd, $out, $code) === false) {
+        vrata_last_error(['code' => null, 'out' => ['exec() itself failed: the host would not start a process']]);
+        return false;
+    }
+    // Retries reuse $dest, so the cached size would be the previous frame's.
     clearstatcache(true, $dest);
     $ok = $code === 0 && is_file($dest) && filesize($dest) > 0;
     if (!$ok) {
-        vrata_last_error(['code' => $code, 'out' => array_slice($out, -4)]);
+        $tail = array_map('vrata_redact', array_slice($out, -4));
+        if ($code === 0) $tail[] = 'ffmpeg exited cleanly but wrote no image';
+        vrata_last_error(['code' => $code, 'out' => $tail]);
     }
     return $ok;
 }
 
-/** Mean luma 0-255 of a JPEG, or null if it can't be read. */
+/** Mean luma 0-255 of a JPEG, or null if it can't be read (no GD). */
 function vrata_mean_luma(string $file): ?float
 {
     if (!function_exists('imagecreatefromjpeg')) return null;
@@ -565,146 +389,284 @@ function vrata_mean_luma(string $file): ?float
     return $n > 0 ? $sum / $n : null;
 }
 
+/** The shape every ffmpeg-layer failure takes; see vrata_fail(). */
+function vrata_problem(string $error, string $detail, string $hint, array $extra = []): array
+{
+    return ['error' => $error, 'stage' => 'ffmpeg', 'detail' => $detail, 'hint' => $hint] + $extra;
+}
+
 /**
- * Grabs frames until the camera's black "waking up" placeholder gives way to
- * real picture, then publishes the still. Never returns.
+ * Checks that an uploaded file really is a runnable ffmpeg for this server,
+ * before running it turns every mistake into the same bare exit code. Reads
+ * only the 64-byte ELF header. Null when it looks right.
+ */
+function vrata_check_binary(string $file): ?array
+{
+    $where = vrata_site_path($file);
+    clearstatcache(true, $file);
+    $size = (int) @filesize($file);
+    $head = (string) @file_get_contents($file, false, null, 0, 64);
+    $reupload = 'Upload the Linux ffmpeg again: the single file named ffmpeg, about 146 MB, in binary mode.';
+
+    if (strlen($head) < 64) {
+        return vrata_problem('ffmpeg_bad_binary', "$where is only $size bytes, so it is not ffmpeg.", $reupload);
+    }
+    if (!str_starts_with($head, "\x7fELF")) {
+        $kind = match (true) {
+            str_starts_with($head, 'MZ')           => 'a Windows program (.exe)',
+            str_starts_with($head, "\xFD7zXZ")     => 'still the compressed .tar.xz download',
+            str_starts_with($head, 'PK')           => 'a zip archive',
+            str_starts_with($head, "\x1F\x8B")     => 'a .gz archive',
+            str_starts_with(ltrim($head), '<')     => 'an HTML page (a download that saved an error page)',
+            default                                => 'not a program at all',
+        };
+        return vrata_problem('ffmpeg_bad_binary', "$where is $kind, not a Linux program.", $reupload);
+    }
+
+    $machine = unpack('v', substr($head, 0x12, 2))[1];
+    $names = [62 => 'x86-64 (amd64)', 183 => 'ARM64', 3 => '32-bit x86', 40 => '32-bit ARM'];
+    $host = strtolower(php_uname('m'));
+    $want = match (true) {
+        in_array($host, ['x86_64', 'amd64'], true)  => 62,
+        in_array($host, ['aarch64', 'arm64'], true) => 183,
+        default                                     => null,
+    };
+    if (ord($head[4]) !== 2 || ($want !== null && $machine !== $want)) {
+        return vrata_problem('ffmpeg_wrong_arch',
+            "$where is built for " . ($names[$machine] ?? "machine type $machine") . ", but this server is $host.",
+            'Upload the ' . ($want === 183 ? 'linuxarm64' : 'linux64') . ' build instead.');
+    }
+
+    // The section table is the last thing in the file, so its end is the
+    // file's true length. Shorter means the upload stopped early, or went in
+    // text (ASCII) mode, which rewrites line-ending bytes inside the binary.
+    $shoff = unpack('P', substr($head, 0x28, 8))[1];
+    $need = $shoff + unpack('v', substr($head, 0x3A, 2))[1] * unpack('v', substr($head, 0x3C, 2))[1];
+    if ($shoff > 0 && $size < $need) {
+        return vrata_problem('ffmpeg_truncated',
+            "$where is $size bytes, but its own header says it should be $need: the upload was cut short or sent in text (ASCII) mode.",
+            'Upload it again in binary mode and wait for the transfer to finish completely.');
+    }
+    return null;
+}
+
+/** The reason this host cannot run ffmpeg at all, or null when it can. */
+function vrata_ffmpeg_problem(): ?array
+{
+    if (!vrata_exec_available()) {
+        $disabled = array_values(array_filter(array_map('trim', explode(',', (string) ini_get('disable_functions')))));
+        return vrata_problem('exec_disabled',
+            'PHP is not allowed to start programs on this host: exec() is '
+                . (function_exists('exec') ? 'listed in disable_functions (' . implode(', ', $disabled) . ').' : 'not available.'),
+            'Look for disable_functions in the hosting panel\'s PHP settings and remove exec from it. If the plan does not allow that, this server can never run ffmpeg and the capture has to happen somewhere else.');
+    }
+
+    $bin = vrata_ffmpeg_bin();
+    $bundled = vrata_bundled_ffmpeg();
+    // FFMPEG_BIN or a system ffmpeg won: the uploaded file is not in play.
+    if ($bin !== null && $bin !== $bundled) return null;
+
+    if (is_file($bundled)) {
+        if (($bad = vrata_check_binary($bundled)) !== null) return $bad;
+        if ($bin === $bundled) return null;
+        // The common SFTP case: the file arrived without its executable bit
+        // and PHP could not set it, usually because it belongs to another user.
+        $perms = substr(sprintf('%o', (int) @fileperms($bundled)), -4);
+        $who = function_exists('posix_geteuid')
+            ? ' (the file belongs to user ' . @fileowner($bundled) . ', PHP runs as user ' . posix_geteuid() . ')'
+            : '';
+        return vrata_problem('ffmpeg_not_executable',
+            vrata_site_path($bundled) . " is in place with permissions $perms, but PHP may not run it and could not change that itself$who.",
+            'In your SFTP client, right-click app/bin/ffmpeg, open Permissions and set 755 (owner read/write/execute, everyone else read/execute).');
+    }
+
+    return vrata_problem('ffmpeg_missing',
+        'There is no ffmpeg on this server: nothing at ' . vrata_site_path($bundled) . ', FFMPEG_BIN is not set, and none is installed system-wide.',
+        'Upload the Linux ffmpeg as app/bin/ffmpeg inside the site root (on this server: ' . $bundled . '). Create the bin folder if it is missing; the file name is exactly ffmpeg, with no extension.');
+}
+
+/**
+ * Turns one failed grab (exit code plus ffmpeg's last lines) into a reason a
+ * person can act on. `retry` says whether another attempt could go
+ * differently: a blocked port or a missing library will not.
+ *
+ * @return array{reason:string, detail:string, hint:string, retry:bool}
+ */
+function vrata_explain_grab(array $last): array
+{
+    $code = $last['code'];
+    $out = implode("\n", $last['out'] ?? []);
+    $tail = trim((string) end($last['out'])) ?: '(no output)';
+    $has = fn(string ...$needles) => array_reduce($needles, fn($c, $n) => $c || stripos($out, $n) !== false, false);
+    $why = fn(string $reason, string $detail, string $hint, bool $retry = false) =>
+        ['reason' => $reason, 'detail' => $detail, 'hint' => $hint, 'retry' => $retry];
+
+    if (!empty($last['refused'])) {
+        return $why('bad_stream_url', 'Tuya returned a stream address ffmpeg must not open (' . $tail . ').',
+            'Tuya changed what it hands out for an rtsp stream; send this to Claude.');
+    }
+    if ($code === null) {
+        return $why('exec_failed', $tail, 'The host refused to start ffmpeg as a process. Ask the host whether running programs from PHP is allowed on this plan.');
+    }
+    if ($has('GLIBC_', 'GLIBCXX_', 'CXXABI_')) {
+        return $why('ffmpeg_glibc', 'This server\'s system libraries are older than the ffmpeg build needs: ' . $tail,
+            'Tell Claude: a build for an older Linux (or a fully static one) is needed.');
+    }
+    if ($code === 126) {
+        return $why('ffmpeg_cannot_run', 'The system refused to execute ffmpeg (exit 126): ' . $tail,
+            'Usually the web space is mounted "noexec", so no uploaded program can run there. Ask the host whether programs may be run from your web space.');
+    }
+    if ($code === 127) {
+        return $why('ffmpeg_cannot_run', 'ffmpeg, a library it needs or a helper command could not be found (exit 127): ' . $tail,
+            'Run Diagnostika: it shows whether ffmpeg starts at all on this server.');
+    }
+    if ($code === 124 || $code === 137) {
+        return $why('stream_timeout', 'No frame arrived within ' . VRATA_SNAPSHOT_TIMEOUT . ' s, so ffmpeg was stopped.',
+            'The camera is slow to answer or offline. Try again; if it keeps happening, check the camera in the Tuya app.', true);
+    }
+    if ($has('Protocol not found', 'https protocol not found', 'tls protocol not found')) {
+        return $why('ffmpeg_no_tls', 'This ffmpeg was built without TLS, so it cannot open the rtsps:// stream: ' . $tail,
+            'Upload an ffmpeg build that includes TLS (the BtbN linux64 build does).');
+    }
+    if ($has('Name or service not known', 'Temporary failure in name resolution', 'Failed to resolve', 'getaddrinfo', 'No address associated')) {
+        return $why('dns_failed', 'The server could not look up the camera stream\'s host name: ' . $tail,
+            'DNS lookups from programs fail on this host. Static ffmpeg builds often cannot resolve names; use a dynamically linked build.', false);
+    }
+    if ($has('Connection refused')) {
+        return $why('connection_refused', 'The connection to the camera stream was refused: ' . $tail,
+            'The host\'s firewall rejects outgoing connections on that port. Run Diagnostika to see which port.');
+    }
+    if ($has('Network is unreachable', 'No route to host')) {
+        return $why('network_unreachable', 'The server has no route to the camera stream: ' . $tail,
+            'Outgoing connections are blocked on this host. Ask the host to allow outgoing TCP to port 443.');
+    }
+    if ($has('timed out', 'Connection timed out')) {
+        return $why('stream_timeout', 'The camera stream did not answer in time: ' . $tail,
+            'The camera may be asleep or offline. Try again; if it keeps happening, run Diagnostika.', true);
+    }
+    if ($has('401', '403', 'Unauthorized', 'Forbidden')) {
+        return $why('stream_rejected', 'Tuya\'s stream server rejected the signed address: ' . $tail,
+            'The address expires quickly, so this is usually a slow server. Try again.', true);
+    }
+    if ($has('404', 'Not Found')) {
+        return $why('stream_not_found', 'Tuya\'s stream server does not know this stream: ' . $tail,
+            'The camera may have dropped off Tuya\'s cloud. Check it in the Tuya app, then try again.', true);
+    }
+    if ($has('Permission denied')) {
+        return $why('permission_denied', 'ffmpeg was not allowed to write the photo: ' . $tail,
+            'Make views/vrata/frame/shots writable (permissions 775) in your SFTP client.');
+    }
+    if ($has('Invalid data', 'End of file', 'Input/output error', 'Error in the pull function', 'Connection reset')) {
+        return $why('stream_dropped', 'The camera stream broke off before a whole frame arrived: ' . $tail,
+            'Usually a hiccup on the camera\'s side. Try again.', true);
+    }
+    return $why('ffmpeg_error', "ffmpeg failed (exit $code): $tail",
+        'Not a failure this page recognises. Send the detail and output to Claude.', true);
+}
+
+/**
+ * Grabs a frame from the stream and publishes it as the one current still,
+ * retrying briefly if the camera answers with black. Never returns.
  */
 function vrata_snapshot(string $url): never
 {
     @set_time_limit(90);
 
-    // Bail before the retry loop: with no ffmpeg to run, every grab fails
-    // instantly and the retries only burn 15s of the caller's time. Report
-    // what was searched, since prod has no console to check.
-    if (!vrata_exec_available()) {
-        vrata_respond(502, ['error' => 'exec_disabled']);
-    }
-    if (vrata_ffmpeg_bin() === null) {
-        // The common SFTP mistake: the binary is there but arrived without its
-        // executable bit, and PHP cannot chmod a file it does not own. Saying
-        // "missing" about a file sitting in place would send you hunting.
-        if (is_file(__DIR__ . '/../bin/ffmpeg')) {
-            vrata_respond(502, [
-                'error' => 'ffmpeg_not_executable',
-                'fix' => 'chmod 755 app/bin/ffmpeg',
-            ]);
-        }
-        vrata_respond(502, [
-            'error' => 'ffmpeg_missing',
-            'looked_in' => ['FFMPEG_BIN', 'app/bin/ffmpeg', 'PATH',
-                            '/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg', '/opt/bin/ffmpeg'],
-        ]);
+    if (($problem = vrata_ffmpeg_problem()) !== null) {
+        vrata_respond(502, $problem);
     }
 
-    // Fail fast and precisely when the playlist cannot be read. Without this
-    // the loop spends 45 seconds retrying something that will never work and
-    // then reports 'capture_failed', which points at the camera when the real
-    // answer is this host's egress. 'tried' carries the curl errno per port.
-    $playlist = vrata_open_playlist($url);
-    if ($playlist['body'] === null) {
-        vrata_respond(502, [
-            'error' => 'stream_unreachable',
-            'host'  => parse_url($url, PHP_URL_HOST),
-            'tried' => $playlist['tried'],
-        ]);
+    $dir = vrata_snapshot_dir();
+    $where = vrata_site_path($dir);
+    $writeHint = "In your SFTP client, create the folder $where if it is missing and set its permissions to 775 (777 if 775 is not enough).";
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+        vrata_fail(500, 'write_failed', 'storage', "PHP could not create the folder $where for the photos.", $writeHint);
     }
 
-    $tmp = tempnam(sys_get_temp_dir(), 'vrata') ?: null;
-    if ($tmp === null) {
-        vrata_respond(500, ['error' => 'tmp_failed']);
+    // One capture at a time: with a single still kept, a second capture
+    // finishing first would prune the file the first one is about to return.
+    $lock = @fopen($dir . '/.lock', 'c');
+    if ($lock === false || !flock($lock, LOCK_EX)) {
+        vrata_fail(500, 'write_failed', 'storage', "PHP cannot write into $where.", $writeHint);
     }
-    $tmpJpg = $tmp . '.jpg';
-    $tmpSeg = $tmp . '.seg';
-    @unlink($tmp);
+
+    // The temp file sits beside its final name, so the publish is a rename:
+    // atomic on one filesystem, and the car never loads a half-written JPEG.
+    // Its name does not match shot-*.jpg, so nothing can serve or prune it.
+    $tmpJpg = $dir . '/.capture-' . bin2hex(random_bytes(8)) . '.jpg';
 
     $got = false;
     $blank = false;
-    $deadline = time() + VRATA_SNAPSHOT_BUDGET;
+    $failure = null;
+    $tries = 0;
+    $t0 = microtime(true);
     for ($i = 0; $i < VRATA_SNAPSHOT_TRIES; $i++) {
         if ($i > 0) {
-            if (time() >= $deadline) break;
+            // Keep the whole request inside what a web server will wait for.
+            if (microtime(true) - $t0 > VRATA_SNAPSHOT_BUDGET) break;
             sleep(VRATA_SNAPSHOT_GAP);
-            // Re-read the playlist: the point of waiting is a newer segment,
-            // and the old one still lists the black warm-up frames.
-            $playlist = vrata_open_playlist($playlist['url']);
-            if ($playlist['body'] === null) break;
         }
+        $tries++;
 
-        if (!vrata_fetch_segment($playlist, $tmpSeg)) continue;
-
-        if (!vrata_grab_frame($tmpSeg, $tmpJpg)) {
-            // 126 (wrong architecture) and 127 (missing loader or helper) mean
-            // the binary cannot run at all; six retries will not change that.
-            if (in_array(vrata_last_error()['code'], [126, 127], true)) break;
+        if (!vrata_grab_frame($url, $tmpJpg)) {
+            $failure = vrata_explain_grab(vrata_last_error());
+            // A blocked port or a binary that cannot run fails the same way
+            // every time; only stream hiccups are worth another try.
+            if (!$failure['retry']) break;
             continue;
         }
 
         $got = true;
         $luma = vrata_mean_luma($tmpJpg);
         // Unreadable luma (no GD) means we cannot tell, so take what we have.
-        if ($luma === null || $luma >= VRATA_BLANK_LUMA) {
-            $blank = false;
-            break;
-        }
-        $blank = true;
+        $blank = $luma !== null && $luma < VRATA_BLANK_LUMA;
+        if (!$blank) break;
     }
 
     if (!$got) {
-        // The playlist was readable (checked above), so this is the segment
-        // download or the decode. vrata_last_error() carries whichever spoke
-        // last: a curl errno from the fetch, or ffmpeg's exit and log lines.
-        // 126 = wrong architecture, 127 = a missing helper such as `timeout`.
-        $last = vrata_last_error();
-        $segBytes = is_file($tmpSeg) ? filesize($tmpSeg) : 0;
         @unlink($tmpJpg);
-        @unlink($tmpSeg);
-        vrata_respond(502, [
-            'error' => 'capture_failed',
-            'ffmpeg' => vrata_ffmpeg_bin(),
-            'exit' => $last['code'],
+        $last = vrata_last_error();
+        $failure ??= vrata_explain_grab($last);
+        vrata_fail(502, 'capture_failed', 'capture', $failure['detail'], $failure['hint'], [
+            'reason' => $failure['reason'],
+            'exit'   => $last['code'],
             'output' => $last['out'],
-            'segment_bytes' => $segBytes,
+            'tries'  => $tries,
+            'ms'     => (int) round((microtime(true) - $t0) * 1000),
         ]);
     }
 
-    $bytes = @file_get_contents($tmpJpg);
-    @unlink($tmpJpg);
-    @unlink($tmpSeg);
-    if ($bytes === false || $bytes === '') {
-        vrata_respond(502, ['error' => 'capture_failed']);
-    }
-
-    if (!is_dir(vrata_snapshot_dir()) && !@mkdir(vrata_snapshot_dir(), 0775, true) && !is_dir(vrata_snapshot_dir())) {
-        // The web server user needs write access to views/vrata/frame/.
-        vrata_respond(500, ['error' => 'write_failed']);
-    }
-
     $name = 'shot-' . bin2hex(random_bytes(16)) . '.jpg';
-    if (@file_put_contents(vrata_snapshot_dir() . '/' . $name, $bytes, LOCK_EX) === false) {
-        vrata_respond(500, ['error' => 'write_failed']);
+    if (!@rename($tmpJpg, $dir . '/' . $name)) {
+        @unlink($tmpJpg);
+        vrata_fail(500, 'write_failed', 'storage', "The photo was captured but could not be moved into $where.", $writeHint);
     }
-    @chmod(vrata_snapshot_dir() . '/' . $name, 0664);
-    vrata_prune_snapshots();
+    @chmod($dir . '/' . $name, 0664);
+    vrata_prune_snapshots($name);
 
     vrata_respond(200, [
         'ok' => true,
         'ts' => time(),
         'file' => 'shots/' . $name,
-        // True when every grab came back black: the picture is a placeholder,
-        // so the page can say "camera still waking" instead of lying.
+        // True when every grab came back black, so the page can say
+        // "camera still waking" instead of showing a black box as news.
         'blank' => $blank,
     ]);
 }
 
-/** Keeps only the newest few stills; the rest are dead weight. */
-function vrata_prune_snapshots(): void
+/**
+ * Deletes every still but the one just published (and sweeps temp files a
+ * crash left behind). Kept by name, not by mtime: two captures in the same
+ * second share an mtime, and sorting on it once deleted the new file and kept
+ * the old one. Runs under the capture lock, so nothing else is publishing.
+ */
+function vrata_prune_snapshots(string $keep): void
 {
-    $files = glob(vrata_snapshot_dir() . '/shot-*.jpg') ?: [];
-    if (count($files) <= VRATA_SNAPSHOT_KEEP) return;
-
-    usort($files, fn($a, $b) => filemtime($b) <=> filemtime($a));
-    foreach (array_slice($files, VRATA_SNAPSHOT_KEEP) as $old) {
-        @unlink($old);
+    foreach (glob(vrata_snapshot_dir() . '/shot-*.jpg') ?: [] as $file) {
+        if (basename($file) !== $keep) @unlink($file);
+    }
+    foreach (glob(vrata_snapshot_dir() . '/.capture-*.jpg') ?: [] as $tmp) {
+        if (filemtime($tmp) < time() - 300) @unlink($tmp);
     }
 }
 
@@ -716,6 +678,21 @@ function vrata_prune_snapshots(): void
 // is otherwise unattributable: a blocked port, an expired URL and a binary
 // that cannot run all reduce to the same "it didn't work". The 'diag' action
 // allocates a real stream and reports every layer separately.
+
+/** @return array{ok:bool, errno:int, error:string, ms:int} */
+function vrata_probe(string $host, int $port): array
+{
+    $t0 = microtime(true);
+    $errno = 0;
+    $errstr = '';
+    $sock = @stream_socket_client('tcp://' . $host . ':' . $port, $errno, $errstr, VRATA_PROBE_TIMEOUT);
+    $ms = (int) round((microtime(true) - $t0) * 1000);
+    if ($sock !== false) {
+        fclose($sock);
+        return ['ok' => true, 'errno' => 0, 'error' => '', 'ms' => $ms];
+    }
+    return ['ok' => false, 'errno' => $errno, 'error' => $errstr, 'ms' => $ms];
+}
 
 /** @return array{a:string[], aaaa:string[]} */
 function vrata_dns(string $host): array
@@ -731,112 +708,209 @@ function vrata_dns(string $host): array
 }
 
 /**
- * Fetches a URL and reports how it went, never what came back: the playlist
- * body carries the signed stream token and must not travel to a client.
- *
- * @return array{http:int, errno:int, error:string, bytes:int, playlist:bool}
+ * What ffmpeg this host resolves, whether it runs, and whether it can open
+ * rtsps:// at all: that needs the rtsp demuxer plus a TLS protocol, and a
+ * minimal static build can lack the latter.
  */
-function vrata_fetch_report(string $url): array
-{
-    $res = vrata_fetch($url);
-    return [
-        'http'     => $res['http'],
-        'errno'    => $res['errno'],
-        'error'    => $res['error'],
-        'bytes'    => $res['body'] === null ? 0 : strlen($res['body']),
-        'playlist' => $res['body'] !== null && str_starts_with(ltrim($res['body']), '#EXTM3U'),
-    ];
-}
-
-/** What ffmpeg this host resolves, and whether it can actually be run. */
 function vrata_ffmpeg_report(): array
 {
+    $problem = vrata_ffmpeg_problem();
     $bin = vrata_ffmpeg_bin();
-    if ($bin === null) {
-        return [
-            'bin'     => null,
-            'exec'    => vrata_exec_available(),
-            'bundled' => is_file(__DIR__ . '/../bin/ffmpeg'),
-        ];
+    if ($problem !== null || $bin === null) {
+        return ['bin' => null, 'exec' => vrata_exec_available(), 'problem' => $problem];
     }
-    $out = [];
-    $code = null;
-    exec(vrata_cmd_prefix(5) . escapeshellarg($bin) . ' -version 2>&1', $out, $code);
-    return [
-        'bin'     => $bin,
-        'exec'    => vrata_exec_available(),
+    $prefix = vrata_cmd_prefix(5);
+    $version = [];
+    $code = -1;
+    exec($prefix . escapeshellarg($bin) . ' -hide_banner -version 2>&1', $version, $code);
+    $report = [
+        'bin'     => vrata_site_path($bin),
+        'exec'    => true,
         'exit'    => $code,
-        'version' => $out[0] ?? '',
+        'version' => $version[0] ?? '',
+    ];
+    if ($code !== 0) {
+        // It is there and looks right, but will not start: say why.
+        $report['problem'] = ['stage' => 'ffmpeg', 'error' => 'ffmpeg_cannot_run']
+            + vrata_explain_grab(['code' => $code, 'out' => array_map('vrata_redact', array_slice($version, -4))]);
+        return $report;
+    }
+    $protocols = [];
+    exec($prefix . escapeshellarg($bin) . ' -hide_banner -protocols 2>&1', $protocols);
+    $demuxers = [];
+    exec($prefix . escapeshellarg($bin) . ' -hide_banner -demuxers 2>&1', $demuxers);
+    // rtsps:// needs both: TLS is a protocol, RTSP is a demuxer.
+    $report['tls'] = in_array('tls', array_map('trim', $protocols), true);
+    $report['rtsp'] = preg_match('/^\s*D\S*\s+rtsp\s/m', implode("\n", $demuxers)) === 1;
+    return $report;
+}
+
+/** What PHP on this host may do; the usual suspects on shared hosting. */
+function vrata_php_report(): array
+{
+    $disabled = array_values(array_filter(array_map('trim', explode(',', (string) ini_get('disable_functions')))));
+    return [
+        'version'            => PHP_VERSION,
+        'sapi'               => PHP_SAPI,
+        'os'                 => PHP_OS_FAMILY,
+        'machine'            => php_uname('m'),
+        'exec'               => vrata_exec_available(),
+        // If exec is off but one of these is on, there is still a way in.
+        'disabled_process_functions' => array_values(array_intersect(
+            $disabled, ['exec', 'shell_exec', 'system', 'passthru', 'proc_open', 'popen'])),
+        'max_execution_time' => (int) ini_get('max_execution_time'),
+        'open_basedir'       => (string) ini_get('open_basedir'),
+        'gd'                 => function_exists('imagecreatefromjpeg'),
     ];
 }
 
-/** Runs the real capture pipeline once and reports where it stopped. */
+/** The uploaded binary as a file, before anything tries to run it. */
+function vrata_bundled_report(): array
+{
+    $file = vrata_bundled_ffmpeg();
+    clearstatcache(true, $file);
+    if (!is_file($file)) {
+        return ['path' => vrata_site_path($file), 'server_path' => $file, 'present' => false];
+    }
+    return [
+        'path'        => vrata_site_path($file),
+        'server_path' => $file,
+        'present'     => true,
+        'bytes'       => (int) filesize($file),
+        'perms'       => substr(sprintf('%o', (int) fileperms($file)), -4),
+        'executable'  => is_executable($file),
+        'problem'     => vrata_check_binary($file),
+    ];
+}
+
+/** Whether the photo folder can be written. */
+function vrata_storage_report(): array
+{
+    $dir = vrata_snapshot_dir();
+    $exists = is_dir($dir);
+    return [
+        'dir'      => vrata_site_path($dir),
+        'exists'   => $exists,
+        'writable' => $exists ? is_writable($dir) : is_writable(dirname($dir)),
+    ];
+}
+
+/** Runs one real grab and reports how it went. */
 function vrata_capture_report(string $url): array
 {
-    $playlist = vrata_open_playlist($url);
-    $report = [
-        'playlist_tried' => $playlist['tried'],
-        'playlist_port'  => $playlist['url'] === null ? null : vrata_url_port($playlist['url']),
-        'segments'       => $playlist['body'] === null
-            ? 0
-            : count(vrata_playlist_uris($playlist['body'])),
-    ];
-    if ($playlist['body'] === null) return $report + ['stopped_at' => 'playlist'];
-
-    $tmp = tempnam(sys_get_temp_dir(), 'vratadiag');
-    if ($tmp === false) return $report + ['stopped_at' => 'tmp'];
-
-    $seg = $tmp . '.seg';
-    $jpg = $tmp . '.jpg';
-    @unlink($tmp);
-
-    if (!vrata_fetch_segment($playlist, $seg)) {
-        @unlink($seg);
-        return $report + ['stopped_at' => 'segment', 'why' => vrata_last_error()];
+    if (($problem = vrata_ffmpeg_problem()) !== null) {
+        return ['stopped_at' => 'ffmpeg'] + $problem;
     }
-    $report['segment_bytes'] = filesize($seg);
+    // The shots folder, not the system temp dir: it is the one place this
+    // host is known to let PHP write, and the .capture- name is never served
+    // or pruned as a still.
+    $dir = vrata_snapshot_dir();
+    if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
+        return ['stopped_at' => 'write', 'dir_writable' => false];
+    }
+    $jpg = $dir . '/.capture-diag-' . bin2hex(random_bytes(8)) . '.jpg';
 
-    $decoded = vrata_grab_frame($seg, $jpg);
-    $report['jpeg_bytes'] = $decoded && is_file($jpg) ? filesize($jpg) : 0;
-    $report['luma'] = $decoded ? vrata_mean_luma($jpg) : null;
-    if (!$decoded) $report['why'] = vrata_last_error();
-    @unlink($seg);
+    $t0 = microtime(true);
+    $ok = vrata_grab_frame($url, $jpg);
+    $report = [
+        'stopped_at' => $ok ? null : 'grab',
+        'ms'         => (int) round((microtime(true) - $t0) * 1000),
+        'jpeg_bytes' => $ok ? filesize($jpg) : 0,
+        'luma'       => $ok ? vrata_mean_luma($jpg) : null,
+    ];
+    if (!$ok) {
+        $last = vrata_last_error();
+        $report['why'] = $last;
+        $report += vrata_explain_grab($last);
+    }
     @unlink($jpg);
-
-    return $report + ['stopped_at' => $decoded ? null : 'decode'];
+    return $report;
 }
 
-/** Reports every layer between this server and the camera. Never returns. */
-function vrata_diag(string $url): never
+/**
+ * The first layer that fails, walking outward from PHP to the camera, as
+ * {ok, stage, reason, detail, hint}. Everything after the first failure is
+ * still in the report, but this is the one to fix first.
+ */
+function vrata_verdict(array $r): array
 {
-    @set_time_limit(60);
+    $bad = fn(array $p) => ['ok' => false, 'stage' => $p['stage'] ?? '', 'reason' => $p['reason'] ?? ($p['error'] ?? ''),
+                            'detail' => $p['detail'] ?? '', 'hint' => $p['hint'] ?? ''];
 
-    $host = (string) (parse_url($url, PHP_URL_HOST) ?: '');
-    $port = vrata_url_port($url);
-    $alt  = vrata_url_on_443($url);
+    if (isset($r['ffmpeg']['problem'])) return $bad($r['ffmpeg']['problem']);
+    if (($r['ffmpeg']['tls'] ?? true) === false) {
+        return $bad(['stage' => 'ffmpeg', 'reason' => 'ffmpeg_no_tls',
+            'detail' => 'This ffmpeg has no TLS support, so it cannot open the camera\'s rtsps:// stream.',
+            'hint' => 'Upload an ffmpeg build that includes TLS (the BtbN linux64 build does).']);
+    }
+    if (($r['ffmpeg']['rtsp'] ?? true) === false) {
+        return $bad(['stage' => 'ffmpeg', 'reason' => 'ffmpeg_no_rtsp',
+            'detail' => 'This ffmpeg cannot read RTSP streams.', 'hint' => 'Upload a full ffmpeg build (the BtbN linux64 build).']);
+    }
+    if (!$r['storage']['writable']) {
+        return $bad(['stage' => 'storage', 'reason' => 'write_failed',
+            'detail' => 'PHP cannot write the photo folder ' . $r['storage']['dir'] . '.',
+            'hint' => 'In your SFTP client, create that folder if it is missing and set its permissions to 775.']);
+    }
+    if (!$r['tuya']['ok']) return $bad($r['tuya']);
+    if (($r['dns']['a'] ?? []) === [] && ($r['dns']['aaaa'] ?? []) === []) {
+        return $bad(['stage' => 'network', 'reason' => 'dns_failed',
+            'detail' => 'This server cannot look up the stream host ' . $r['host'] . '.',
+            'hint' => 'The host\'s DNS is not working for outgoing requests. Ask the host.']);
+    }
+    $probe = reset($r['tcp']);
+    if (!$probe['ok']) {
+        return $bad(['stage' => 'network', 'reason' => 'port_blocked',
+            'detail' => 'This server cannot open a connection to ' . $r['host'] . ':' . $r['port'] . ' (' . ($probe['error'] ?: 'no answer') . ').',
+            'hint' => 'The host\'s firewall blocks outgoing connections on port ' . $r['port'] . '. Ask the host to allow outgoing TCP to it.']);
+    }
+    if ($r['capture']['stopped_at'] !== null) return $bad(['stage' => 'capture'] + $r['capture']);
+    if ($r['capture']['luma'] !== null && $r['capture']['luma'] < VRATA_BLANK_LUMA) {
+        return $bad(['stage' => 'camera', 'reason' => 'camera_blank',
+            'detail' => 'The capture worked, but the frame was black.',
+            'hint' => 'The camera may be waking up, or it is dark with night vision off. Try again in a moment.']);
+    }
+    return ['ok' => true, 'stage' => '', 'reason' => '',
+        'detail' => 'Everything works: a ' . round($r['capture']['jpeg_bytes'] / 1024) . ' kB photo in ' . $r['capture']['ms'] . ' ms.',
+        'hint' => ''];
+}
 
-    // Host and port are safe to report; the signed URL itself is a credential.
-    $tcp = [(string) $port => vrata_probe($host, $port)];
-    if (!isset($tcp['443'])) {
-        $tcp['443'] = vrata_probe($host, 443);
+/**
+ * Reports every layer between this server and the camera. Never returns.
+ * Runs with a null URL too, when Tuya itself failed: the local layers
+ * (PHP, ffmpeg, the photo folder) are still worth seeing then.
+ */
+function vrata_diag(?string $url, ?array $tuyaFailure = null): never
+{
+    @set_time_limit(90);
+
+    $report = [
+        'ok'      => true,
+        'php'     => vrata_php_report(),
+        'bundled' => vrata_bundled_report(),
+        'ffmpeg'  => vrata_ffmpeg_report(),
+        'storage' => vrata_storage_report(),
+        'tuya'    => $url !== null ? ['ok' => true] : ['ok' => false] + ($tuyaFailure ?? []),
+    ];
+
+    if ($url !== null) {
+        // Host and port are safe to report; the signed URL itself is a credential.
+        $host = (string) (parse_url($url, PHP_URL_HOST) ?: '');
+        $port = vrata_url_port($url);
+        $report += [
+            'scheme'  => parse_url($url, PHP_URL_SCHEME),
+            'host'    => $host,
+            'port'    => $port,
+            'dns'     => vrata_dns($host),
+            'tcp'     => [(string) $port => vrata_probe($host, $port)],
+            // The real capture, run once: the answer when every layer above
+            // looks fine but the frame page still gets nothing.
+            'capture' => vrata_capture_report($url),
+        ];
     }
 
-    vrata_respond(200, [
-        'ok'    => true,
-        'host'  => $host,
-        'port'  => $port,
-        'dns'   => vrata_dns($host),
-        'tcp'   => $tcp,
-        'fetch' => [
-            'as_allocated' => vrata_fetch_report($url),
-            'on_443'       => $alt === null ? null : vrata_fetch_report($alt),
-        ],
-        // The real pipeline, run once: which port served a playlist, whether a
-        // segment downloads, and whether ffmpeg decodes it. This is the answer
-        // when the individual layers all look fine but capture still fails.
-        'capture' => vrata_capture_report($url),
-        'ffmpeg' => vrata_ffmpeg_report(),
-    ]);
+    $report['verdict'] = vrata_verdict($report);
+    vrata_respond(200, $report);
 }
 
 // ------------------------------------------------------------------
@@ -905,6 +979,79 @@ $door_id   = vrata_env('TUYA_DOOR_ID');
 $camera_id = vrata_env('TUYA_CAMERA_ID');
 $base_url  = vrata_env('TUYA_BASE_URL');
 
+/**
+ * Runs a Tuya request and returns its decoded JSON, or a failure saying which
+ * layer broke: the connection, the HTTP exchange, or Tuya's own verdict
+ * (whose code and message are safe to show; they never carry the secret).
+ *
+ * @return array{data:?array, failure:?array{detail:string, hint:string, tuya_code?:mixed}}
+ */
+function vrata_tuya_call($ch, string $what): array
+{
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    $raw = curl_exec($ch);
+    $host = (string) parse_url((string) curl_getinfo($ch, CURLINFO_EFFECTIVE_URL), PHP_URL_HOST);
+
+    if ($raw === false) {
+        return ['data' => null, 'failure' => [
+            'detail' => "Could not reach Tuya ($host) for $what: " . curl_error($ch) . '.',
+            'hint'   => 'The server could not make an outgoing HTTPS connection to Tuya. Check TUYA_BASE_URL in the server\'s app/.env (for Europe: https://openapi.tuyaeu.com).',
+        ]];
+    }
+    $data = json_decode((string) $raw, true);
+    if (!is_array($data)) {
+        return ['data' => null, 'failure' => [
+            'detail' => "Tuya ($host) answered $what with HTTP " . curl_getinfo($ch, CURLINFO_HTTP_CODE) . ' and no JSON.',
+            'hint'   => 'TUYA_BASE_URL in the server\'s app/.env probably points at the wrong address.',
+        ]];
+    }
+    if (($data['success'] ?? null) === false) {
+        $code = $data['code'] ?? '?';
+        $msg = (string) ($data['msg'] ?? '');
+        $hint = match (true) {
+            (string) $code === '1004'                  => 'TUYA_CLIENT_ID or TUYA_SECRET in the server\'s app/.env does not match the Tuya cloud project.',
+            (string) $code === '1013'                  => 'The server\'s clock is off; Tuya rejects requests timed more than a few minutes away.',
+            (string) $code === '1010' || (string) $code === '1011' => 'Tuya did not accept the access token. Try again; if it repeats, the cloud project needs attention.',
+            (string) $code === '1106'                  => 'The Tuya cloud project has no permission for this device: link the app account to the project, or check its API subscriptions.',
+            (string) $code === '2001' || stripos($msg, 'offline') !== false => 'The device is offline. Check its power and Wi-Fi in the Tuya app.',
+            stripos($msg, 'expire') !== false          => 'Tuya\'s cloud subscription has run out. Extend the IoT Core service at platform.tuya.com (Cloud, Cloud Services).',
+            default                                    => 'Look this Tuya error code up, or send it to Claude.',
+        };
+        return ['data' => $data, 'failure' => [
+            'detail'    => "Tuya refused $what: code $code" . ($msg !== '' ? ", \"$msg\"" : '') . '.',
+            'hint'      => $hint,
+            'tuya_code' => $code,
+        ]];
+    }
+    return ['data' => $data, 'failure' => null];
+}
+
+/** Ends the request on a Tuya failure; diag still reports the local layers. */
+function vrata_tuya_fail(string $action, string $error, array $failure): never
+{
+    $failure = ['error' => $error, 'stage' => 'tuya', 'reason' => $error] + $failure;
+    if ($action === 'diag') vrata_diag(null, $failure);
+    vrata_fail(502, $error, 'tuya', $failure['detail'], $failure['hint'],
+        isset($failure['tuya_code']) ? ['tuya_code' => $failure['tuya_code']] : []);
+}
+
+// The server's app/.env is never deployed (CI excludes it), so a value set
+// locally can be missing on the server, and nothing else would say so.
+$needed = ['TUYA_CLIENT_ID' => $client_id, 'TUYA_SECRET' => $secret, 'TUYA_BASE_URL' => $base_url];
+$needed += $action === 'unlock' ? ['TUYA_DOOR_ID' => $door_id] : ['TUYA_CAMERA_ID' => $camera_id];
+$missing = array_keys(array_filter($needed, fn($v) => $v === ''));
+if ($missing !== []) {
+    $failure = [
+        'detail' => 'Missing from the server\'s app/.env: ' . implode(', ', $missing) . '.',
+        'hint'   => 'app/.env is never uploaded by the deploy, so it has to be edited on the server itself, over SFTP.',
+    ];
+    if ($action === 'diag') vrata_diag(null, ['error' => 'not_configured', 'stage' => 'config', 'reason' => 'not_configured'] + $failure);
+    vrata_fail(500, $missing === ['TUYA_CAMERA_ID'] ? 'camera_not_configured' : 'not_configured',
+        'config', $failure['detail'], $failure['hint']);
+}
+
 // Step 1 — get an access token (shared by all actions).
 $timestamp = round(microtime(true) * 1000);
 $contentHash = hash('sha256', '');
@@ -919,19 +1066,28 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
     "t: $timestamp",
     "sign_method: HMAC-SHA256",
 ]);
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-$response = json_decode((string) curl_exec($ch), true);
-$token = $response['result']['access_token'] ?? null;
+$call = vrata_tuya_call($ch, 'the access token request');
+$token = $call['data']['result']['access_token'] ?? null;
 
 if (!$token) {
-    vrata_respond(502, ['error' => 'token_failed']);
+    vrata_tuya_fail($action, 'token_failed', $call['failure'] ?? [
+        'detail' => 'Tuya answered the token request without an access token.',
+        'hint'   => 'Check TUYA_CLIENT_ID and TUYA_SECRET in the server\'s app/.env.',
+    ]);
 }
 
-/** Allocates a fresh HLS URL for the camera, or null on failure. */
-function vrata_allocate_stream(string $client_id, string $secret, string $base_url, string $camera_id, string $token): ?string
+/**
+ * Allocates a fresh stream URL for the camera. 'hls' is for the live page,
+ * which plays it in the visitor's browser; 'rtsp' is for server-side
+ * capture, because Tuya serves it as rtsps:// on 443 while HLS sits on 8080,
+ * which prod's egress firewall blocks.
+ *
+ * @return array{url:?string, failure:?array}
+ */
+function vrata_allocate_stream(string $client_id, string $secret, string $base_url, string $camera_id, string $token, string $type = 'hls'): array
 {
     $timestamp = round(microtime(true) * 1000);
-    $streamBody = json_encode(['type' => 'hls']);
+    $streamBody = json_encode(['type' => $type]);
     $path = "/v1.0/devices/$camera_id/stream/actions/allocate";
     $contentHash = hash('sha256', $streamBody);
     $stringToSign = "POST\n" . $contentHash . "\n\n" . $path;
@@ -949,21 +1105,22 @@ function vrata_allocate_stream(string $client_id, string $secret, string $base_u
         "sign_method: HMAC-SHA256",
         "Content-Type: application/json",
     ]);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    $data = json_decode((string) curl_exec($ch), true);
+    $call = vrata_tuya_call($ch, "the $type stream request");
 
-    $url = $data['result']['url'] ?? null;
-    return is_string($url) && $url !== '' ? $url : null;
+    $url = $call['data']['result']['url'] ?? null;
+    if (is_string($url) && $url !== '') return ['url' => $url, 'failure' => null];
+    return ['url' => null, 'failure' => $call['failure'] ?? [
+        'detail' => "Tuya accepted the $type stream request but returned no stream address.",
+        'hint'   => 'The camera may be offline or not support this stream type. Check it in the Tuya app.',
+    ]];
 }
 
 if ($action === 'stream' || $action === 'snapshot' || $action === 'diag') {
-    if ($camera_id === '') {
-        vrata_respond(500, ['error' => 'camera_not_configured']);
-    }
-
-    $url = vrata_allocate_stream($client_id, $secret, $base_url, $camera_id, $token);
+    $type = $action === 'stream' ? 'hls' : 'rtsp';
+    $stream = vrata_allocate_stream($client_id, $secret, $base_url, $camera_id, $token, $type);
+    $url = $stream['url'];
     if ($url === null) {
-        vrata_respond(502, ['error' => 'stream_failed']);
+        vrata_tuya_fail($action, 'stream_failed', $stream['failure']);
     }
 
     if ($action === 'stream') {
@@ -995,10 +1152,12 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
     "sign_method: HMAC-SHA256",
     "Content-Type: application/json",
 ]);
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-$data = json_decode((string) curl_exec($ch), true);
+$call = vrata_tuya_call($ch, 'the unlock command');
 
-if (!is_array($data) || ($data['success'] ?? false) !== true) {
-    vrata_respond(502, ['error' => 'unlock_failed']);
+if (($call['data']['success'] ?? false) !== true) {
+    vrata_tuya_fail($action, 'unlock_failed', $call['failure'] ?? [
+        'detail' => 'Tuya did not confirm the unlock command.',
+        'hint'   => 'Check the door controller in the Tuya app.',
+    ]);
 }
 vrata_respond(200, ['ok' => true]);

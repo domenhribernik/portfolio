@@ -42,14 +42,34 @@ Telegram-not-email**, the host has no MTA. Page logic:
 `views/homepage/contact-form.js`.
 
 **`vrata.php`**'s `snapshot` action captures a still server-side because the Tesla browser
-only paints video while parked. **Tuya allocates the HLS URL on port 8080, and prod's
-egress firewall refuses it**, so a capture that works locally can fail on the server with
-what looks like a broken ffmpeg. The `diag` action (same auth as the rest, POST
-`{"action":"diag"}`) reports DNS, both TCP probes, both curl fetches and the ffmpeg
-version separately, which is the only way to tell those apart on a host with no shell.
-Do **not** reach for Tuya's `/v1.0/cameras/{id}/actions/capture` as a way around it: it
-returns a command `sn` and delivers the image asynchronously over Pulsar, which needs a
-long-lived consumer on a nonstandard port (7285) that the same firewall blocks.
+only paints video while parked (`views/vrata/frame` shows it as a plain `<img>`). **The
+stream type is the whole trick.** Tuya allocates HLS and FLV on port 8080 and RTMP on
+1935, which prod's egress firewall refuses, but RTSP comes back as `rtsps://` on **443**,
+so `snapshot` and `diag` allocate `rtsp` and ffmpeg reads it directly (`-rtsp_transport
+tcp`). Only the live page's `stream` action stays on HLS, because the visitor's browser
+plays that, not the server. HLS also opens with ~6 s of black 1080p placeholder; RTSP's
+first frame is already the real picture. The `diag` action (same auth, POST
+`{"action":"diag"}`) reports DNS, a TCP probe of the stream port, whether ffmpeg has the
+`tls` protocol and `rtsp` demuxer that `rtsps://` needs, and one real grab, which is the
+only way to tell those apart on a host with no shell. ffmpeg echoes the signed stream URL
+in its errors, so everything returned goes through `vrata_redact()`.
+
+**Every vrata failure is `{error, stage, detail, hint}`** (via `vrata_fail()`), because the
+response is the only diagnostic channel: the frame page prints all of it and has a
+Diagnostika button that renders `diag` as a checklist (logic in
+`views/vrata/frame/logic.js`). Keep that shape when adding a failure. `vrata_explain_grab()`
+maps ffmpeg's exit code and output to a `reason` and decides whether a retry could help;
+`vrata_check_binary()` reads the uploaded `app/bin/ffmpeg`'s ELF header to name a wrong
+file, a wrong CPU or a cut-short upload before anything runs it. `diag` still answers when
+Tuya fails, so the local layers stay visible. Prod has no system ffmpeg: it is uploaded by
+hand to `app/bin/ffmpeg` (gitignored, never touched by the deploy).
+
+Dead ends, do not retry: Tuya's `/v1.0/cameras/{id}/actions/capture` returns a command
+`sn` and delivers the image over Pulsar (port 7285, blocked). The end-user variant
+(`/v1.0/end-user/ipc/{id}/capture/allocate` + `/resolve`, polled over 443 with an `sk-`
+key from tuya.ai) accepts the request, but this camera never uploads (`OBJECT_NOT_READY`
+for 85 s, tried 2026-11-30), almost certainly because it has no Tuya cloud storage plan;
+the project token is rejected there (1010).
 
 **`store.php`** mirrors the `contact.php` shape (honeypot, Telegram alert), one row per
 email in `store_waitlist` upserted on duplicate, plus `GET ?action=count` for the

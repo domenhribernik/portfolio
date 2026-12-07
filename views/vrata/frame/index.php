@@ -3,20 +3,25 @@ declare(strict_types=1);
 
 // Still-image variant of ../index.html, built for the car. The Tesla browser
 // only paints <video> (and anything decoded from it) while parked, so this
-// page never touches the HLS feed: it renders the newest server-side capture
-// as an ordinary <img>, which loads while driving.
+// page never touches the stream: the server grabs one frame from the camera's
+// RTSPS feed with ffmpeg (app/proxys/vrata.php, action 'snapshot') and the
+// page shows it as an ordinary <img>, which loads while driving.
 //
 // The filename is printed into the markup here rather than assigned by JS, so
-// the picture does not depend on scripting at all. Each capture carries a
-// fresh random name, which doubles as cache busting and keeps the still off a
-// guessable URL.
+// the picture does not depend on scripting at all. Only the newest capture is
+// kept, under a fresh random name each time, which doubles as cache busting
+// and keeps the still off a guessable URL. No "taken X ago" label: the camera
+// burns its own clock into the top-left corner of every frame.
+//
+// There is no console in the car, so failures are explained on the page: the
+// error card prints the server's detail and hint, and Diagnostika runs the
+// proxy's 'diag' action and lists every layer from PHP out to the camera.
 
 $shotsDir = __DIR__ . '/shots';
 $shots = glob($shotsDir . '/shot-*.jpg') ?: [];
 usort($shots, fn($a, $b) => filemtime($b) <=> filemtime($a));
 
 $latest = $shots === [] ? null : 'shots/' . basename($shots[0]);
-$latestAge = $latest === null ? null : time() - filemtime($shots[0]);
 
 // The HTML must never be cached: it carries the current filename.
 header('Cache-Control: no-store');
@@ -31,6 +36,7 @@ header('Cache-Control: no-store');
     <meta name="theme-color" content="#0a0a0a">
     <title>Vrata (frame)</title>
     <link rel="icon" type="image/x-icon" href="../../../assets/favicon.ico" />
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Vrata">
@@ -72,7 +78,7 @@ header('Cache-Control: no-store');
 
             <!-- Top bar -->
             <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
                     <button
                         id="refreshBtn"
                         type="button"
@@ -94,13 +100,21 @@ header('Cache-Control: no-store');
                         class="inline-flex items-center text-xs text-neutral-400 hover:text-neutral-100 transition px-3 py-3 rounded-xl border border-transparent hover:border-neutral-800 hover:bg-neutral-900">
                         Naloži stran
                     </button>
+
+                    <button
+                        id="diagBtn"
+                        type="button"
+                        aria-label="Zaženi diagnostiko"
+                        class="inline-flex items-center text-xs text-neutral-400 hover:text-neutral-100 disabled:opacity-50 transition px-3 py-3 rounded-xl border border-transparent hover:border-neutral-800 hover:bg-neutral-900">
+                        Diagnostika
+                    </button>
                 </div>
 
                 <button
                     id="forgetBtn"
                     type="button"
                     aria-label="Odjavi se"
-                    class="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-100 active:text-white transition px-3 py-2 rounded-lg hover:bg-neutral-900 border border-transparent hover:border-neutral-800">
+                    class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-100 active:text-white transition px-3 py-2 rounded-lg hover:bg-neutral-900 border border-transparent hover:border-neutral-800">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                          stroke="currentColor" stroke-width="2" class="w-4 h-4">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -128,11 +142,45 @@ header('Cache-Control: no-store');
                              role="status" aria-label="Zajemam sliko"></div>
                         <span id="frameMsg"><?= $latest === null ? 'Slike še ni. Pritisni Osveži.' : '' ?></span>
                     </div>
-
-                    <div id="frameStamp"
-                         class="<?= $latestAge === null ? 'hidden ' : '' ?>absolute bottom-2 left-2 sm:bottom-3 sm:left-3 bg-black/60 backdrop-blur-sm px-2 py-1 rounded-md pointer-events-none text-xs font-mono text-neutral-200"><?= $latestAge === null ? '' : 'Posneto pred ' . max(0, (int) round($latestAge / 60)) . ' min' ?></div>
                 </div>
             </div>
+
+            <!-- Why the last request failed: the server's detail and hint. -->
+            <section id="errorCard" class="hidden bg-red-950/40 border border-red-900/60 rounded-2xl p-4 text-sm" aria-live="polite">
+                <p id="errTitle" class="font-medium text-red-200"></p>
+                <p id="errDetail" class="mt-2 text-neutral-200 break-words"></p>
+                <p id="errHint" class="mt-2 text-neutral-400 break-words"></p>
+                <div class="mt-3 flex items-center justify-between gap-3">
+                    <p id="errCode" class="font-mono text-xs text-neutral-500 break-all"></p>
+                    <button id="errDiagBtn" type="button"
+                            class="shrink-0 text-xs text-neutral-200 px-3 py-2 rounded-lg border border-neutral-700 hover:border-neutral-500">
+                        Zaženi diagnostiko
+                    </button>
+                </div>
+            </section>
+
+            <!-- Every layer from PHP out to the camera, from the 'diag' action. -->
+            <section id="diagCard" class="hidden bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-sm">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="font-medium">Diagnostika</h2>
+                    <div class="flex gap-2">
+                        <button id="diagCopy" type="button"
+                                class="text-xs text-neutral-300 px-3 py-2 rounded-lg border border-neutral-700 hover:border-neutral-500 disabled:opacity-50">
+                            Kopiraj
+                        </button>
+                        <button id="diagClose" type="button"
+                                class="text-xs text-neutral-400 px-3 py-2 rounded-lg hover:text-neutral-100">
+                            Zapri
+                        </button>
+                    </div>
+                </div>
+                <div id="diagVerdict" class="mt-3 rounded-lg px-3 py-2 break-words"></div>
+                <ul id="diagList" class="mt-3 flex flex-col gap-2"></ul>
+                <details class="mt-3">
+                    <summary class="text-xs text-neutral-400 cursor-pointer">Surovi podatki</summary>
+                    <pre id="diagRaw" class="mt-2 text-xs text-neutral-300 bg-neutral-950 rounded-lg p-3 max-h-80 overflow-auto whitespace-pre-wrap break-all"></pre>
+                </details>
+            </section>
 
             <!-- Unlock -->
             <div class="w-full max-w-sm sm:max-w-md mx-auto flex flex-col items-center px-8 mt-2">
@@ -147,72 +195,45 @@ header('Cache-Control: no-store');
                     </svg>
                     <span id="openLabel">Odpri</span>
                 </button>
-                <p id="statusMsg" class="mt-3 text-sm text-center text-neutral-400 min-h-[1.25rem]" aria-live="polite"></p>
+                <p id="statusMsg" class="mt-3 text-sm text-center text-neutral-400 min-h-[1.25rem] break-words" aria-live="polite"></p>
             </div>
 
         </section>
 
     </main>
 
-<script>
-(() => {
-    'use strict';
-
-    // Nothing here decodes video. Refresh POSTs 'snapshot', the proxy runs
-    // ffmpeg server-side and writes a new randomly named still, and we point
-    // the <img> at the filename it returns. Key handling and the unlock call
-    // are unchanged from ../index.html.
+<script type="module">
+    // Nothing here decodes video. Refresh POSTs 'snapshot', the proxy has
+    // ffmpeg pull one frame from the camera's RTSPS stream, replaces the
+    // previous still with a new randomly named one, and we point the <img> at
+    // the filename it returns. A grab normally takes 4 to 6 seconds. Key
+    // handling and the unlock call are unchanged from ../index.html.
+    import { SHOT_RE, explainFailure, diagRows } from './logic.js';
 
     const STORAGE_KEY = '_dk';
     const ENDPOINT = '../../../app/proxys/vrata.php';
-    const REQUEST_TIMEOUT_MS = 10000;
-    const SNAPSHOT_TIMEOUT_MS = 75000;  // server retries the camera warm-up
+    const REQUEST_TIMEOUT_MS = 20000;
+    const SNAPSHOT_TIMEOUT_MS = 75000;  // worst case: three slow grabs on the server
+    const DIAG_TIMEOUT_MS = 100000;     // token, allocation, three ffmpeg probes and a grab
 
-    // There is no console in the car, so the overlay has to carry the reason.
-    // Anything unmapped still shows its raw code rather than a shrug.
-    const CAPTURE_ERRORS = {
-        stream_unreachable:    'Strežnik ne doseže kamere. Vrata 8080 so blokirana.',
-        stream_failed:         'Kamera ni vrnila povezave.',
-        capture_failed:        'Zajem slike ni uspel.',
-        exec_disabled:         'Strežnik ne sme zaganjati programov.',
-        ffmpeg_missing:        'Na strežniku ni ffmpeg.',
-        ffmpeg_not_executable: 'ffmpeg na strežniku ni izvršljiv.',
-        write_failed:          'Slike ni bilo mogoče shraniti.',
-        camera_not_configured: 'Kamera ni nastavljena.',
-    };
-
-    const keyView      = document.getElementById('keyView');
-    const actionView   = document.getElementById('actionView');
-    const keyForm      = document.getElementById('keyForm');
-    const keyInput     = document.getElementById('keyInput');
-    const openBtn      = document.getElementById('openBtn');
-    const openLabel    = document.getElementById('openLabel');
-    const forgetBtn    = document.getElementById('forgetBtn');
-    const refreshBtn   = document.getElementById('refreshBtn');
-    const refreshIcon  = document.getElementById('refreshIcon');
-    const refreshLabel = document.getElementById('refreshLabel');
-    const reloadBtn    = document.getElementById('reloadBtn');
-    const statusMsg    = document.getElementById('statusMsg');
-    const doorImg      = document.getElementById('doorImg');
-    const frameOverlay = document.getElementById('frameOverlay');
-    const frameSpinner = document.getElementById('frameSpinner');
-    const frameMsg     = document.getElementById('frameMsg');
-    const frameStamp   = document.getElementById('frameStamp');
+    const $ = (id) => document.getElementById(id);
+    const keyView = $('keyView'), actionView = $('actionView');
+    const keyForm = $('keyForm'), keyInput = $('keyInput');
+    const openBtn = $('openBtn'), openLabel = $('openLabel'), forgetBtn = $('forgetBtn');
+    const refreshBtn = $('refreshBtn'), refreshIcon = $('refreshIcon'), refreshLabel = $('refreshLabel');
+    const reloadBtn = $('reloadBtn'), diagBtn = $('diagBtn'), statusMsg = $('statusMsg');
+    const doorImg = $('doorImg'), frameOverlay = $('frameOverlay'), frameSpinner = $('frameSpinner'), frameMsg = $('frameMsg');
+    const errorCard = $('errorCard'), errTitle = $('errTitle'), errDetail = $('errDetail'), errHint = $('errHint'), errCode = $('errCode');
+    const diagCard = $('diagCard'), diagVerdict = $('diagVerdict'), diagList = $('diagList'), diagRaw = $('diagRaw');
+    const diagCopy = $('diagCopy');
 
     let inFlight = false;
     let capturing = false;
+    let diagnosing = false;
 
-    const safeGetKey = () => {
-        try { return localStorage.getItem(STORAGE_KEY); }
-        catch { return null; }
-    };
-    const safeSetKey = (v) => {
-        try { localStorage.setItem(STORAGE_KEY, v); return true; }
-        catch { return false; }
-    };
-    const safeClearKey = () => {
-        try { localStorage.removeItem(STORAGE_KEY); } catch {}
-    };
+    const safeGetKey = () => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } };
+    const safeSetKey = (v) => { try { localStorage.setItem(STORAGE_KEY, v); return true; } catch { return false; } };
+    const safeClearKey = () => { try { localStorage.removeItem(STORAGE_KEY); } catch {} };
 
     // The overlay carries either the spinner or a message, never both.
     const setOverlay = (text) => {
@@ -220,21 +241,39 @@ header('Cache-Control: no-store');
         frameSpinner.classList.add('hidden');
         frameOverlay.classList.toggle('hidden', !text);
     };
-
     const setBusy = () => {
         frameMsg.textContent = '';
         frameSpinner.classList.remove('hidden');
         frameOverlay.classList.remove('hidden');
     };
 
+    // The overlay gets the short title; the card underneath says why.
+    const showError = (card) => {
+        setOverlay(card.title);
+        errTitle.textContent = card.title;
+        errDetail.textContent = card.detail || '';
+        errHint.textContent = card.hint || '';
+        errCode.textContent = card.code || '';
+        errDetail.classList.toggle('hidden', !card.detail);
+        errHint.classList.toggle('hidden', !card.hint);
+        errorCard.classList.remove('hidden');
+    };
+    const clearError = () => errorCard.classList.add('hidden');
+
     // Only ever accept a filename the server just handed us.
     const showShot = (file) => {
-        if (!/^shots\/shot-[0-9a-f]{32}\.jpg$/.test(file || '')) return;
+        if (!SHOT_RE.test(file || '')) return false;
         doorImg.src = file;
         doorImg.classList.remove('hidden');
+        return true;
     };
 
-    doorImg.addEventListener('error', () => setOverlay('Slike ni bilo mogoče naložiti.'));
+    doorImg.addEventListener('error', () => showError({
+        title: 'Slike ni bilo mogoče naložiti.',
+        detail: 'The server saved the photo, but this browser could not load it.',
+        hint: 'The shots folder may not be readable over the web. Press Naloži stran; if it persists, run Diagnostika.',
+        code: 'image_load_failed',
+    }));
 
     const showView = (which) => {
         keyView.classList.toggle('hidden', which !== 'key');
@@ -250,23 +289,53 @@ header('Cache-Control: no-store');
     // and prefetch bots trip the door (SEC-03). credentials:'same-origin' so
     // the session cookie flows, letting a signed-in user with the vrata role
     // work even without a key.
-    const callEndpoint = (payload, signal) => fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-        credentials: 'same-origin',
-        cache: 'no-store',
-        redirect: 'error',
-        referrerPolicy: 'no-referrer',
-        signal,
-    });
+    //
+    // Always resolves: { ok, status, body, text } for any answer (body is null
+    // when it was not JSON, e.g. a host's own error page), or
+    // { timedOut } / { offline } when no answer came.
+    const request = async (payload, timeoutMs) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+            const res = await fetch(ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ...payload, key: safeGetKey() || '' }),
+                credentials: 'same-origin',
+                cache: 'no-store',
+                redirect: 'error',
+                referrerPolicy: 'no-referrer',
+                signal: controller.signal,
+            });
+            const text = await res.text();
+            let body = null;
+            try { body = JSON.parse(text); } catch {}
+            return { ok: res.ok, status: res.status, body, text };
+        } catch (err) {
+            return err && err.name === 'AbortError' ? { timedOut: true, timeoutMs } : { offline: true };
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+
+    // Only the proxy's own refusal means the key is wrong. A 403 page from
+    // the host's firewall must not wipe a good key off the device.
+    const keyRejected = (r) => (r.status === 401 || r.status === 403)
+        && r.body && ['forbidden', 'auth_required'].includes(r.body.error);
+
+    const tooMany = {
+        title: 'Preveč poskusov.',
+        detail: 'Too many wrong keys from this network in the last 15 minutes.',
+        hint: 'Wait a few minutes, then try again.',
+        code: 'too_many_attempts · HTTP 429',
+    };
 
     const setStatus = (text, tone) => {
         statusMsg.textContent = text || '';
-        statusMsg.className = 'mt-3 text-sm text-center min-h-[1.25rem] ' + (
-            tone === 'ok'   ? 'text-emerald-400' :
-            tone === 'err'  ? 'text-red-400'     :
-                              'text-neutral-400'
+        statusMsg.className = 'mt-3 text-sm text-center min-h-[1.25rem] break-words ' + (
+            tone === 'ok'  ? 'text-emerald-400' :
+            tone === 'err' ? 'text-red-400'     :
+                             'text-neutral-400'
         );
     };
 
@@ -278,40 +347,19 @@ header('Cache-Control: no-store');
         refreshLabel.textContent = 'Zajemam…';
         setBusy();
 
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), SNAPSHOT_TIMEOUT_MS);
-
         try {
-            const key = safeGetKey();
-            const res = await callEndpoint({ action: 'snapshot', key: key || '' }, controller.signal);
-
-            if (res.status === 401 || res.status === 403) {
+            const r = await request({ action: 'snapshot' }, SNAPSHOT_TIMEOUT_MS);
+            if (keyRejected(r)) {
                 safeClearKey();
                 showView('key');
                 return;
             }
-            if (res.status === 429) {
-                setOverlay('Preveč poskusov. Počakaj nekaj minut.');
-                return;
-            }
-            if (!res.ok) {
-                const why = await res.json().then((d) => d.error).catch(() => null);
-                setOverlay(CAPTURE_ERRORS[why]
-                    || ('Zajem ni uspel (' + (why || res.status) + ').'));
-                return;
-            }
+            if (r.status === 429) return showError(tooMany);
+            if (!r.ok || !r.body || !showShot(r.body.file)) return showError(explainFailure(r));
 
-            const data = await res.json().catch(() => ({}));
-            showShot(data.file);
-            frameStamp.textContent = 'Posneto zdaj';
-            frameStamp.classList.remove('hidden');
-            setOverlay(data.blank ? 'Kamera se še prebuja. Poskusi znova.' : '');
-        } catch (err) {
-            setOverlay(err.name === 'AbortError'
-                ? 'Zajem je potekel. Poskusi znova.'
-                : 'Napaka omrežja.');
+            clearError();
+            setOverlay(r.body.blank ? 'Kamera se še prebuja. Poskusi znova.' : '');
         } finally {
-            clearTimeout(timer);
             capturing = false;
             refreshBtn.disabled = false;
             refreshIcon.classList.remove('animate-spin');
@@ -319,17 +367,96 @@ header('Cache-Control: no-store');
         }
     };
 
-    const init = () => {
-        const stored = safeGetKey();
-        if (stored && stored.length > 0) {
-            // The server already rendered the newest still, so there is
-            // something on screen while this fresh grab runs.
-            showView('action');
-            capture();
-        } else {
-            showView('key');
+    const ICONS = { ok: ['✓', 'text-emerald-400'], fail: ['✗', 'text-red-400'], skip: ['–', 'text-neutral-500'] };
+
+    const renderDiag = (report) => {
+        diagList.replaceChildren(...diagRows(report).map((row) => {
+            const li = document.createElement('li');
+            li.className = 'flex gap-3';
+            const icon = document.createElement('span');
+            icon.className = 'w-4 shrink-0 font-bold ' + ICONS[row.state][1];
+            icon.textContent = ICONS[row.state][0];
+            const text = document.createElement('div');
+            text.className = 'min-w-0';
+            const label = document.createElement('p');
+            label.className = row.state === 'skip' ? 'text-neutral-500' : 'text-neutral-200';
+            label.textContent = row.label;
+            text.append(label);
+            if (row.note) {
+                const note = document.createElement('p');
+                note.className = 'text-xs text-neutral-400 break-words';
+                note.textContent = row.note;
+                text.append(note);
+            }
+            li.append(icon, text);
+            return li;
+        }));
+    };
+
+    const setVerdict = (ok, lines) => {
+        diagVerdict.className = 'mt-3 rounded-lg px-3 py-2 break-words '
+            + (ok === null ? 'bg-neutral-800 text-neutral-300'
+               : ok ? 'bg-emerald-950/60 text-emerald-200' : 'bg-red-950/50 text-red-100');
+        diagVerdict.replaceChildren(...lines.filter(Boolean).map((t, i) => {
+            const p = document.createElement('p');
+            p.className = i === 0 ? 'font-medium' : 'mt-1 text-xs opacity-80';
+            p.textContent = t;
+            return p;
+        }));
+    };
+
+    const diagnose = async () => {
+        if (diagnosing) return;
+        diagnosing = true;
+        diagBtn.disabled = true;
+        diagCopy.disabled = true;
+        diagCard.classList.remove('hidden');
+        diagList.replaceChildren();
+        diagRaw.textContent = '';
+        setVerdict(null, ['Diagnostika teče… (do ene minute)']);
+        diagCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+        try {
+            const r = await request({ action: 'diag' }, DIAG_TIMEOUT_MS);
+            diagRaw.textContent = r.body ? JSON.stringify(r.body, null, 2) : (r.text || JSON.stringify(r));
+            diagCopy.disabled = false;
+            if (keyRejected(r)) {
+                setVerdict(false, ['Ključ ni bil sprejet.', 'Enter the key again.']);
+                return;
+            }
+            if (!r.ok || !r.body || !r.body.verdict) {
+                const card = explainFailure(r);
+                setVerdict(false, [card.title, card.detail, card.hint, card.code]);
+                return;
+            }
+            const v = r.body.verdict;
+            setVerdict(v.ok, v.ok ? ['Vse deluje.', v.detail] : [v.detail, v.hint, [v.reason, v.stage].filter(Boolean).join(' · ')]);
+            renderDiag(r.body);
+        } finally {
+            diagnosing = false;
+            diagBtn.disabled = false;
         }
     };
+
+    diagCopy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(diagRaw.textContent);
+            diagCopy.textContent = 'Kopirano';
+        } catch {
+            // No clipboard (plain http, older browsers): select it instead.
+            diagRaw.closest('details').open = true;
+            const range = document.createRange();
+            range.selectNodeContents(diagRaw);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            diagCopy.textContent = 'Označeno';
+        }
+        setTimeout(() => { diagCopy.textContent = 'Kopiraj'; }, 2000);
+    });
+    $('diagClose').addEventListener('click', () => diagCard.classList.add('hidden'));
+    diagBtn.addEventListener('click', diagnose);
+    $('errDiagBtn').addEventListener('click', diagnose);
 
     keyForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -356,51 +483,40 @@ header('Cache-Control: no-store');
 
     openBtn.addEventListener('click', async () => {
         if (inFlight) return;
-        const key = safeGetKey();
-
         inFlight = true;
         openBtn.disabled = true;
         openLabel.textContent = 'Odpiranje...';
         setStatus('', null);
 
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
         try {
-            const res = await callEndpoint({ key: key || '' }, controller.signal);
-
-            if (res.status === 401 || res.status === 403) {
+            const r = await request({}, REQUEST_TIMEOUT_MS);
+            if (keyRejected(r)) {
                 setStatus('Key rejected.', 'err');
                 safeClearKey();
                 showView('key');
                 return;
             }
-            if (res.status === 429) {
-                setStatus('Too many attempts. Wait a few minutes.', 'err');
-                return;
+            if (r.status === 429) return setStatus('Too many attempts. Wait a few minutes.', 'err');
+            if (!r.ok) {
+                const card = explainFailure(r);
+                return setStatus([card.title, card.detail, card.hint].filter(Boolean).join(' '), 'err');
             }
-            if (!res.ok) {
-                setStatus('Request failed (' + res.status + ').', 'err');
-                return;
-            }
-
             setStatus('Unlocked.', 'ok');
-        } catch (err) {
-            if (err.name === 'AbortError') {
-                setStatus('Timed out.', 'err');
-            } else {
-                setStatus('Network error.', 'err');
-            }
         } finally {
-            clearTimeout(timer);
             inFlight = false;
             openBtn.disabled = false;
             openLabel.textContent = 'Odpri';
         }
     });
 
-    init();
-})();
+    // The server already rendered the newest still, so there is something on
+    // screen while this fresh grab runs.
+    if (safeGetKey()) {
+        showView('action');
+        capture();
+    } else {
+        showView('key');
+    }
 </script>
 </body>
 </html>
