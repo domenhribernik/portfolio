@@ -1,4 +1,4 @@
-// Decisions behind the frame page's error card and diagnostics checklist,
+// Decisions behind the frame page's error card and its post-unlock countdown,
 // kept free of the DOM so tests/vrata-frame-logic.test.mjs can hold them.
 //
 // The server (app/proxys/vrata.php) answers every failure with
@@ -55,7 +55,7 @@ export function explainFailure(f) {
         return {
             title: 'Zajem je potekel.',
             detail: `No answer from the server within ${Math.round((f.timeoutMs || 0) / 1000)} s.`,
-            hint: 'The server may still be waiting on the camera. Run Diagnostika to see which step is slow.',
+            hint: 'The server may still be waiting on the camera. Try again in a moment.',
             code: 'client_timeout',
         };
     }
@@ -86,9 +86,9 @@ export function explainFailure(f) {
     const status = f.status || 0;
     let hint = '';
     if (status === 502 || status === 503 || status === 504) {
-        hint = 'This came from the web server in front of PHP, not from the app: usually the request ran longer than the host allows. Run Diagnostika.';
+        hint = 'This came from the web server in front of PHP, not from the app: usually the request ran longer than the host allows. Try again.';
     } else if (status >= 500) {
-        hint = 'PHP failed before it could answer. Run Diagnostika; if it fails the same way, the PHP error log in the hosting panel has the reason.';
+        hint = 'PHP failed before it could answer. If it fails the same way again, the PHP error log in the hosting panel has the reason.';
     } else if (status === 404) {
         hint = 'app/proxys/vrata.php is not on the server: the deploy has not run, or it went to another folder.';
     }
@@ -100,64 +100,14 @@ export function explainFailure(f) {
     };
 }
 
-const mb = (bytes) => (bytes / 1048576).toFixed(1) + ' MB';
-
 /**
- * The diagnostics checklist, walking outward from PHP to the camera.
- * Each row is { label, state: 'ok' | 'fail' | 'skip', note }.
+ * Where the post-unlock countdown stands, `elapsedMs` into a `totalMs` wait.
+ * The page reads this off a clock on every tick instead of decrementing a
+ * counter, so a throttled or late timer (a busy car browser) shows the right
+ * number and still fires once the wait is over. The CSS bar beside it is only
+ * decoration: if animation were ever frozen, the number and the refresh hold.
  */
-export function diagRows(r) {
-    const rows = [];
-    const add = (label, state, note = '') => rows.push({ label, state, note });
-    const php = r.php || {};
-    const ff = r.ffmpeg || {};
-    const up = r.bundled || {};
-
-    add('PHP sme zaganjati programe', php.exec ? 'ok' : 'fail',
-        php.exec ? `PHP ${php.version || ''}`.trim()
-                 : 'exec() is disabled' + ((php.disabled_process_functions || []).length
-                     ? ': ' + php.disabled_process_functions.join(', ') : ''));
-
-    if (up.present) {
-        add('Naložena datoteka ffmpeg', up.problem ? 'fail' : 'ok',
-            up.problem ? up.problem.detail : `${up.path}, ${mb(up.bytes || 0)}, ${up.perms || ''}`.replace(/, $/, ''));
-    } else {
-        add('Naložena datoteka ffmpeg', ff.bin ? 'skip' : 'fail',
-            ff.bin ? 'not needed, another ffmpeg is in use' : `nothing at ${up.path || 'app/bin/ffmpeg'}`);
-    }
-
-    if (ff.bin && !ff.problem) {
-        add('ffmpeg se zažene', 'ok', ff.version || ff.bin);
-        add('ffmpeg zna TLS in RTSP', ff.tls && ff.rtsp ? 'ok' : 'fail',
-            ff.tls && ff.rtsp ? 'rtsps:// supported'
-                : [ff.tls ? '' : 'no TLS', ff.rtsp ? '' : 'no RTSP'].filter(Boolean).join(', '));
-    } else {
-        add('ffmpeg se zažene', php.exec ? 'fail' : 'skip', ff.problem ? ff.problem.detail : '');
-    }
-
-    const st = r.storage || {};
-    add('Mapa za slike', st.writable ? 'ok' : 'fail',
-        st.writable ? st.dir : `${st.dir || 'shots'} is not writable`);
-
-    const tuya = r.tuya || {};
-    add('Tuya oblak', tuya.ok ? 'ok' : 'fail', tuya.ok ? 'token and stream allocated' : tuya.detail || '');
-
-    if (r.host) {
-        const ips = [...((r.dns && r.dns.a) || []), ...((r.dns && r.dns.aaaa) || [])];
-        add('DNS strežnika kamere', ips.length ? 'ok' : 'fail', ips.length ? r.host : `cannot resolve ${r.host}`);
-        const probe = (r.tcp && r.tcp[String(r.port)]) || {};
-        add(`Povezava do kamere (port ${r.port})`, probe.ok ? 'ok' : 'fail',
-            probe.ok ? `${probe.ms} ms` : probe.error || 'no answer');
-    }
-
-    const cap = r.capture;
-    if (cap) {
-        add('Zajem slike', cap.stopped_at === null ? 'ok' : 'fail',
-            cap.stopped_at === null
-                ? `${Math.round((cap.jpeg_bytes || 0) / 1024)} kB in ${cap.ms} ms`
-                : cap.detail || `stopped at ${cap.stopped_at}`);
-    } else {
-        add('Zajem slike', 'skip', 'not attempted');
-    }
-    return rows;
+export function countdown(elapsedMs, totalMs) {
+    const left = Math.max(0, totalMs - elapsedMs);
+    return { secondsLeft: Math.ceil(left / 1000), done: left === 0 };
 }

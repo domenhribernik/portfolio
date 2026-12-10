@@ -14,8 +14,13 @@ declare(strict_types=1);
 // burns its own clock into the top-left corner of every frame.
 //
 // There is no console in the car, so failures are explained on the page: the
-// error card prints the server's detail and hint, and Diagnostika runs the
-// proxy's 'diag' action and lists every layer from PHP out to the camera.
+// error card prints the server's detail and hint.
+//
+// A successful Odpri starts a short countdown and then grabs a fresh still, so
+// you see the door after it opened. The countdown is a JS timer read off the
+// clock (logic.js countdown()); the draining bar is plain CSS decoration on top.
+// The car blocks video decoding while driving, not page animation, but if
+// animation were ever frozen the number still counts and the refresh still runs.
 
 $shotsDir = __DIR__ . '/shots';
 $shots = glob($shotsDir . '/shot-*.jpg') ?: [];
@@ -42,11 +47,34 @@ header('Cache-Control: no-store');
     <meta name="apple-mobile-web-app-title" content="Vrata">
     <link rel="apple-touch-icon" href="../icon-192.png">
     <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="min-h-[100dvh] bg-neutral-950 text-neutral-100 font-sans antialiased flex flex-col items-center justify-center p-4 sm:p-6"
-      style="padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);">
+    <style>
+        /* vh first: the car's Chromium may predate dvh. */
+        body { min-height: 100vh; min-height: 100dvh; }
 
-    <main class="w-full flex flex-col items-center gap-4">
+        /* The column is as wide as a 16:9 still can be while the bar above
+           and the Odpri button below still fit on one screen. On a wide, short
+           display (the car, a landscape tablet) height decides; on a phone,
+           width does. 17rem is everything that is not the picture. */
+        .frame-col {
+            width: min(100%, 60rem, max(22rem, calc((100vh - 17rem) * 16 / 9)));
+            width: min(100%, 60rem, max(22rem, calc((100dvh - 17rem) * 16 / 9)));
+        }
+
+        /* The countdown bar empties left to right over the wait. Its length is
+           set from JS so it always matches REFRESH_DELAY_MS. */
+        @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+        .is-draining { animation: drain linear forwards; }
+        @media (prefers-reduced-motion: reduce) {
+            /* Step once a second with the number instead of sliding.
+               10 steps because REFRESH_DELAY_MS is 10000; keep them together. */
+            .is-draining { animation-timing-function: steps(10, end); }
+        }
+    </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 font-sans antialiased flex flex-col items-center p-4 sm:p-6"
+      style="padding-top: max(1rem, env(safe-area-inset-top)); padding-bottom: max(1rem, env(safe-area-inset-bottom));">
+
+    <main class="my-auto w-full flex flex-col items-center gap-4">
 
         <!-- Key entry view -->
         <section id="keyView" class="hidden w-full max-w-sm sm:max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 shadow-xl">
@@ -74,41 +102,22 @@ header('Cache-Control: no-store');
         </section>
 
         <!-- Action view -->
-        <section id="actionView" class="hidden w-full max-w-sm sm:max-w-md md:max-w-4xl lg:max-w-5xl xl:max-w-6xl flex flex-col gap-6">
+        <section id="actionView" class="hidden frame-col flex flex-col gap-5">
 
             <!-- Top bar -->
             <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button
-                        id="refreshBtn"
-                        type="button"
-                        aria-label="Osveži sliko"
-                        class="inline-flex items-center gap-2 text-sm text-neutral-200 hover:text-white active:text-white disabled:opacity-50 disabled:cursor-not-allowed transition px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-neutral-700">
-                        <svg id="refreshIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2" class="w-5 h-5">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="M16.023 9.348h4.992V4.356m-4.992 4.992-1.65-1.65a7.5 7.5 0 1 0 1.35 8.577"/>
-                        </svg>
-                        <span id="refreshLabel">Osveži</span>
-                    </button>
-
-                    <!-- Escape hatch: a reload re-renders with the newest file. -->
-                    <button
-                        id="reloadBtn"
-                        type="button"
-                        aria-label="Ponovno naloži stran"
-                        class="inline-flex items-center text-xs text-neutral-400 hover:text-neutral-100 transition px-3 py-3 rounded-xl border border-transparent hover:border-neutral-800 hover:bg-neutral-900">
-                        Naloži stran
-                    </button>
-
-                    <button
-                        id="diagBtn"
-                        type="button"
-                        aria-label="Zaženi diagnostiko"
-                        class="inline-flex items-center text-xs text-neutral-400 hover:text-neutral-100 disabled:opacity-50 transition px-3 py-3 rounded-xl border border-transparent hover:border-neutral-800 hover:bg-neutral-900">
-                        Diagnostika
-                    </button>
-                </div>
+                <button
+                    id="refreshBtn"
+                    type="button"
+                    aria-label="Osveži sliko"
+                    class="inline-flex items-center gap-2 text-sm text-neutral-200 hover:text-white active:text-white disabled:opacity-50 disabled:cursor-not-allowed transition px-4 py-3 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-neutral-700">
+                    <svg id="refreshIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M16.023 9.348h4.992V4.356m-4.992 4.992-1.65-1.65a7.5 7.5 0 1 0 1.35 8.577"/>
+                    </svg>
+                    <span id="refreshLabel">Osveži</span>
+                </button>
 
                 <button
                     id="forgetBtn"
@@ -142,6 +151,19 @@ header('Cache-Control: no-store');
                              role="status" aria-label="Zajemam sliko"></div>
                         <span id="frameMsg"><?= $latest === null ? 'Slike še ni. Pritisni Osveži.' : '' ?></span>
                     </div>
+
+                    <!-- After Odpri: how long until the fresh still is taken.
+                         Top right, clear of the clock the camera burns in at
+                         the top left. -->
+                    <div id="countdown" class="hidden absolute top-3 right-3 flex items-baseline gap-2 rounded-xl bg-neutral-950/80 border border-emerald-400/40 px-4 py-2 text-emerald-100"
+                         role="status">
+                        <span class="text-sm">Nova slika čez</span>
+                        <span id="countdownNum" class="text-3xl font-semibold leading-none tabular-nums text-emerald-300">10</span>
+                        <span class="text-sm">s</span>
+                    </div>
+                    <div id="countdownTrack" class="hidden absolute inset-x-0 bottom-0 h-2 bg-neutral-950/60">
+                        <div id="countdownBar" class="h-full w-full origin-left bg-emerald-400"></div>
+                    </div>
                 </div>
             </div>
 
@@ -150,40 +172,11 @@ header('Cache-Control: no-store');
                 <p id="errTitle" class="font-medium text-red-200"></p>
                 <p id="errDetail" class="mt-2 text-neutral-200 break-words"></p>
                 <p id="errHint" class="mt-2 text-neutral-400 break-words"></p>
-                <div class="mt-3 flex items-center justify-between gap-3">
-                    <p id="errCode" class="font-mono text-xs text-neutral-500 break-all"></p>
-                    <button id="errDiagBtn" type="button"
-                            class="shrink-0 text-xs text-neutral-200 px-3 py-2 rounded-lg border border-neutral-700 hover:border-neutral-500">
-                        Zaženi diagnostiko
-                    </button>
-                </div>
-            </section>
-
-            <!-- Every layer from PHP out to the camera, from the 'diag' action. -->
-            <section id="diagCard" class="hidden bg-neutral-900 border border-neutral-800 rounded-2xl p-4 text-sm">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 class="font-medium">Diagnostika</h2>
-                    <div class="flex gap-2">
-                        <button id="diagCopy" type="button"
-                                class="text-xs text-neutral-300 px-3 py-2 rounded-lg border border-neutral-700 hover:border-neutral-500 disabled:opacity-50">
-                            Kopiraj
-                        </button>
-                        <button id="diagClose" type="button"
-                                class="text-xs text-neutral-400 px-3 py-2 rounded-lg hover:text-neutral-100">
-                            Zapri
-                        </button>
-                    </div>
-                </div>
-                <div id="diagVerdict" class="mt-3 rounded-lg px-3 py-2 break-words"></div>
-                <ul id="diagList" class="mt-3 flex flex-col gap-2"></ul>
-                <details class="mt-3">
-                    <summary class="text-xs text-neutral-400 cursor-pointer">Surovi podatki</summary>
-                    <pre id="diagRaw" class="mt-2 text-xs text-neutral-300 bg-neutral-950 rounded-lg p-3 max-h-80 overflow-auto whitespace-pre-wrap break-all"></pre>
-                </details>
+                <p id="errCode" class="mt-3 font-mono text-xs text-neutral-500 break-all"></p>
             </section>
 
             <!-- Unlock -->
-            <div class="w-full max-w-sm sm:max-w-md mx-auto flex flex-col items-center px-8 mt-2">
+            <div class="w-full max-w-sm sm:max-w-md mx-auto flex flex-col items-center px-8">
                 <button
                     id="openBtn"
                     type="button"
@@ -208,28 +201,28 @@ header('Cache-Control: no-store');
     // previous still with a new randomly named one, and we point the <img> at
     // the filename it returns. A grab normally takes 4 to 6 seconds. Key
     // handling and the unlock call are unchanged from ../index.html.
-    import { SHOT_RE, explainFailure, diagRows } from './logic.js';
+    import { SHOT_RE, explainFailure, countdown } from './logic.js';
 
     const STORAGE_KEY = '_dk';
     const ENDPOINT = '../../../app/proxys/vrata.php';
     const REQUEST_TIMEOUT_MS = 20000;
     const SNAPSHOT_TIMEOUT_MS = 75000;  // worst case: three slow grabs on the server
-    const DIAG_TIMEOUT_MS = 100000;     // token, allocation, three ffmpeg probes and a grab
+    const REFRESH_DELAY_MS = 10000;     // after Odpri, wait this long, then grab a fresh still
 
     const $ = (id) => document.getElementById(id);
     const keyView = $('keyView'), actionView = $('actionView');
     const keyForm = $('keyForm'), keyInput = $('keyInput');
     const openBtn = $('openBtn'), openLabel = $('openLabel'), forgetBtn = $('forgetBtn');
     const refreshBtn = $('refreshBtn'), refreshIcon = $('refreshIcon'), refreshLabel = $('refreshLabel');
-    const reloadBtn = $('reloadBtn'), diagBtn = $('diagBtn'), statusMsg = $('statusMsg');
+    const statusMsg = $('statusMsg');
     const doorImg = $('doorImg'), frameOverlay = $('frameOverlay'), frameSpinner = $('frameSpinner'), frameMsg = $('frameMsg');
     const errorCard = $('errorCard'), errTitle = $('errTitle'), errDetail = $('errDetail'), errHint = $('errHint'), errCode = $('errCode');
-    const diagCard = $('diagCard'), diagVerdict = $('diagVerdict'), diagList = $('diagList'), diagRaw = $('diagRaw');
-    const diagCopy = $('diagCopy');
+    const countdownBox = $('countdown'), countdownNum = $('countdownNum');
+    const countdownTrack = $('countdownTrack'), countdownBar = $('countdownBar');
 
     let inFlight = false;
     let capturing = false;
-    let diagnosing = false;
+    let countdownTimer = null;
 
     const safeGetKey = () => { try { return localStorage.getItem(STORAGE_KEY); } catch { return null; } };
     const safeSetKey = (v) => { try { localStorage.setItem(STORAGE_KEY, v); return true; } catch { return false; } };
@@ -271,7 +264,7 @@ header('Cache-Control: no-store');
     doorImg.addEventListener('error', () => showError({
         title: 'Slike ni bilo mogoče naložiti.',
         detail: 'The server saved the photo, but this browser could not load it.',
-        hint: 'The shots folder may not be readable over the web. Press Naloži stran; if it persists, run Diagnostika.',
+        hint: 'The shots folder may not be readable over the web. Reload the page; if it persists, check the folder permissions on the server.',
         code: 'image_load_failed',
     }));
 
@@ -367,96 +360,40 @@ header('Cache-Control: no-store');
         }
     };
 
-    const ICONS = { ok: ['✓', 'text-emerald-400'], fail: ['✗', 'text-red-400'], skip: ['–', 'text-neutral-500'] };
-
-    const renderDiag = (report) => {
-        diagList.replaceChildren(...diagRows(report).map((row) => {
-            const li = document.createElement('li');
-            li.className = 'flex gap-3';
-            const icon = document.createElement('span');
-            icon.className = 'w-4 shrink-0 font-bold ' + ICONS[row.state][1];
-            icon.textContent = ICONS[row.state][0];
-            const text = document.createElement('div');
-            text.className = 'min-w-0';
-            const label = document.createElement('p');
-            label.className = row.state === 'skip' ? 'text-neutral-500' : 'text-neutral-200';
-            label.textContent = row.label;
-            text.append(label);
-            if (row.note) {
-                const note = document.createElement('p');
-                note.className = 'text-xs text-neutral-400 break-words';
-                note.textContent = row.note;
-                text.append(note);
-            }
-            li.append(icon, text);
-            return li;
-        }));
+    const stopCountdown = () => {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        countdownBox.classList.add('hidden');
+        countdownTrack.classList.add('hidden');
+        countdownBar.classList.remove('is-draining');
     };
 
-    const setVerdict = (ok, lines) => {
-        diagVerdict.className = 'mt-3 rounded-lg px-3 py-2 break-words '
-            + (ok === null ? 'bg-neutral-800 text-neutral-300'
-               : ok ? 'bg-emerald-950/60 text-emerald-200' : 'bg-red-950/50 text-red-100');
-        diagVerdict.replaceChildren(...lines.filter(Boolean).map((t, i) => {
-            const p = document.createElement('p');
-            p.className = i === 0 ? 'font-medium' : 'mt-1 text-xs opacity-80';
-            p.textContent = t;
-            return p;
-        }));
+    // The number is recomputed from the clock on every tick, so a late or
+    // throttled timer never shows a wrong count or skips the refresh. If a
+    // grab is already running when the wait ends, hold until it finishes and
+    // take the post-unlock still after it, not instead of it.
+    const startCountdown = () => {
+        stopCountdown();
+        const startedAt = Date.now();
+        countdownBox.classList.remove('hidden');
+        countdownTrack.classList.remove('hidden');
+        countdownBar.style.animationDuration = REFRESH_DELAY_MS + 'ms';
+        void countdownBar.offsetWidth;   // restart the bar if Odpri is pressed again
+        countdownBar.classList.add('is-draining');
+
+        const tick = () => {
+            const c = countdown(Date.now() - startedAt, REFRESH_DELAY_MS);
+            countdownNum.textContent = String(c.secondsLeft);
+            if (!c.done) return;
+            countdownBox.classList.add('hidden');
+            countdownTrack.classList.add('hidden');
+            if (capturing) return;
+            stopCountdown();
+            capture();
+        };
+        tick();
+        countdownTimer = setInterval(tick, 100);
     };
-
-    const diagnose = async () => {
-        if (diagnosing) return;
-        diagnosing = true;
-        diagBtn.disabled = true;
-        diagCopy.disabled = true;
-        diagCard.classList.remove('hidden');
-        diagList.replaceChildren();
-        diagRaw.textContent = '';
-        setVerdict(null, ['Diagnostika teče… (do ene minute)']);
-        diagCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        try {
-            const r = await request({ action: 'diag' }, DIAG_TIMEOUT_MS);
-            diagRaw.textContent = r.body ? JSON.stringify(r.body, null, 2) : (r.text || JSON.stringify(r));
-            diagCopy.disabled = false;
-            if (keyRejected(r)) {
-                setVerdict(false, ['Ključ ni bil sprejet.', 'Enter the key again.']);
-                return;
-            }
-            if (!r.ok || !r.body || !r.body.verdict) {
-                const card = explainFailure(r);
-                setVerdict(false, [card.title, card.detail, card.hint, card.code]);
-                return;
-            }
-            const v = r.body.verdict;
-            setVerdict(v.ok, v.ok ? ['Vse deluje.', v.detail] : [v.detail, v.hint, [v.reason, v.stage].filter(Boolean).join(' · ')]);
-            renderDiag(r.body);
-        } finally {
-            diagnosing = false;
-            diagBtn.disabled = false;
-        }
-    };
-
-    diagCopy.addEventListener('click', async () => {
-        try {
-            await navigator.clipboard.writeText(diagRaw.textContent);
-            diagCopy.textContent = 'Kopirano';
-        } catch {
-            // No clipboard (plain http, older browsers): select it instead.
-            diagRaw.closest('details').open = true;
-            const range = document.createRange();
-            range.selectNodeContents(diagRaw);
-            const sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(range);
-            diagCopy.textContent = 'Označeno';
-        }
-        setTimeout(() => { diagCopy.textContent = 'Kopiraj'; }, 2000);
-    });
-    $('diagClose').addEventListener('click', () => diagCard.classList.add('hidden'));
-    diagBtn.addEventListener('click', diagnose);
-    $('errDiagBtn').addEventListener('click', diagnose);
 
     keyForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -473,13 +410,17 @@ header('Cache-Control: no-store');
     });
 
     forgetBtn.addEventListener('click', () => {
+        stopCountdown();
         safeClearKey();
         setStatus('', null);
         showView('key');
     });
 
-    refreshBtn.addEventListener('click', () => capture());
-    reloadBtn.addEventListener('click', () => window.location.reload());
+    // Osveži during the countdown skips the rest of the wait.
+    refreshBtn.addEventListener('click', () => {
+        stopCountdown();
+        capture();
+    });
 
     openBtn.addEventListener('click', async () => {
         if (inFlight) return;
@@ -491,6 +432,7 @@ header('Cache-Control: no-store');
         try {
             const r = await request({}, REQUEST_TIMEOUT_MS);
             if (keyRejected(r)) {
+                stopCountdown();
                 setStatus('Key rejected.', 'err');
                 safeClearKey();
                 showView('key');
@@ -502,6 +444,7 @@ header('Cache-Control: no-store');
                 return setStatus([card.title, card.detail, card.hint].filter(Boolean).join(' '), 'err');
             }
             setStatus('Unlocked.', 'ok');
+            startCountdown();
         } finally {
             inFlight = false;
             openBtn.disabled = false;

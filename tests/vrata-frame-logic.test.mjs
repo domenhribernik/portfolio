@@ -1,20 +1,20 @@
-// The frame page's error card and diagnostics checklist. The page runs in a
+// The frame page's error card and its post-unlock countdown. The page runs in a
 // car with no console, so what these produce is the only diagnosis anyone
 // sees: a failure must never collapse into a bare "something went wrong".
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { explainFailure, diagRows, textSnippet, SHOT_RE } from '../views/vrata/frame/logic.js';
+import { explainFailure, textSnippet, SHOT_RE, countdown } from '../views/vrata/frame/logic.js';
 
 test('a server failure shows its title, detail, hint and where it broke', () => {
     const card = explainFailure({
         status: 502,
         body: { error: 'capture_failed', stage: 'capture', reason: 'connection_refused',
-                detail: 'The connection was refused.', hint: 'Run Diagnostika.' },
+                detail: 'The connection was refused.', hint: 'Try again.' },
     });
     assert.equal(card.title, 'Zajem slike ni uspel.');
     assert.equal(card.detail, 'The connection was refused.');
-    assert.equal(card.hint, 'Run Diagnostika.');
+    assert.equal(card.hint, 'Try again.');
     assert.equal(card.code, 'capture_failed · connection_refused · capture · HTTP 502');
 });
 
@@ -55,70 +55,19 @@ test('only a fresh random shot name is accepted', () => {
     assert.ok(!SHOT_RE.test('shots/shot-latest.jpg'));
 });
 
-const healthy = {
-    php: { exec: true, version: '8.2.1', disabled_process_functions: [] },
-    bundled: { present: true, path: 'app/bin/ffmpeg', bytes: 145953296, perms: '0755', problem: null },
-    ffmpeg: { bin: 'app/bin/ffmpeg', version: 'ffmpeg version n9.1', tls: true, rtsp: true },
-    storage: { dir: 'views/vrata/frame/shots', writable: true },
-    tuya: { ok: true },
-    host: 'cam.example', port: 443,
-    dns: { a: ['192.0.2.1'], aaaa: [] },
-    tcp: { 443: { ok: true, ms: 40 } },
-    capture: { stopped_at: null, ms: 4300, jpeg_bytes: 40960 },
-};
-
-test('a healthy report is all green', () => {
-    const rows = diagRows(healthy);
-    assert.deepEqual(rows.filter((r) => r.state !== 'ok'), []);
-    assert.ok(rows.some((r) => r.note === '40 kB in 4300 ms'));
+test('the countdown starts on its full count and has not fired', () => {
+    assert.deepEqual(countdown(0, 3000), { secondsLeft: 3, done: false });
 });
 
-test('exec disabled names the disabled functions and skips running ffmpeg', () => {
-    const rows = diagRows({
-        ...healthy,
-        php: { exec: false, disabled_process_functions: ['exec', 'proc_open'] },
-        ffmpeg: { bin: null, problem: { detail: 'not allowed' } },
-    });
-    assert.equal(rows[0].state, 'fail');
-    assert.match(rows[0].note, /exec, proc_open/);
-    assert.equal(rows.find((r) => r.label === 'ffmpeg se zažene').state, 'skip');
+test('the count drops at each whole second, not before', () => {
+    assert.equal(countdown(1, 3000).secondsLeft, 3);
+    assert.equal(countdown(999, 3000).secondsLeft, 3);
+    assert.equal(countdown(1000, 3000).secondsLeft, 2);
+    assert.equal(countdown(2999, 3000).secondsLeft, 1);
 });
 
-test('a bad upload shows the server detail on its row', () => {
-    const rows = diagRows({
-        ...healthy,
-        bundled: { present: true, path: 'app/bin/ffmpeg', problem: { detail: 'app/bin/ffmpeg is a zip archive' } },
-        ffmpeg: { bin: null, problem: { detail: 'app/bin/ffmpeg is a zip archive' } },
-    });
-    assert.equal(rows[1].state, 'fail');
-    assert.match(rows[1].note, /zip/);
-});
-
-test('no upload with no other ffmpeg fails; with another ffmpeg it is skipped', () => {
-    const missing = diagRows({ ...healthy, bundled: { present: false, path: 'app/bin/ffmpeg' },
-                               ffmpeg: { bin: null, problem: { detail: 'missing' } } });
-    assert.equal(missing[1].state, 'fail');
-    const other = diagRows({ ...healthy, bundled: { present: false, path: 'app/bin/ffmpeg' } });
-    assert.equal(other[1].state, 'skip');
-});
-
-test('a build without TLS is flagged even though it runs', () => {
-    const rows = diagRows({ ...healthy, ffmpeg: { ...healthy.ffmpeg, tls: false } });
-    assert.equal(rows.find((r) => r.label === 'ffmpeg zna TLS in RTSP').note, 'no TLS');
-});
-
-test('a Tuya failure leaves out the network rows it never reached', () => {
-    const { host, port, dns, tcp, capture, ...local } = healthy;
-    const rows = diagRows({ ...local, tuya: { ok: false, detail: 'Tuya refused: code 1004' } });
-    assert.equal(rows.find((r) => r.label === 'Tuya oblak').note, 'Tuya refused: code 1004');
-    assert.ok(!rows.some((r) => r.label.startsWith('DNS')));
-    assert.equal(rows.at(-1).state, 'skip');
-});
-
-test('a blocked port names the port', () => {
-    const rows = diagRows({ ...healthy, tcp: { 443: { ok: false, error: 'Connection refused' } },
-                            capture: { stopped_at: 'grab', detail: 'refused' } });
-    const row = rows.find((r) => r.label.includes('443'));
-    assert.equal(row.state, 'fail');
-    assert.equal(row.note, 'Connection refused');
+test('it fires at the full wait and never counts below zero', () => {
+    assert.deepEqual(countdown(2999, 3000), { secondsLeft: 1, done: false });
+    assert.deepEqual(countdown(3000, 3000), { secondsLeft: 0, done: true });
+    assert.deepEqual(countdown(7400, 3000), { secondsLeft: 0, done: true });
 });

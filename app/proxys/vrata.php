@@ -518,7 +518,7 @@ function vrata_explain_grab(array $last): array
     }
     if ($code === 127) {
         return $why('ffmpeg_cannot_run', 'ffmpeg, a library it needs or a helper command could not be found (exit 127): ' . $tail,
-            'Run Diagnostika: it shows whether ffmpeg starts at all on this server.');
+            'Check that the uploaded ffmpeg is a complete, dynamically linked build for this server\'s processor.');
     }
     if ($code === 124 || $code === 137) {
         return $why('stream_timeout', 'No frame arrived within ' . VRATA_SNAPSHOT_TIMEOUT . ' s, so ffmpeg was stopped.',
@@ -534,7 +534,7 @@ function vrata_explain_grab(array $last): array
     }
     if ($has('Connection refused')) {
         return $why('connection_refused', 'The connection to the camera stream was refused: ' . $tail,
-            'The host\'s firewall rejects outgoing connections on that port. Run Diagnostika to see which port.');
+            'The host\'s firewall rejects outgoing connections on that port. Ask the host to allow outgoing TCP to the camera.');
     }
     if ($has('Network is unreachable', 'No route to host')) {
         return $why('network_unreachable', 'The server has no route to the camera stream: ' . $tail,
@@ -542,7 +542,7 @@ function vrata_explain_grab(array $last): array
     }
     if ($has('timed out', 'Connection timed out')) {
         return $why('stream_timeout', 'The camera stream did not answer in time: ' . $tail,
-            'The camera may be asleep or offline. Try again; if it keeps happening, run Diagnostika.', true);
+            'The camera may be asleep or offline. Try again; if it keeps happening, check the camera in the Tuya app.', true);
     }
     if ($has('401', '403', 'Unauthorized', 'Forbidden')) {
         return $why('stream_rejected', 'Tuya\'s stream server rejected the signed address: ' . $tail,
