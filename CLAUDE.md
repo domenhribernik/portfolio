@@ -48,9 +48,11 @@ All page directories live under [views/](views/), **named to match their URL pat
 
 **Unlisted private tools.** These are intentionally not registered in `components/project-data.js`, not linked from `index.html`, and not in the main navbar. Do not add them to any of those:
 
-`account`, `admin`, `dashboard`, `download`, `list`, `masaza`, `medication`, `narek`, `pricing`, `seo`, `stocks`, `valentine`, `vrata`.
+`account`, `admin`, `dashboard`, `download`, `list`, `masaza`, `medication`, `pricing`, `seo`, `valentine`, `vrata`.
 
-Everything else under `views/` is public. Three exceptions to the "public means portfolio" rule: `views/store` is a product (the Everbloom storefront), `views/wildflowers` is an unregistered experiment, and `views/wishlist` is a friend's housewarming list shared by link (public, `noindex`); none belongs in `project-data.js`, the dashboard or the navbar.
+`download` is also **local only**: excluded from the deploy in `.github/workflows/deploy.yml` (and `NOT_DEPLOYED` in `tools/seo/config.js`). Keep it that way; its proxy runs yt-dlp with no auth.
+
+Everything else under `views/` is public. One exception to the "public means portfolio" rule: `views/wishlist` is a friend's housewarming list shared by link (public, `noindex`); it does not belong in `project-data.js`, the dashboard or the navbar.
 
 ### Frontend: Styling
 
@@ -119,7 +121,7 @@ precedents are in [DESIGN.md](DESIGN.md); the short version:
 The convention is **day-first, `dd.mm.yyyy`**, everywhere in the UI:
 
 - Use a plain text input: `<input inputmode="numeric" maxlength="10" placeholder="dd.mm.llll">` (`llll` = leto on Slovenian pages; `dd.mm.yyyy` on English ones).
-- Parsing and formatting live in the view's tested `logic.js`, never inline in DOM code. The reference pair is `parseDateSl()` / `toDateSl()` in [views/stocks/logic.js](views/stocks/logic.js). Normalize the field back through `toDateSl()` on `change` so what stays on screen is what gets stored.
+- Parsing and formatting live in the view's tested `logic.js`, never inline in DOM code. The reference pair is `parseDateInput()` / `toDateInput()` in [views/medication/logic.js](views/medication/logic.js). Normalize the field back through `toDateInput()` on `change` so what stays on screen is what gets stored.
 - **ISO `yyyy-mm-dd` stays the only wire and storage format.** Day-first is presentation: parse on the way in, format on the way out, never send `dd.mm.yyyy` to a controller or store it in a column.
 - Derive "today" from local time (`todayIso()`), not `new Date().toISOString().slice(0, 10)`: the UTC form is a day behind for the first hours of every CET/CEST morning. UTC slicing is fine only for arithmetic already anchored at noon.
 
@@ -175,7 +177,6 @@ Full details, including the blog authoring workflow and the `.htaccess` situatio
 ```bash
 node --test tests/                              # all JS unit suites
 /opt/lampp/bin/php tests/<name>.test.php        # one PHP integration suite
-python3 tests/stocks-sync-py.test.py            # the cron wrapper
 ```
 
 Zero dependencies, no framework, keeping the no-build-system rule. The root `package.json` is only a `"type": "module"` marker; **never add dependencies to it**.

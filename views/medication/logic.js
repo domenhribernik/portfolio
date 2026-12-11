@@ -28,7 +28,8 @@ export function shiftIso(iso, deltaDays) {
  * (also with / or - separators and stray spaces), a bare ddmmyyyy digit run for
  * numeric keypads, and ISO yyyy-mm-dd so a pasted machine date still lands.
  *
- * Ported from parseDateSl() in views/stocks/logic.js, the site's reference pair.
+ * Originally ported from parseDateSl() in the retired views/stocks; this file
+ * is now the site's reference pair (see the root CLAUDE.md, "Dates").
  */
 export function parseDateInput(text) {
     const raw = String(text ?? '').trim();

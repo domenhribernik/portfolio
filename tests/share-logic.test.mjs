@@ -202,11 +202,11 @@ test('a known page resolves to its catalog card', () => {
 });
 
 test('an unknown page still resolves to a card worth scanning', () => {
-    const card = resolveCard(catalog, 'views/quizz');
+    const card = resolveCard(catalog, 'views/sandbox');
     assert.equal(card.registered, false);
-    assert.equal(card.title, 'Quizz');
+    assert.equal(card.title, 'Sandbox');
     assert.equal(card.description, '');
-    assert.equal(card.url, 'https://domenhribernik.com/views/quizz/');
+    assert.equal(card.url, 'https://domenhribernik.com/views/sandbox/');
     assert.match(card.icon, /^fas? fa-/);
     assert.match(card.gradient, /^linear-gradient\(/);
 });

@@ -15,9 +15,8 @@ Anything here that authenticates by cookie must **not** send `Access-Control-All
 | `stats-proxy.php` | Codebase line/file counts for the homepage stat |
 | `vrata.php` | Backend for the private `vrata` door/camera tool |
 | `tarok.php`, `flowers.php` | Share-link stores for the tarok scorekeeper and the flowers bouquets |
-| `download.php` | Backend for the unlisted [views/download](../../views/download/) ripper |
+| `download.php` | Backend for the local-only [views/download](../../views/download/) ripper (never deployed) |
 | `contact.php` | Public homepage contact form |
-| `store.php` | Everbloom founding waitlist for [views/store](../../views/store/) |
 
 ## Per-endpoint notes worth knowing before you edit
 
@@ -71,15 +70,11 @@ key from tuya.ai) accepts the request, but this camera never uploads (`OBJECT_NO
 for 85 s, tried 2026-11-30), almost certainly because it has no Tuya cloud storage plan;
 the project token is rejected there (1010).
 
-**`store.php`** mirrors the `contact.php` shape (honeypot, Telegram alert), one row per
-email in `store_waitlist` upserted on duplicate, plus `GET ?action=count` for the
-storefront's founding-spots line.
-
 ## Privacy convention
 
 Endpoints that record a submitter's IP store only `ip_hash` (daily-salted sha256), never a
 raw address, and never return it to any client. Precedents: `contact_messages`,
-`store_waitlist`, `pricing_quotes`.
+`pricing_quotes`.
 
 ## Tests
 

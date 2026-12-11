@@ -366,8 +366,8 @@ test('encodeQr picks a mask in range and records it', () => {
 });
 
 test('encoding is deterministic', () => {
-    const a = encodeQr('https://domenhribernik.com/views/trails/');
-    const b = encodeQr('https://domenhribernik.com/views/trails/');
+    const a = encodeQr('https://domenhribernik.com/views/nebo/');
+    const b = encodeQr('https://domenhribernik.com/views/nebo/');
     assert.equal(a.version, b.version);
     assert.equal(a.mask, b.mask);
     assert.deepEqual(a.modules, b.modules);

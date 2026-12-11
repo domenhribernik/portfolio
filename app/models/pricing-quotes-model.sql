@@ -17,5 +17,5 @@ CREATE TABLE IF NOT EXISTS pricing_quotes (
 -- Run manually if the table already exists (prod already has this table live):
 -- ALTER TABLE pricing_quotes ADD COLUMN contacted TINYINT(1) NOT NULL DEFAULT 0 AFTER message;
 -- Privacy: replace the raw IP column with a daily-salted hash (matches
--- contact_messages / store_waitlist). Legacy raw IPs are dropped in the process:
+-- contact_messages). Legacy raw IPs are dropped in the process:
 -- ALTER TABLE pricing_quotes DROP COLUMN ip_address, ADD COLUMN ip_hash CHAR(64) NULL AFTER id;

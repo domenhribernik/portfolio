@@ -8,13 +8,9 @@ export const SITE_ORIGIN = 'https://domenhribernik.com';
 //? the homepage's static projects fallback. Edit this list to promote or
 //? demote a project; everything else public stays crawlable at priority 0.4.
 export const FLAGSHIP = [
-    'views/tanken',
     'views/tells',
-    'views/peal',
-    'views/bearing',
     'views/battleship',
     'views/seam',
-    'views/trails',
     'views/nebo',
     'views/beseda',
     'views/flowers',
@@ -30,9 +26,7 @@ export const FLAGSHIP = [
 export const EXTRA_PUBLIC_PAGES = [
     'views/about',
     'views/projects',
-    'views/store',
     'views/rocks',
-    'views/dnd',
     'views/jeger',
     'views/on-this-day',
     //? The legal pair. Crawlable on purpose: a privacy policy nobody can find
@@ -45,9 +39,7 @@ export const EXTRA_PUBLIC_PAGES = [
 //? They must never appear in the sitemap; keep this list in sync with the
 //? workflow's exclude block.
 export const NOT_DEPLOYED = [
-    'views/stocks',
     'views/slovenia',
-    'views/quizz',
     'views/download',
 ];
 

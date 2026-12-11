@@ -70,19 +70,9 @@ export const SHARE_EXTRAS = {
         gradient: 'linear-gradient(45deg, #1f35e0 0%, #1c1a17 100%)',
         kind: 'page',
     },
-    'views/store': {
-        icon: 'fas fa-seedling',
-        gradient: 'linear-gradient(45deg, #2f5b53 0%, #f2b705 100%)',
-        kind: 'project',
-    },
     'views/rocks': {
         icon: 'fas fa-gem',
         gradient: 'linear-gradient(45deg, #4a4036 0%, #a49a8a 100%)',
-        kind: 'project',
-    },
-    'views/dnd': {
-        icon: 'fas fa-dice-d20',
-        gradient: 'linear-gradient(45deg, #4c1d95 0%, #d4451f 100%)',
         kind: 'project',
     },
     'views/jeger': {
@@ -124,8 +114,8 @@ function decodeEntities(text) {
     });
 }
 
-//? A page title reads "{Name} | {plain descriptor}" (or with a middle dot on
-//? views/store). The card wants the name alone; the descriptor is the meta
+//? A page title reads "{Name} | {plain descriptor}", or uses a middle dot as
+//? the separator. The card wants the name alone; the descriptor is the meta
 //? description's job. Splits before decoding, so an encoded pipe inside a name
 //? cannot masquerade as the separator.
 export function pageTitleFrom(headTitle) {

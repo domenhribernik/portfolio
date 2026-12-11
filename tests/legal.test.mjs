@@ -165,11 +165,10 @@ test('every crawlable page can reach the privacy policy', () => {
         if (!existsSync(file)) continue;
         const src = readFileSync(file, 'utf8');
 
-        /* <site-footer> renders the link on most pages. Two pages link it by
-           hand instead: the homepage, whose footer rides inside the book's
-           contact leaf rather than at the end of the document, and trails,
-           a full-screen cockpit with nowhere to put a footer. The depth of
-           the href varies with the page, so only its tail is matched. */
+        /* <site-footer> renders the link on most pages. The homepage links it
+           by hand instead, because its footer rides inside the book's contact
+           leaf rather than at the end of the document. The depth of the href
+           varies with the page, so only its tail is matched. */
         const reachable =
             src.includes('<site-footer') || /href="[^"]*\bprivacy\/"/.test(src);
         if (!reachable) unreachable.push(path || '/');

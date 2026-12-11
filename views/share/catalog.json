@@ -22,20 +22,6 @@
       "gradient": "linear-gradient(45deg, #667eea 0%, #56ccf2 100%)",
       "kind": "project"
     },
-    "views/peal": {
-      "title": "Peal",
-      "description": "A nine character string of place notation generates sixty rows of six bells, none of them repeated, and lands back exactly where it started.",
-      "icon": "fas fa-bell",
-      "gradient": "linear-gradient(45deg, #223c35 0%, #ff6a1f 100%)",
-      "kind": "project"
-    },
-    "views/bearing": {
-      "title": "Bearing",
-      "description": "A co-op game for two, because every other game here is one of you beating the other.",
-      "icon": "fas fa-satellite-dish",
-      "gradient": "linear-gradient(45deg, #272052 0%, #ff6a2b 100%)",
-      "kind": "project"
-    },
     "views/battleship": {
       "title": "Battleship",
       "description": "Battleship where falling behind pays out.",
@@ -141,32 +127,11 @@
       "gradient": "linear-gradient(45deg, #0b102a 0%, #2c3e70 100%)",
       "kind": "project"
     },
-    "views/trails": {
-      "title": "Trails",
-      "description": "Somewhere over the Alps with no wifi, you want to know where you are and what that city under the wing is called.",
-      "icon": "fas fa-plane-up",
-      "gradient": "linear-gradient(45deg, #0a151d 0%, #ff2d78 100%)",
-      "kind": "project"
-    },
-    "views/trips": {
-      "title": "Trips",
-      "description": "Holiday photos end up as one long scroll in your camera roll, with no sense of where each one was taken.",
-      "icon": "fas fa-route",
-      "gradient": "linear-gradient(45deg, #cf2d25 0%, #0b7a80 100%)",
-      "kind": "project"
-    },
     "views/share": {
       "title": "Share",
       "description": "Put share. in front of any address on this site and you get a page built to be pointed at a phone: what the project is, what it does, and a QR code big enough to scan across a room.",
       "icon": "fas fa-qrcode",
       "gradient": "linear-gradient(45deg, #1f35e0 0%, #d4451f 100%)",
-      "kind": "project"
-    },
-    "views/tanken": {
-      "title": "Tanken",
-      "description": "German filling stations change their prices several times a day, and by law they have to report every change within minutes.",
-      "icon": "fas fa-gas-pump",
-      "gradient": "linear-gradient(45deg, #1f3a5f 0%, #f2b705 100%)",
       "kind": "project"
     },
     "views/about": {
@@ -183,25 +148,11 @@
       "gradient": "linear-gradient(45deg, #1f35e0 0%, #1c1a17 100%)",
       "kind": "page"
     },
-    "views/store": {
-      "title": "Everbloom",
-      "description": "Send a handcrafted 3D bouquet that blooms when they open it. Delivered by link, anywhere on earth, in one second. It never wilts.",
-      "icon": "fas fa-seedling",
-      "gradient": "linear-gradient(45deg, #2f5b53 0%, #f2b705 100%)",
-      "kind": "project"
-    },
     "views/rocks": {
       "title": "Our Rock Pile",
       "description": "A small 3D museum of collected rocks built with Three.js. Spin each one around, read where it came from, and watch the pile grow one find at a time.",
       "icon": "fas fa-gem",
       "gradient": "linear-gradient(45deg, #4a4036 0%, #a49a8a 100%)",
-      "kind": "project"
-    },
-    "views/dnd": {
-      "title": "Session Zero",
-      "description": "New to Dungeons and Dragons? Take a short quiz to find your class, then learn everything you need for your first session.",
-      "icon": "fas fa-dice-d20",
-      "gradient": "linear-gradient(45deg, #4c1d95 0%, #d4451f 100%)",
       "kind": "project"
     },
     "views/jeger": {

@@ -29,10 +29,11 @@ register_shutdown_function(function () {
     }
 });
 
-// Folders whose files belong to a controller that checks who is asking
-// (views/trips serves its photos only to a trip's members). This public
-// endpoint must neither list them nor let an images editor rename or delete
-// half of one: to it, they do not exist.
+// Folders this public endpoint must neither list nor let an images editor
+// rename or delete: to it, they do not exist. 'trips' belonged to the retired
+// views/trips (members-only photos) and stays reserved so any rows left on a
+// database the teardown has not reached yet are never exposed. Must hold at
+// least one name: the queries below build NOT IN (...) from it.
 const PRIVATE_FOLDERS = ['trips'];
 
 $method = $_SERVER['REQUEST_METHOD'];

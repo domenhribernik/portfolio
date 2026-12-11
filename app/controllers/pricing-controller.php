@@ -120,7 +120,7 @@ function createQuote(): void
 
     // Store a daily-salted hash of the IP, never the raw address: enough to
     // spot abuse within a day, not reversible or identifiable across days.
-    // Matches contact_messages / store_waitlist (see their model files).
+    // Matches contact_messages (see contact-model.sql).
     $ip        = getClientIp();
     $ipHash    = $ip !== '' && $ip !== '0.0.0.0' ? hash('sha256', $ip . '|' . gmdate('Y-m-d')) : null;
     $userAgent = mb_substr($_SERVER['HTTP_USER_AGENT'] ?? '', 0, 500);

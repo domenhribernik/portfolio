@@ -267,50 +267,6 @@ class ImageService
     }
 
     /**
-     * Make a folder's files unreachable over the web, so a controller that
-     * checks who is asking is the only way to read them (views/trips).
-     *
-     * Written at runtime rather than committed: assets/uploads/ is gitignored
-     * and excluded from the deploy, so a committed .htaccess there would never
-     * reach production. php -S ignores .htaccess; Apache honours it.
-     */
-    public static function protectFolder(string $folder): void
-    {
-        $folder = self::sanitizeFolder($folder);
-        $dir = self::UPLOADS_ROOT . '/' . $folder;
-        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
-            throw new RuntimeException('Failed to create upload directory: ' . $folder);
-        }
-        $deny = $dir . '/.htaccess';
-        if (!is_file($deny)) {
-            $rules = "# Written by ImageService::protectFolder(). These files are served only\n"
-                . "# through a controller that checks who is asking.\n"
-                . "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
-                . "<IfModule !mod_authz_core.c>\n    Deny from all\n</IfModule>\n";
-            if (file_put_contents($deny, $rules) === false) {
-                throw new RuntimeException('Failed to protect upload directory: ' . $folder);
-            }
-        }
-    }
-
-    /**
-     * Absolute path of a stored file, for a controller that serves it itself.
-     * Same guard as remove(): nothing outside the uploads root, ever.
-     *
-     * @throws RuntimeException  If the file is missing or escapes the root.
-     */
-    public static function filePath(string $uuid, string $folder, string $mimeType): string
-    {
-        $ext  = self::mimeToExtension($mimeType);
-        $path = realpath(self::UPLOADS_ROOT . '/' . self::sanitizeFolder($folder) . '/' . $uuid . '.' . $ext);
-        $root = realpath(self::UPLOADS_ROOT);
-        if ($path === false || $root === false || !str_starts_with($path, $root . DIRECTORY_SEPARATOR)) {
-            throw new RuntimeException('Stored image not found');
-        }
-        return $path;
-    }
-
-    /**
      * Validate and sanitize a folder name to prevent path traversal.
      * Allows alphanumeric characters, hyphens, and underscores only.
      *

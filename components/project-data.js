@@ -89,23 +89,6 @@ export const projects = {
     },
     iconClass: "fas fa-music",
   },
-  peal: {
-    category: "passion",
-    gradient: "linear-gradient(45deg, #223c35 0%, #ff6a1f 100%)",
-    title: "Peal",
-    description: "A nine character string of place notation generates sixty rows of six bells, none of them repeated, and lands back exactly where it started. Hear it rung on bells built from the partials a founder actually tunes, watch one bell's line cut through the rows, then take a rope and find out that a bell is three hundred milliseconds wide and you are eighty of them late.",
-    links: { visitSite: "views/peal" },
-    iconClass: "fas fa-bell",
-  },
-
-  bearing: {
-    category: "passion",
-    gradient: "linear-gradient(45deg, #272052 0%, #ff6a2b 100%)",
-    title: "Bearing",
-    description: "A co-op game for two, because every other game here is one of you beating the other. You each sweep a radio antenna and learn which direction a collared animal is in, never how far, so one bearing is a line and only two crossed from different places are a spot on the map. Work out what she is doing from the track you build together, then agree where she will be next and have someone standing there when she arrives.",
-    links: { visitSite: "views/bearing" },
-    iconClass: "fas fa-satellite-dish",
-  },
 
   battleship: {
     category: "passion",
@@ -257,26 +240,6 @@ export const projects = {
     },
     iconClass: "fas fa-moon",
   },
-  trails: {
-    category: "passion",
-    gradient: "linear-gradient(45deg, #0a151d 0%, #ff2d78 100%)",
-    title: "Trails",
-    description: "Somewhere over the Alps with no wifi, you want to know where you are and what that city under the wing is called. Trails records the whole flight on your phone with no signal at all, draws it on a chart that needs no tiles, and works out what is over the horizon from your altitude.",
-    links: {
-      visitSite: "views/trails",
-    },
-    iconClass: "fas fa-plane-up",
-  },
-  trips: {
-    category: "passion",
-    gradient: "linear-gradient(45deg, #cf2d25 0%, #0b7a80 100%)",
-    title: "Trips",
-    description: "Holiday photos end up as one long scroll in your camera roll, with no sense of where each one was taken. Trips turns a holiday into a line on the map: add each place as you reach it, and the photos you take there land on the spot, even with no signal, with the people you travel with adding theirs too.",
-    links: {
-      visitSite: "views/trips",
-    },
-    iconClass: "fas fa-route",
-  },
   share: {
     category: "passion",
     gradient: "linear-gradient(45deg, #1f35e0 0%, #d4451f 100%)",
@@ -287,14 +250,4 @@ export const projects = {
     },
     iconClass: "fas fa-qrcode",
   },
-  tanken: {
-    category: "passion",
-    gradient: "linear-gradient(45deg, #1f3a5f 0%, #f2b705 100%)",
-    title: "Tanken",
-    description: "German filling stations change their prices several times a day, and by law they have to report every change within minutes. Tanken shows the stations near you cheapest first, then answers the question that actually saves money: which hour of the day to turn up. The daily curve comes from eleven years of price changes, normalised so the oil market drops out and only the shape of the day is left.",
-    links: {
-      visitSite: "views/tanken",
-    },
-    iconClass: "fas fa-gas-pump",
-  }
 };

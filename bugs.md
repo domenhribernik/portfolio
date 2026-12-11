@@ -84,7 +84,7 @@ Unchanged: [app/models/auth-model.sql:7](app/models/auth-model.sql#L7). Google's
 **Mostly fixed:** `index.html`'s external links now all carry `rel="noopener"`. Remaining: [components/project-card.js](components/project-card.js) (4 template links at [:27](components/project-card.js#L27), [:35](components/project-card.js#L35), [:43](components/project-card.js#L43), [:51](components/project-card.js#L51)) and [views/rocks/index.html:43](views/rocks/index.html#L43), which uses `<base target="_blank">` (`<base>` cannot carry `rel`, so either add `rel` per link or drop the `<base>`). Impact is low (modern browsers imply `noopener` for `_blank`).
 
 ### LOW-04: File-write endpoints have write races
-**Partially fixed:** `tarok.php` now writes with `LOCK_EX` and `jeger` moved to the DB. Remaining: `writeTickers` ([stocks-controller.php:19](app/controllers/stocks-controller.php#L19)) and the tabs cache write ([tabs-proxy.php](app/proxys/tabs-proxy.php)) still do read-modify-`file_put_contents` without a lock. Copy `rocks-controller`'s temp-file + atomic `rename` pattern, or at minimum add `LOCK_EX` like tarok.
+**Partially fixed:** `tarok.php` now writes with `LOCK_EX` and `jeger` moved to the DB. Remaining: the tabs cache write ([tabs-proxy.php](app/proxys/tabs-proxy.php)) still does read-modify-`file_put_contents` without a lock (the other offender, `stocks-controller.php`, was deleted with `views/stocks` on 2026-12-11). Copy `rocks-controller`'s temp-file + atomic `rename` pattern, or at minimum add `LOCK_EX` like tarok.
 
 ### LOW-05: Dead assignment in image upload
 Unchanged: [images-controller.php:172](app/controllers/images-controller.php#L172) `$id = (int) Database::write()->lastInsertId();` is never used (the response is fetched by uuid). Remove it.
@@ -107,7 +107,7 @@ Unchanged and still deliberate: [auth.php:149-152](app/config/auth.php#L149-L152
 
 ## IMPROVEMENTS (grouped, low urgency)
 
-- **IMP-01: Copy-pasted controller helpers.** Still open and grew since the audit: `sendJson`/`sendError`/`readBody`/`sanitize` variants are now also in `contact.php`, `store.php` and the reworked `pricing-controller.php`. Extract to a shared `app/config/http.php` include, like `auth.php`/`database.php` already are.
+- **IMP-01: Copy-pasted controller helpers.** Still open and grew since the audit: `sendJson`/`sendError`/`readBody`/`sanitize` variants are now also in `contact.php` and the reworked `pricing-controller.php`. Extract to a shared `app/config/http.php` include, like `auth.php`/`database.php` already are.
 - **IMP-02: CORS policy on mutating endpoints.** Resolved for every mutating endpoint: everything wired into the auth system (auth, admin, dashboard, images, list, plants, sourdough, jeger, recipes, workout, pricing, contact, store, and since 2026-07-18 stocks, rocks, iliana-photos, vrata, music) correctly omits `Access-Control-Allow-Origin`. Still sending `*`: only the read-only public proxies (apod, otd, stats, tabs, tarok), which is defensible.
 - **IMP-03: Adopt encode-on-output everywhere** (see BUG-01, which is now spreading) and delete the write-time `htmlspecialchars` helpers so new controllers stop inheriting the bug.
 - **IMP-04: Consider a front controller / router.** Every controller re-implements method/param dispatch, `SECURE_ACCESS`, headers, and error handling. A thin router would make it impossible to forget the auth include on a new endpoint, which is still the root cause of everything left in SEC-02/05.

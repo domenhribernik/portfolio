@@ -62,7 +62,7 @@ free-form per project (`editor`, `viewer`, `player`).
 | Public catalog, role-gated writes | public | `requireProjectRole` | `images-controller.php` |
 | Read-only demo + per-user rows | public (viewer's own, else the owner's as a demo) | `requireLogin()` scoped `AND user_id = ?` | `plants-controller.php` ([views/botaniq](../views/botaniq/)) |
 | Public catalog + login-gated own rows | public, listing everyone's rows | `requireLogin()` scoped `AND user_id = ?` | `recipes-controller.php` |
-| Private audience | `requireProjectRole` | `requireProjectRole` | `stocks-controller.php` |
+| Private audience | `requireProjectRole` | `requireProjectRole` | `list-controller.php` |
 
 The demo shape's helpers are duplicated per controller (`showcaseUserId()` = first active
 admin, `shelfUserId()` = viewer or showcase); every write query carries `AND user_id = ?`.

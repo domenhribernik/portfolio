@@ -17,8 +17,8 @@ rather than depend on the site around it.
 
 **People actually using the projects.** Several surfaces here are working tools and
 games with real users rather than case studies. The multiplayer games (`spy`, `seam`,
-`battleship`, and now `bearing`) are played by two to eight people at a time on their
-own phones, usually in the same room or on a call. The private tools (`stocks`, `list`,
+`battleship`) are played by two to eight people at a time on their
+own phones, usually in the same room or on a call. The private tools (`list`,
 `workout`, `dashboard`, and others listed in CLAUDE.md) are used by Domen and a small
 number of invited accounts.
 
@@ -74,8 +74,6 @@ run and hold up to repeat play.
 - The portfolio chrome and private tools run the house design system documented in
   DESIGN.md. Showcase projects are explicitly licensed to commit to their own visual
   world instead, and roughly a dozen already have.
-- `bearing` ships English only, unlike the other three games, which are bilingual
-  English and Slovenian.
 
 ## Evidence on Hand
 

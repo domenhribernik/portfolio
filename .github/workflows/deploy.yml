@@ -68,12 +68,9 @@ jobs:
             README.md,
             CLAUDE.md,
             **/CLAUDE.md,
-            views/store/PLAN.md,
             views/beseda/PLAN.md,
-            views/tanken/GUIDE.md,
             views/seam/NOTES.md,
             views/slovenia/**,
-            views/quizz/**,
             views/download/**,
             app/proxys/download.php
           removeExtraFilesOnServer: false
