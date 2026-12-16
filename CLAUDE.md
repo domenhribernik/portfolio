@@ -48,7 +48,7 @@ All page directories live under [views/](views/), **named to match their URL pat
 
 **Unlisted private tools.** These are intentionally not registered in `components/project-data.js`, not linked from `index.html`, and not in the main navbar. Do not add them to any of those:
 
-`account`, `admin`, `dashboard`, `download`, `list`, `masaza`, `medication`, `pricing`, `seo`, `valentine`, `vrata`.
+`account`, `admin`, `dashboard`, `download`, `language`, `list`, `masaza`, `medication`, `pricing`, `seo`, `valentine`, `vrata`.
 
 `download` is also **local only**: excluded from the deploy in `.github/workflows/deploy.yml` (and `NOT_DEPLOYED` in `tools/seo/config.js`). Keep it that way; its proxy runs yt-dlp with no auth.
 

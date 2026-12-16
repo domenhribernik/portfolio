@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Language lessons</title>
+    <meta name="theme-color" content="#fcfcfb">
+
+    <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+                        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#fcfcfb',
+                        rail: '#f5f6f7',
+                        line: '#e3e5e8',
+                        ink: '#1b1e24',
+                        muted: '#5a606c',
+                        faint: '#767b85',
+                        accent: { DEFAULT: '#2c4db3', dk: '#213d93', soft: '#eef2fc' },
+                        ok: { DEFAULT: '#157347', soft: '#e6f4ec' },
+                        bad: { DEFAULT: '#b42318', soft: '#fdecea' },
+                        warn: { DEFAULT: '#8a5300', soft: '#fcf3e1' },
+                    },
+                    maxWidth: { prose: '44rem' },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-paper text-ink font-sans antialiased min-h-[100dvh] flex flex-col">
+
+    <header class="topbar sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
+        <div class="mx-auto max-w-[90rem] h-14 px-4 sm:px-6 flex items-center gap-3">
+            <a id="back-link" href="../../" aria-label="Back"
+                class="icon-btn shrink-0 w-9 h-9 grid place-items-center rounded-md text-muted hover:text-ink hover:bg-rail">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            </a>
+            <nav id="crumbs" aria-label="Breadcrumb" class="min-w-0 flex-1"></nav>
+            <div id="topRight" class="shrink-0 flex items-center gap-2"></div>
+        </div>
+    </header>
+
+    <main id="app" class="flex-1" tabindex="-1">
+        <p class="sr-only" role="status">Loading</p>
+    </main>
+
+    <site-footer></site-footer>
+
+    <script src="../../components/back-link.js"></script>
+    <script type="module" src="../../components/site-footer.js"></script>
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1230 @@
+{
+  "about": "Shared by tests/language-logic.test.mjs and tests/language-validator.test.php: both validators must report exactly these error paths.",
+  "cases": [
+    {
+      "name": "minimal lesson is valid",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "name": "missing title",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "title"
+      ]
+    },
+    {
+      "name": "null required field counts as missing",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": null,
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "summary"
+      ]
+    },
+    {
+      "name": "unknown top-level field is named",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ],
+        "titel": "Mini"
+      },
+      "expect": [
+        "titel",
+        "title"
+      ]
+    },
+    {
+      "name": "unknown block type",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "quiz",
+            "text": "x"
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "theory[0].type"
+      ]
+    },
+    {
+      "name": "exercise block inside theory",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "match",
+            "pairs": [
+              {
+                "left": "a",
+                "right": "b"
+              },
+              {
+                "left": "c",
+                "right": "d"
+              }
+            ]
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "theory[0].type"
+      ]
+    },
+    {
+      "name": "theory block inside test",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "text",
+            "text": "x"
+          }
+        ]
+      },
+      "expect": [
+        "test[0].type"
+      ]
+    },
+    {
+      "name": "null block",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          null
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "theory[0]"
+      ]
+    },
+    {
+      "name": "cloze without a blank",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz sem doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "test[0].items[0].text"
+      ]
+    },
+    {
+      "name": "cloze never closed",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "test[0].items[0].text"
+      ]
+    },
+    {
+      "name": "cloze with an empty alternative",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem|] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "test[0].items[0].text"
+      ]
+    },
+    {
+      "name": "choice_text with two stars",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "pick",
+            "items": [
+              {
+                "text": "Ona {*je|*so} doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "test[0].items[0].text"
+      ]
+    },
+    {
+      "name": "choice_text without a group",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "pick",
+            "items": [
+              {
+                "text": "Ona je doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "test[0].items[0].text"
+      ]
+    },
+    {
+      "name": "valid pick",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "pick",
+            "items": [
+              {
+                "text": "Ona {*je|so} doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "name": "table row narrower than its columns",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "table",
+            "columns": [
+              {
+                "label": "A",
+                "lang": "target"
+              },
+              {
+                "label": "B"
+              }
+            ],
+            "rows": [
+              [
+                "a",
+                "b"
+              ],
+              [
+                "c"
+              ]
+            ]
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "theory[0].rows[1]"
+      ]
+    },
+    {
+      "name": "table_fill with no blank anywhere",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "table_fill",
+            "columns": [
+              {
+                "label": "A"
+              }
+            ],
+            "rows": [
+              [
+                "a"
+              ],
+              [
+                "b"
+              ]
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "test[0]"
+      ]
+    },
+    {
+      "name": "valid table_fill",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "table_fill",
+            "columns": [
+              {
+                "label": "A"
+              },
+              {
+                "label": "B",
+                "lang": "target"
+              }
+            ],
+            "rows": [
+              [
+                "jaz",
+                "sem"
+              ],
+              [
+                "ti",
+                "[si]"
+              ]
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "name": "string field with a newline",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Two\nlines",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "title"
+      ]
+    },
+    {
+      "name": "level outside the enum",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A0",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "level"
+      ]
+    },
+    {
+      "name": "minutes as a string",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": "5",
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "minutes"
+      ]
+    },
+    {
+      "name": "minutes as a fraction",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 2.5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "minutes"
+      ]
+    },
+    {
+      "name": "minutes out of range",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 500,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "minutes"
+      ]
+    },
+    {
+      "name": "slug with capitals and caron",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "Biti-ž",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "slug"
+      ]
+    },
+    {
+      "name": "empty test",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": []
+      },
+      "expect": [
+        "test"
+      ]
+    },
+    {
+      "name": "typo inside a nested item",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma.",
+                "hnit": "x"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "test[0].items[0].hnit"
+      ]
+    },
+    {
+      "name": "heading level 4",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "heading",
+            "text": "H",
+            "level": 4
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "theory[0].level"
+      ]
+    },
+    {
+      "name": "title over the limit counts characters, not bytes",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "ččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččč",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "title"
+      ]
+    },
+    {
+      "name": "title at the limit with multibyte letters",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "čččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččččč",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": []
+    },
+    {
+      "name": "lesson that is a list",
+      "doc": [
+        1,
+        2
+      ],
+      "expect": [
+        ""
+      ]
+    },
+    {
+      "name": "goal that is not a string",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          3
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "goals[0]"
+      ]
+    },
+    {
+      "name": "strict that is not a bool",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ],
+            "strict": "yes"
+          }
+        ]
+      },
+      "expect": [
+        "test[0].strict"
+      ]
+    },
+    {
+      "name": "block without a type",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "text": "x"
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "theory[0].type"
+      ]
+    },
+    {
+      "name": "empty required string",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "title": "Mini",
+        "level": "A1",
+        "minutes": 5,
+        "summary": "   ",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "Jaz [sem] doma."
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "summary"
+      ]
+    },
+    {
+      "name": "several errors are all reported",
+      "doc": {
+        "schema": 1,
+        "language": "sl",
+        "from": "en",
+        "slug": "mini",
+        "number": 1,
+        "level": "A1",
+        "minutes": 0,
+        "summary": "A tiny lesson.",
+        "goals": [
+          "Say hi"
+        ],
+        "theory": [
+          {
+            "type": "text",
+            "text": "Hello `živjo`."
+          }
+        ],
+        "test": [
+          {
+            "type": "fill_blank",
+            "items": [
+              {
+                "text": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": [
+        "minutes",
+        "test[0].items[0].text",
+        "title"
+      ]
+    }
+  ]
+}

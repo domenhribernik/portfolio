@@ -86,6 +86,20 @@ class Auth
         if ($user === null) {
             return false;
         }
+        return self::userHasProjectRole($user, $projectKey, $role);
+    }
+
+    /**
+     * The same check for a user who is not the session's: a request that
+     * authenticated some other way (an API token) and must still pass the
+     * live role check, so revoking the role revokes the token too. $user is a
+     * users row; an inactive account never passes.
+     */
+    public static function userHasProjectRole(array $user, string $projectKey, ?string $role = null): bool
+    {
+        if ((int) ($user['is_active'] ?? 0) !== 1) {
+            return false;
+        }
         if ((int) $user['is_admin'] === 1) {
             return true;
         }

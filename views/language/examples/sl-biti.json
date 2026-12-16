@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "language": "sl",
+  "from": "en",
+  "slug": "biti",
+  "number": 1,
+  "title": "Biti: to be",
+  "level": "A1",
+  "minutes": 20,
+  "summary": "The verb `biti` (to be) and the words for *I, you, he, she, we, they*. With these two you can already say where you are, who someone is, and ask a yes or no question.",
+  "goals": [
+    "Use the personal pronouns, including the dual for two people",
+    "Conjugate biti in the present tense",
+    "Say what you are not, with nisem, nisi, ni",
+    "Ask a yes or no question with ali"
+  ],
+  "theory": [
+    { "type": "heading", "text": "Who is who: the pronouns" },
+    {
+      "type": "text",
+      "text": "Slovenian has the same pronouns as English, plus one set English lost long ago: the **dual**, for exactly two people. `Midva` is *we two*, `vidva` is *you two*, `onadva` is *they two*."
+    },
+    {
+      "type": "table",
+      "caption": "Personal pronouns",
+      "columns": [
+        { "label": "Slovenian", "lang": "target" },
+        { "label": "English", "lang": "source" }
+      ],
+      "rows": [
+        ["jaz", "I"],
+        ["ti", "you (one person, informal)"],
+        ["on / ona / ono", "he / she / it"],
+        ["midva", "we two"],
+        ["vidva", "you two"],
+        ["onadva", "they two"],
+        ["mi", "we (three or more)"],
+        ["vi", "you (three or more), or polite *you*"],
+        ["oni", "they (three or more)"]
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "Count the people",
+      "text": "One person, two people, or more: Slovenian always wants to know. When you talk about exactly two, use the dual, even for a couple or two friends."
+    },
+    {
+      "type": "callout",
+      "tone": "note",
+      "title": "Only women in the group",
+      "text": "Two women: `medve`, `vedve`, `onidve`. Three or more women: `me`, `ve`, `one`. The verb does not change, so you can learn these later."
+    },
+
+    { "type": "heading", "text": "Biti: to be" },
+    {
+      "type": "text",
+      "text": "`Biti` is irregular, like *to be* in English. Every person has its own short form, so it is worth learning the whole table by heart."
+    },
+    {
+      "type": "table",
+      "caption": "Present tense of biti",
+      "columns": [
+        { "label": "Person", "lang": "target" },
+        { "label": "biti", "lang": "target" },
+        { "label": "English", "lang": "source" }
+      ],
+      "rows": [
+        ["jaz", "**sem**", "I am"],
+        ["ti", "**si**", "you are"],
+        ["on / ona / ono", "**je**", "he / she / it is"],
+        ["midva", "**sva**", "we two are"],
+        ["vidva", "**sta**", "you two are"],
+        ["onadva", "**sta**", "they two are"],
+        ["mi", "**smo**", "we are"],
+        ["vi", "**ste**", "you are"],
+        ["oni", "**so**", "they are"]
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "rule",
+      "title": "Drop the pronoun",
+      "text": "The verb already says who: `sem` can only mean *I am*. So Slovenians usually leave the pronoun out. `Sem doma.` is *I am at home*.\n\nKeep the pronoun only to stress or contrast: `Jaz sem doma, ti si v službi.`"
+    },
+
+    { "type": "heading", "text": "Saying no" },
+    {
+      "type": "text",
+      "text": "To say *not*, put `ni` in front of the verb and write it as one word. The only odd one is *he / she / it*: `je` becomes plain `ni`."
+    },
+    {
+      "type": "table",
+      "caption": "Negative of biti",
+      "columns": [
+        { "label": "Person", "lang": "target" },
+        { "label": "not", "lang": "target" },
+        { "label": "English", "lang": "source" }
+      ],
+      "rows": [
+        ["jaz", "**nisem**", "I am not"],
+        ["ti", "**nisi**", "you are not"],
+        ["on / ona / ono", "**ni**", "he / she / it is not"],
+        ["midva", "**nisva**", "we two are not"],
+        ["vidva / onadva", "**nista**", "you two / they two are not"],
+        ["mi", "**nismo**", "we are not"],
+        ["vi", "**niste**", "you are not"],
+        ["oni", "**niso**", "they are not"]
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warning",
+      "title": "Never ne sem",
+      "text": "English speakers want to say `ne sem`. It is always one word: `nisem`. `Ne` on its own means *no*: `Ne, nisem.` is *No, I am not.*"
+    },
+
+    { "type": "heading", "text": "Asking yes or no" },
+    {
+      "type": "text",
+      "text": "Take a statement and put `ali` in front of it. The word order stays the same.\n\n`Si doma.` You are at home.\n`Ali si doma?` Are you at home?\n\nIn speech `ali` is often dropped, and the rising voice alone makes it a question: `Si doma?`"
+    },
+    {
+      "type": "examples",
+      "items": [
+        { "target": "Jaz sem Domen.", "source": "I am Domen.", "note": "The pronoun is there for emphasis. `Sem Domen.` is just as good." },
+        { "target": "Sem doma.", "source": "I am at home." },
+        { "target": "Ali si v službi?", "source": "Are you at work?" },
+        { "target": "On je moj brat.", "source": "He is my brother." },
+        { "target": "Midva sva v Ljubljani.", "source": "The two of us are in Ljubljana.", "note": "Two people, so the dual: `sva`, not `smo`." },
+        { "target": "Mi smo prijatelji.", "source": "We are friends." },
+        { "target": "Nisem utrujena.", "source": "I am not tired.", "note": "Said by a woman. A man says `utrujen`." },
+        { "target": "Ni lačna.", "source": "She is not hungry.", "note": "`Ni` covers he, she and it. About a man: `ni lačen`." }
+      ]
+    },
+
+    { "type": "heading", "text": "Words for this lesson" },
+    {
+      "type": "vocab",
+      "items": [
+        { "term": "doma", "meaning": "at home" },
+        { "term": "v službi", "meaning": "at work" },
+        { "term": "v šoli", "meaning": "at school" },
+        { "term": "tukaj", "meaning": "here" },
+        { "term": "tam", "meaning": "there" },
+        { "term": "utrujen / utrujena", "meaning": "tired", "note": "said by a man / by a woman" },
+        { "term": "lačen / lačna", "meaning": "hungry", "note": "said by a man / by a woman" },
+        { "term": "ja", "meaning": "yes" },
+        { "term": "ne", "meaning": "no" },
+        { "term": "malo", "meaning": "a little" }
+      ]
+    },
+
+    { "type": "heading", "text": "A short conversation" },
+    {
+      "type": "dialogue",
+      "lines": [
+        { "speaker": "Luka", "target": "Živjo! Ali si doma?", "source": "Hi! Are you at home?" },
+        { "speaker": "Ana", "target": "Ne, nisem doma. Sem v službi.", "source": "No, I'm not at home. I'm at work." },
+        { "speaker": "Luka", "target": "Si utrujena?", "source": "Are you tired?" },
+        { "speaker": "Ana", "target": "Ja, malo. Pa ti?", "source": "Yes, a little. And you?" },
+        { "speaker": "Luka", "target": "Jaz nisem utrujen. Lačen sem!", "source": "I'm not tired. I'm hungry!" }
+      ]
+    }
+  ],
+  "test": [
+    {
+      "type": "table_fill",
+      "prompt": "Fill in the present tense of biti.",
+      "columns": [
+        { "label": "Person", "lang": "target" },
+        { "label": "biti", "lang": "target" }
+      ],
+      "rows": [
+        ["jaz", "sem"],
+        ["ti", "[si]"],
+        ["on / ona / ono", "[je]"],
+        ["midva", "[sva]"],
+        ["vidva", "[sta]"],
+        ["onadva", "sta"],
+        ["mi", "[smo]"],
+        ["vi", "[ste]"],
+        ["oni", "[so]"]
+      ]
+    },
+    {
+      "type": "fill_blank",
+      "items": [
+        { "text": "Ana [je] v šoli.", "source": "Ana is at school." },
+        { "text": "Midva [sva] doma.", "source": "The two of us are at home." },
+        { "text": "Oni [so] v Ljubljani.", "source": "They are in Ljubljana." },
+        { "text": "Danes [nisem] utrujena.", "hint": "not", "source": "I am not tired today." }
+      ]
+    },
+    {
+      "type": "pick",
+      "items": [
+        { "text": "Ti {*si|sta|ste} moj prijatelj.", "source": "You are my friend." },
+        { "text": "Luka in Ana {*sta|so|ste} doma.", "source": "Luka and Ana are at home." },
+        { "text": "Mi {*smo|sva|so} tukaj.", "source": "We are here." }
+      ]
+    },
+    {
+      "type": "choice",
+      "items": [
+        {
+          "question": "How do you say *the two of you are*?",
+          "correct": ["vidva sta"],
+          "wrong": ["vi ste", "vidva ste", "midva sva"],
+          "explain": "Two people take the dual: `vidva sta`."
+        },
+        {
+          "question": "Which two sentences mean *I am not at home*?",
+          "correct": ["Nisem doma.", "Jaz nisem doma."],
+          "wrong": ["Ne sem doma.", "Ni doma."],
+          "explain": "Always one word, `nisem`. `Ni doma.` means *he or she is not at home*."
+        }
+      ]
+    },
+    {
+      "type": "match",
+      "prompt": "Match each pronoun with its form of biti.",
+      "pairs": [
+        { "left": "jaz", "right": "sem" },
+        { "left": "ti", "right": "si" },
+        { "left": "ona", "right": "je" },
+        { "left": "midva", "right": "sva" },
+        { "left": "oni", "right": "so" }
+      ]
+    },
+    {
+      "type": "translate",
+      "prompt": "Translate into Slovenian.",
+      "items": [
+        { "source": "I am at work.", "answers": ["Sem v službi.", "Jaz sem v službi.", "V službi sem."] },
+        { "source": "Are you at home?", "answers": ["Ali si doma?", "Si doma?", "Ali ste doma?", "Ste doma?"] },
+        { "source": "She is not tired.", "answers": ["Ni utrujena.", "Ona ni utrujena."] }
+      ]
+    }
+  ]
+}

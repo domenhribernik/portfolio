@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <!-- Serbia's civil flag (narodna zastava), without the coat of arms: flag-icons' full rs.svg is 181 KB of detail invisible at icon size. Colours from that file. -->
+  <path fill="#fff" d="M0 0h640v480H0z"/>
+  <path fill="#0c4076" d="M0 0h640v320H0z"/>
+  <path fill="#c6363c" d="M0 0h640v160H0z"/>
+</svg>

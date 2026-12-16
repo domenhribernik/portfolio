@@ -18,6 +18,7 @@ Anything here that authenticates by cookie must **not** send `Access-Control-All
 | `download.php` | Backend for the local-only [views/download](../../views/download/) ripper (never deployed) |
 | `contact.php` | Public homepage contact form |
 | `map-config.php` | Prints `CARTO_KEY` from `.env` as `window.CARTO_KEY` for [components/map-tiles.js](../../components/map-tiles.js). Not a tile proxy: CARTO's terms forbid server-side tile fetching, so the key is public by nature |
+| `language-mcp.php` | MCP server (Streamable HTTP, stateless JSON-RPC) letting an AI save lesson **drafts** for [views/language](../../views/language/). Bearer-token auth, not the cookie. See [views/language/CLAUDE.md](../../views/language/CLAUDE.md) |
 
 ## Per-endpoint notes worth knowing before you edit
 
@@ -72,6 +73,13 @@ maps ffmpeg's exit code and output to a `reason` and decides whether a retry cou
 file, a wrong CPU or a cut-short upload before anything runs it. `diag` still answers when
 Tuya fails, so the local layers stay visible. Prod has no system ffmpeg: it is uploaded by
 hand to `app/bin/ffmpeg` (gitignored, never touched by the deploy).
+
+**`language-mcp.php`** must never gain a publish tool: an AI only ever writes a draft,
+and a signed-in author publishes from the page. Apache can drop the `Authorization`
+header before PHP sees it (prod's `.htaccess` is untracked), so the endpoint also reads
+`REDIRECT_HTTP_AUTHORIZATION`, `getallheaders()` and an `X-Language-Token` header. It
+re-checks the `author` role on every call, so revoking the role kills all of that
+person's tokens at once.
 
 Dead ends, do not retry: Tuya's `/v1.0/cameras/{id}/actions/capture` returns a command
 `sn` and delivers the image over Pulsar (port 7285, blocked). The end-user variant

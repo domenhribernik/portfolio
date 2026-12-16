@@ -50,6 +50,8 @@ the PHP suites with `C:\xampp\php\php.exe`. They spawn whatever interpreter runs
 | `list-controller.test.php` | The two contracts of the shared lists: A LIST IS PRIVATE TO ITS GRANTS (a member without a grant is 403 on reads and writes and never sees the name in any listing) and ATTRIBUTION COMES FROM THE SESSION (spoofed `added_by` / `checked_by` in the body are ignored on create and patch). Then label CRUD and the closed kind set, the cross-collection label rejection, archive-on-clear with text snapshots, the 24h auto-archive, history paging, and the poll version bumping on a same-second check | Port **8965**. Setup applies `list-model.sql` on a fresh DB or `seeds/list-rework-2026-09.sql` on a pre-rework one, so running the suite against an old scratch DB **rehearses the production migration**. The auto-archive is tested by backdating `checked_at`, never by sleeping |
 | `workout-controller.test.php` | Per-user rows, soft-delete reads, type immutability | |
 | `beseda-controller.test.php` | The streak merge (re-upload is idempotent, a merge adds rather than replaces), `requireLogin` on both verbs, day validation (junk skipped without failing the request, today+1 allowed, far future and ancient dropped), cross-user isolation | Creates `beseda_activity` if absent. No project row or role: the feature is open to anyone, so there is no gate to test |
+| `language-controller.test.php` | Both doors into [views/language](../views/language/), the page controller and the MCP endpoint. READING NEEDS AN ACCOUNT, WRITING NEEDS THE ROLE; A DRAFT NEVER REACHES LEARNERS (a save from either door leaves what readers get untouched, and MCP has no publish); A TOKEN IS ONLY AS GOOD AS ITS OWNER'S ROLE (revoking the token or the role disarms it on the next call); names, never emails. Then courses (a slug lives once per language-plus-`from` pair, the reader's list keeps one language's courses together, an AI save lands in its lesson's course), the MCP wire format for both protocol generations, the hourly save limit, and the 409s on a duplicate slug and on moving a live lesson | Port **8973**, language code `qx` so it never collides with real lessons. Seam `LANGUAGE_MCP_SAVES_PER_HOUR=5`. Applies `language-model.sql` if absent. Teardown also restores the admin fixture's `username` (publishing needs one) and drops any role it granted |
+| `language-validator.test.php` | The PHP lesson validator against `fixtures/language-cases.json`, the same cases `language-logic.test.mjs` runs, so the two validators cannot drift | **Pure, no server, no DB** |
 | `flowers-share.test.php` | Save/load/validation/pruning of the share endpoint | **No database.** Boots against the repo root, unlinks everything it created in `app/cache/flowers/` |
 | `download.test.php` | Graceful 503s, health booleans, URL validation, ffmpeg fail-fast, full prepare/file/cleanup lifecycle, python3 fallback, per-host cache cap | **No network, no yt-dlp, no ffmpeg, no DB.** Boots once per host flavor with `YTDLP_BIN` / `FFMPEG_BIN` / `DOWNLOAD_CACHE_MAX_MB` injected: dead paths, `/bin/false`, generated shell and python stubs, a `disable_functions=exec` boot |
 | `apod-source.test.php` | Mapping a science.nasa.gov APOD post into the old API's shape: image, NASA mp4 and YouTube days, colon-less table labels, the title prefix variants, copyright only from a "Credit & Copyright" label | **Pure, no server, no network, no DB.** Fixtures are trimmed real markup |
@@ -113,3 +115,14 @@ becomes an href for every guest), how a shop title is cut to a name, and that fo
 tokens are pruned. It also greps the controller for the four field caps that exist in both
 languages.
 
+
+### language
+
+`language-logic.test.mjs` holds the answer checking a learner sees the consequence of (a
+missing caron is accepted with a note unless the exercise is `strict`, punctuation and case
+never cost a point) and the validator, run over the shared
+`fixtures/language-cases.json`. **Add a case there, not here**, so the PHP twin is held to
+it too. `language-components.test.mjs` is the scaling contract: every manifest type has a
+renderer and every renderer a manifest entry, every exercise exports `mount`, `grade` and
+`count`, every component's own example validates, and Lesson 1 uses every component, so
+a new component that breaks that last rule needs a mention in `examples/sl-biti.json`.

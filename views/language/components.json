@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "about": "Every component a lesson can use. The page renders from this file, the server validates against it, and AI authors read it through the get_authoring_guide tool. A block type that is not listed here does not exist.",
+  "field_types": {
+    "string": "Plain single-line text. No markup. Options: max (default 200), min, pattern.",
+    "text": "Text with inline markup: **bold**, *italic*, `target-language term`. A blank line starts a new paragraph. No HTML, it is shown literally. Option: max (default 2000).",
+    "cloze": "Text containing answer blanks in square brackets: 'Jaz [sem] doma.' Accepted alternatives are separated by |: 'Knjiga je [tukaj|tu].' Each bracket is one graded answer. Square brackets are reserved for blanks. Same inline markup as text outside the brackets. Option: blanks: required (default) or optional.",
+    "choice_text": "Text containing choice groups in curly braces, the correct option starred: 'Ona {*je|sta|so} doma.' Exactly one starred option per group, at least two options. Each group is one graded answer. The page shuffles the options.",
+    "int": "Whole number. Options: min, max.",
+    "bool": "true or false.",
+    "enum": "One of the listed values.",
+    "list": "Array. Options: of (the item type), min, max, row_width (each item, itself a list, must have as many entries as the named sibling field).",
+    "object": "Nested object with its own fields. Fields not listed are rejected, so a typo is caught instead of silently ignored.",
+    "block": "One block from the blocks section: an object whose type key names it. kind limits it to theory or exercise blocks."
+  },
+  "lesson": {
+    "summary": "The lesson document. Theory first, then the test.",
+    "fields": {
+      "schema": { "type": "int", "required": true, "min": 1, "max": 1, "doc": "Always 1." },
+      "language": { "type": "string", "required": true, "pattern": "^[a-z]{2,3}$", "doc": "ISO 639-1 code of the language being taught, e.g. sl." },
+      "from": { "type": "string", "required": true, "pattern": "^[a-z]{2,3}$", "doc": "ISO 639-1 code of the language the explanations are written in, e.g. en: the learner's language. With language it names the course the lesson is listed under, e.g. Slovenian from English." },
+      "slug": { "type": "string", "required": true, "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "max": 60, "doc": "URL name, lowercase ASCII with dashes. Unique per author and course (language plus from). Fold č to c and so on." },
+      "number": { "type": "int", "required": true, "min": 1, "max": 999, "doc": "Position in the author's course (language plus from). Lesson 1, 2, 3..." },
+      "title": { "type": "string", "required": true, "max": 120, "doc": "Short. Lead with the target-language word when there is one: 'Biti: to be'." },
+      "level": { "type": "enum", "required": true, "values": ["A1", "A2", "B1", "B2", "C1", "C2"], "doc": "CEFR level." },
+      "minutes": { "type": "int", "required": true, "min": 3, "max": 90, "doc": "Honest estimate for reading the theory and taking the test once." },
+      "summary": { "type": "text", "required": true, "max": 400, "doc": "One or two sentences: what this lesson teaches and why it matters." },
+      "goals": { "type": "list", "required": true, "min": 1, "max": 6, "of": { "type": "string", "max": 140 }, "doc": "What the learner can do afterwards. Each starts with a verb." },
+      "theory": { "type": "list", "required": true, "min": 1, "max": 80, "of": { "type": "block", "kind": "theory" }, "doc": "Theory blocks, in reading order." },
+      "test": { "type": "list", "required": true, "min": 1, "max": 30, "of": { "type": "block", "kind": "exercise" }, "doc": "Exercise blocks. Every exercise tests something the theory taught." }
+    }
+  },
+  "blocks": {
+    "heading": {
+      "kind": "theory",
+      "summary": "A section heading. Level 2 headings form the 'On this page' list.",
+      "fields": {
+        "text": { "type": "string", "required": true, "max": 100 },
+        "level": { "type": "enum", "values": [2, 3], "default": 2 }
+      },
+      "rules": [
+        "Start each new idea with a level 2 heading. Use level 3 only inside a long section.",
+        "Write the heading as what the section teaches: 'Saying no', not 'Section 3'."
+      ],
+      "example": { "type": "heading", "text": "Saying no" }
+    },
+    "text": {
+      "kind": "theory",
+      "summary": "One or more paragraphs of explanation.",
+      "fields": {
+        "text": { "type": "text", "required": true, "max": 3000 }
+      },
+      "rules": [
+        "Keep paragraphs to three sentences. Explain one thing, then show it in a table or examples.",
+        "Mark every target-language word with backticks, so it is styled as the language being learned."
+      ],
+      "example": { "type": "text", "text": "To say *not*, put `ni` in front of the verb and write it as one word: `sem` becomes `nisem`." }
+    },
+    "callout": {
+      "kind": "theory",
+      "summary": "A highlighted aside: a rule to memorize, a tip, a common mistake, or a side note.",
+      "fields": {
+        "tone": { "type": "enum", "required": true, "values": ["rule", "tip", "warning", "note"] },
+        "title": { "type": "string", "max": 80 },
+        "text": { "type": "text", "required": true, "max": 1200 }
+      },
+      "rules": [
+        "rule: something the learner must memorize. tip: a shortcut or a nice-to-know. warning: a mistake learners really make. note: a side detail that can be skipped.",
+        "No more than one callout in a row. If everything is highlighted, nothing is."
+      ],
+      "example": { "type": "callout", "tone": "warning", "title": "Never ne sem", "text": "It is always `nisem`, one word. `Ne sem` is wrong." }
+    },
+    "table": {
+      "kind": "theory",
+      "summary": "A reference table: conjugations, declensions, pronouns, comparisons.",
+      "fields": {
+        "caption": { "type": "string", "max": 120 },
+        "columns": {
+          "type": "list", "required": true, "min": 1, "max": 6,
+          "of": { "type": "object", "fields": {
+            "label": { "type": "string", "required": true, "max": 40 },
+            "lang": { "type": "enum", "values": ["target", "source", "plain"], "default": "plain", "doc": "target: the language being learned (shown emphasized). source: the explanation language (shown lighter)." }
+          } }
+        },
+        "rows": { "type": "list", "required": true, "min": 1, "max": 30, "row_width": "columns", "of": { "type": "list", "of": { "type": "text", "max": 160 } } }
+      },
+      "rules": [
+        "Set lang: target on every column that holds the language being learned, and lang: source on translations.",
+        "Every row has exactly one cell per column. Use an empty string for an empty cell.",
+        "Keep it to what fits on a phone: four columns at most is comfortable."
+      ],
+      "example": {
+        "type": "table",
+        "caption": "Present tense of biti",
+        "columns": [ { "label": "Person" }, { "label": "biti", "lang": "target" }, { "label": "English", "lang": "source" } ],
+        "rows": [ ["jaz", "sem", "I am"], ["ti", "si", "you are"] ]
+      }
+    },
+    "examples": {
+      "kind": "theory",
+      "summary": "Example sentences in the target language with translations.",
+      "fields": {
+        "items": {
+          "type": "list", "required": true, "min": 1, "max": 20,
+          "of": { "type": "object", "fields": {
+            "target": { "type": "text", "required": true, "max": 300 },
+            "source": { "type": "text", "required": true, "max": 300 },
+            "note": { "type": "text", "max": 300 }
+          } }
+        }
+      },
+      "rules": [
+        "Short, natural sentences a native speaker would actually say.",
+        "Use only grammar taught in this or an earlier lesson. A new word is fine if the translation makes it obvious.",
+        "Use note to point at the one thing this example shows."
+      ],
+      "example": { "type": "examples", "items": [ { "target": "Sem doma.", "source": "I am at home.", "note": "No pronoun: `sem` already means *I am*." } ] }
+    },
+    "vocab": {
+      "kind": "theory",
+      "summary": "A word list with meanings.",
+      "fields": {
+        "title": { "type": "string", "max": 80 },
+        "items": {
+          "type": "list", "required": true, "min": 1, "max": 40,
+          "of": { "type": "object", "fields": {
+            "term": { "type": "string", "required": true, "max": 80 },
+            "meaning": { "type": "string", "required": true, "max": 120 },
+            "note": { "type": "string", "max": 120 }
+          } }
+        }
+      },
+      "rules": [
+        "Give the dictionary form, and both genders where they differ: 'utrujen / utrujena'.",
+        "Only words the lesson uses. Eight to fifteen is plenty."
+      ],
+      "example": { "type": "vocab", "items": [ { "term": "doma", "meaning": "at home" }, { "term": "utrujen / utrujena", "meaning": "tired", "note": "said by a man / by a woman" } ] }
+    },
+    "dialogue": {
+      "kind": "theory",
+      "summary": "A short conversation that puts the lesson to use.",
+      "fields": {
+        "title": { "type": "string", "max": 80 },
+        "lines": {
+          "type": "list", "required": true, "min": 2, "max": 20,
+          "of": { "type": "object", "fields": {
+            "speaker": { "type": "string", "required": true, "max": 30 },
+            "target": { "type": "text", "required": true, "max": 300 },
+            "source": { "type": "text", "max": 300 }
+          } }
+        }
+      },
+      "rules": [
+        "Two speakers with real names. Four to eight lines.",
+        "Give every line a source translation unless the lesson is past A2."
+      ],
+      "example": { "type": "dialogue", "lines": [ { "speaker": "Ana", "target": "Ali si doma?", "source": "Are you at home?" }, { "speaker": "Luka", "target": "Ne, nisem.", "source": "No, I'm not." } ] }
+    },
+    "fill_blank": {
+      "kind": "exercise",
+      "summary": "Sentences with gaps the learner types into.",
+      "default_prompt": "Fill in the blanks.",
+      "fields": {
+        "prompt": { "type": "string", "max": 160 },
+        "strict": { "type": "bool", "default": false, "doc": "When true, a missing č, š or ž counts as wrong. Leave false unless the exercise is about spelling." },
+        "items": {
+          "type": "list", "required": true, "min": 1, "max": 15,
+          "of": { "type": "object", "fields": {
+            "text": { "type": "cloze", "required": true, "max": 300 },
+            "hint": { "type": "string", "max": 60, "doc": "Shown after the sentence, e.g. the infinitive to conjugate." },
+            "source": { "type": "text", "max": 300, "doc": "Translation, shown under the sentence." }
+          } }
+        }
+      },
+      "rules": [
+        "One or two blanks per sentence. List every answer a native speaker would accept, separated by |.",
+        "Give a hint or a translation whenever the sentence alone allows more than one answer."
+      ],
+      "example": { "type": "fill_blank", "items": [ { "text": "Ana [je] v šoli.", "hint": "biti", "source": "Ana is at school." } ] }
+    },
+    "choice": {
+      "kind": "exercise",
+      "summary": "Multiple choice. With more than one correct option the learner must tick all of them.",
+      "default_prompt": "Choose the right answer.",
+      "fields": {
+        "prompt": { "type": "string", "max": 160 },
+        "items": {
+          "type": "list", "required": true, "min": 1, "max": 10,
+          "of": { "type": "object", "fields": {
+            "question": { "type": "text", "required": true, "max": 300 },
+            "correct": { "type": "list", "required": true, "min": 1, "max": 4, "of": { "type": "string", "max": 120 } },
+            "wrong": { "type": "list", "required": true, "min": 1, "max": 5, "of": { "type": "string", "max": 120 } },
+            "explain": { "type": "text", "max": 300, "doc": "Shown after checking, right or wrong." }
+          } }
+        }
+      },
+      "rules": [
+        "Wrong options are mistakes a learner would really make, not jokes.",
+        "The page shuffles options, so never write 'all of the above'.",
+        "When correct has more than one entry, say so in the question: 'Which two...'."
+      ],
+      "example": { "type": "choice", "items": [ { "question": "How do you say *the two of you are*?", "correct": ["vidva sta"], "wrong": ["vi ste", "midva sva"], "explain": "Two people take the dual: `vidva sta`." } ] }
+    },
+    "pick": {
+      "kind": "exercise",
+      "summary": "Circle the right word inside a sentence.",
+      "default_prompt": "Pick the right word.",
+      "fields": {
+        "prompt": { "type": "string", "max": 160 },
+        "items": {
+          "type": "list", "required": true, "min": 1, "max": 12,
+          "of": { "type": "object", "fields": {
+            "text": { "type": "choice_text", "required": true, "max": 300 },
+            "source": { "type": "text", "max": 300 }
+          } }
+        }
+      },
+      "rules": [
+        "Best for forms that look alike: the options are variants of the same word.",
+        "One group per sentence is usually enough."
+      ],
+      "example": { "type": "pick", "items": [ { "text": "Luka in Ana {*sta|so|ste} doma.", "source": "Luka and Ana are at home." } ] }
+    },
+    "translate": {
+      "kind": "exercise",
+      "summary": "Translate a short sentence. The answer is compared with a list of accepted translations.",
+      "default_prompt": "Translate.",
+      "fields": {
+        "prompt": { "type": "string", "max": 160 },
+        "strict": { "type": "bool", "default": false },
+        "items": {
+          "type": "list", "required": true, "min": 1, "max": 10,
+          "of": { "type": "object", "fields": {
+            "source": { "type": "text", "required": true, "max": 200, "doc": "The sentence to translate." },
+            "answers": { "type": "list", "required": true, "min": 1, "max": 12, "of": { "type": "string", "max": 200 }, "doc": "Every acceptable translation. Capitals and final punctuation are ignored when checking." }
+          } }
+        }
+      },
+      "rules": [
+        "Keep sentences to six words or fewer, so the accepted list can really be complete.",
+        "List every natural word order and the version with and without the pronoun."
+      ],
+      "example": { "type": "translate", "items": [ { "source": "I am at home.", "answers": ["Sem doma.", "Jaz sem doma.", "Doma sem."] } ] }
+    },
+    "match": {
+      "kind": "exercise",
+      "summary": "Match each item on the left with one on the right.",
+      "default_prompt": "Match the pairs.",
+      "fields": {
+        "prompt": { "type": "string", "max": 160 },
+        "pairs": {
+          "type": "list", "required": true, "min": 2, "max": 10,
+          "of": { "type": "object", "fields": {
+            "left": { "type": "string", "required": true, "max": 80 },
+            "right": { "type": "string", "required": true, "max": 80 }
+          } }
+        }
+      },
+      "rules": [
+        "Four to eight pairs. The same right side may appear twice when two left items share it."
+      ],
+      "example": { "type": "match", "pairs": [ { "left": "jaz", "right": "sem" }, { "left": "mi", "right": "smo" } ] }
+    },
+    "table_fill": {
+      "kind": "exercise",
+      "summary": "A table with empty cells to fill in. Made for conjugation and declension drills.",
+      "default_prompt": "Fill in the table.",
+      "min_blanks": 1,
+      "fields": {
+        "prompt": { "type": "string", "max": 160 },
+        "strict": { "type": "bool", "default": false },
+        "columns": {
+          "type": "list", "required": true, "min": 1, "max": 6,
+          "of": { "type": "object", "fields": {
+            "label": { "type": "string", "required": true, "max": 40 },
+            "lang": { "type": "enum", "values": ["target", "source", "plain"], "default": "plain" }
+          } }
+        },
+        "rows": { "type": "list", "required": true, "min": 1, "max": 20, "row_width": "columns", "of": { "type": "list", "of": { "type": "cloze", "blanks": "optional", "max": 160 } } }
+      },
+      "rules": [
+        "A cell that is entirely [answer] becomes an input. Leave one or two rows filled in as a model.",
+        "Same table shape as the theory table it drills, so the learner recognizes it."
+      ],
+      "example": {
+        "type": "table_fill",
+        "columns": [ { "label": "Person" }, { "label": "biti", "lang": "target" } ],
+        "rows": [ ["jaz", "sem"], ["ti", "[si]"], ["mi", "[smo]"] ]
+      }
+    }
+  }
+}

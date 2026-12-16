@@ -98,6 +98,33 @@
         ],
         "createdAt": "2026-08-13T14:54:00.149Z",
         "reason": "Inside @media print. Printing the broadsheet on the warm paper ground would waste ink; white stock is correct."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ibm plex mono",
+        "files": [
+          "views/language/style.css"
+        ],
+        "createdAt": "2026-12-16T16:16:42.439Z",
+        "reason": "Claude: views/language uses Plex Mono only for code (lesson JSON editor, validation paths, API token); user asked for a non-house look with an already self-hosted font"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "views/privacy/index.html"
+        ],
+        "createdAt": "2026-12-16T16:29:30.747Z",
+        "reason": "Claude: the privacy page uses the house editorial paper palette (components/editorial/theme.css, DESIGN.md), the user's documented 'my style', not a reflex cream"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "views/privacy/index.html"
+        ],
+        "createdAt": "2026-12-16T16:29:30.753Z",
+        "reason": "Claude: .legal__tablewrap is flush by design; every th/td inside it has 0.75rem 1rem padding, so no text touches the border"
       }
     ]
   }

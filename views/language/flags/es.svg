@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <!-- Spain's civil flag, without the coat of arms: flag-icons' full es.svg is 81 KB of detail invisible at icon size. Colours from that file. -->
+  <path fill="#aa151b" d="M0 0h640v480H0z"/>
+  <path fill="#f1bf00" d="M0 120h640v240H0z"/>
+</svg>
