@@ -138,11 +138,8 @@ function countryNameFromCode(code) {
 
 function initMap() {
     map = L.map('map', { zoomControl: true }).setView([25, 10], 2);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd',
-        maxZoom: 20
-    }).addTo(map);
+    const tiles = cartoTiles('light_all');   // components/map-tiles.js
+    L.tileLayer(tiles.url, tiles.options).addTo(map);
 }
 
 function renderLedger() {

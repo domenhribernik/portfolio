@@ -46,6 +46,13 @@ Only the ones carrying a rule you could not guess from the file itself:
   ground. Renders the copyright **and** the legal line (Privacy / Terms / Cookie
   settings), whose hrefs resolve against `import.meta.url` so the same element works at
   any page depth
+- [map-tiles.js](map-tiles.js): basemap tiles for every Leaflet map (`views/ip`,
+  `views/nebo`). CARTO watermarks keyless requests with "API KEY REQUIRED" since autumn
+  2026. The key is `CARTO_KEY` in `app/.env` (and the prod `.env`, by hand), printed for
+  the browser by `app/proxys/map-config.php`; a map page loads that script, then this one,
+  before its map code. Never build a `basemaps.cartocdn.com` URL anywhere else or write
+  the key into the repo (`tests/map-tiles.test.mjs` fails on either). Classic script,
+  sets `window.cartoTiles(style)`
 - [consent/consent.js](consent/consent.js): the cookie banner and `window.portfolioConsent`.
   Classic script, loaded before the trackers it gates. See "Third-party embeds" below
 

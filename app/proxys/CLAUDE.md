@@ -17,6 +17,7 @@ Anything here that authenticates by cookie must **not** send `Access-Control-All
 | `tarok.php`, `flowers.php` | Share-link stores for the tarok scorekeeper and the flowers bouquets |
 | `download.php` | Backend for the local-only [views/download](../../views/download/) ripper (never deployed) |
 | `contact.php` | Public homepage contact form |
+| `map-config.php` | Prints `CARTO_KEY` from `.env` as `window.CARTO_KEY` for [components/map-tiles.js](../../components/map-tiles.js). Not a tile proxy: CARTO's terms forbid server-side tile fetching, so the key is public by nature |
 
 ## Per-endpoint notes worth knowing before you edit
 
@@ -88,4 +89,4 @@ raw address, and never return it to any client. Precedents: `contact_messages`,
 ## Tests
 
 `flowers-share.test.php`, `download.test.php`, `stats-proxy.test.php`, `contact.test.php`,
-`vrata.test.php`, `apod-source.test.php`. See [tests/CLAUDE.md](../../tests/CLAUDE.md).
+`vrata.test.php`, `apod-source.test.php`, `map-config.test.php`. See [tests/CLAUDE.md](../../tests/CLAUDE.md).

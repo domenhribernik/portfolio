@@ -8,8 +8,6 @@ import { clampLat, wrapLon, formatCoords, placeLabel, parseSearchResult } from '
 
 const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-const TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
 const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
 const $ = (id) => document.getElementById(id);
@@ -90,7 +88,8 @@ function scheduleReverse(lat, lon) {
 function ensureMap(lat, lon) {
     if (map) return;
     map = L.map('locMap', { worldCopyJump: true, zoomControl: true }).setView([lat, lon], 8);
-    L.tileLayer(TILE_URL, { maxZoom: 19, subdomains: 'abcd', attribution: TILE_ATTR }).addTo(map);
+    const tiles = window.cartoTiles('dark_all');   // components/map-tiles.js, loaded by index.html
+    L.tileLayer(tiles.url, { ...tiles.options, maxZoom: 19 }).addTo(map);
     map.on('move', () => {
         currentName = null; // the point moved: last name no longer applies
         const c = map.getCenter();
