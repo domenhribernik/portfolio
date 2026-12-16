@@ -1,0 +1,182 @@
+/* The project tile (see tile.js). Shared by the homepage projects block
+   and the views/projects wall; each page owns only its own grid.
+
+   The screenshot is the point, so the chrome around it is nothing but a
+   hairline frame and the name. Hovering (or focusing) a tile pans the
+   screenshot slowly down the captured page, the way you would scroll the
+   project itself; leaving snaps it back. Captures are 1280px wide and up
+   to 2000px tall (tools/project-shots), so a short page barely moves and
+   a long one shows most of itself. */
+
+.ptile {
+    min-width: 0;
+}
+
+.ptile__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 4px;
+}
+
+.ptile__link:focus-visible {
+    outline: 2px solid var(--clay, #d4451f);
+    outline-offset: 6px;
+}
+
+/* ---- the frame ---- */
+
+.ptile__frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    container-type: inline-size;
+    border-radius: 3px;
+    background: var(--paper-2, #efe9dd);
+    box-shadow: 0 0 0 1px var(--rule-soft, rgba(28, 26, 23, 0.14));
+    transition: box-shadow 0.3s var(--ease-out, ease-out);
+}
+
+.ptile__shot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0%;
+    transition: object-position 0.9s var(--ease-emph, ease-out);
+}
+
+.ptile__link:hover .ptile__frame,
+.ptile__link:focus-visible .ptile__frame {
+    box-shadow: 0 0 0 1px rgba(28, 26, 23, 0.4), 0 14px 32px -12px rgba(28, 26, 23, 0.28);
+}
+
+.ptile__link:hover .ptile__shot,
+.ptile__link:focus-visible .ptile__shot {
+    object-position: 50% 100%;
+    transition: object-position 6s cubic-bezier(0.45, 0, 0.4, 1);
+}
+
+/* No screenshot yet: the frame prints the address the tile opens. */
+.ptile__frame--plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    /* Percent padding resolves against the tile's width; cqi here would
+       measure the page, since a container's own units point outward. */
+    padding: 5.5% 6.5%;
+}
+
+.ptile__plate-host {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: max(0.8rem, 4.2cqi);
+    color: var(--stone, #6b6256);
+}
+
+.ptile__plate-big {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    /* Sized off the frame, not the viewport: the address is the plate's
+       whole picture, so it is set as large as the frame allows: logic.js
+       sizes it so the longest unbreakable run fits (one size per group),
+       and tile.js puts a break opportunity after each ".". */
+    font-size: var(--plate-size, 15cqi);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--ink, #1c1a17);
+    overflow-wrap: break-word;
+    transition: color 0.3s var(--ease-out, ease-out);
+}
+
+.ptile__link:hover .ptile__plate-big,
+.ptile__link:focus-visible .ptile__plate-big {
+    color: var(--clay-dk, #b8371a);
+}
+
+/* ---- the words ---- */
+
+.ptile__title {
+    margin: 1rem 0 0;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: 1.25rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--ink, #1c1a17);
+    text-wrap: balance;
+}
+
+.ptile--lg .ptile__title {
+    font-size: clamp(1.4rem, 2.2vw, 1.75rem);
+}
+
+.ptile__name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: transparent;
+    transition: text-decoration-color 0.25s var(--ease-out, ease-out);
+}
+
+.ptile__link:hover .ptile__name,
+.ptile__link:focus-visible .ptile__name {
+    text-decoration-color: var(--clay, #d4451f);
+}
+
+.ptile__blurb {
+    margin: 0.4rem 0 0;
+    max-width: 62ch;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--stone, #6b6256);
+}
+
+.ptile__meta {
+    display: block;
+    margin-top: 0.5rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink, #1c1a17);
+}
+
+.ptile__extras {
+    margin: 0.35rem 0 0;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.85rem;
+}
+
+.ptile__extras a {
+    color: var(--ink, #1c1a17);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--clay, #d4451f);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+}
+
+.ptile__extras a:hover {
+    color: var(--clay-dk, #b8371a);
+}
+
+.ptile__extras a:focus-visible {
+    outline: 2px solid var(--clay, #d4451f);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ptile__frame,
+    .ptile__shot,
+    .ptile__name,
+    .ptile__plate-big {
+        transition: none !important;
+    }
+
+    .ptile__link:hover .ptile__shot,
+    .ptile__link:focus-visible .ptile__shot {
+        object-position: 50% 0%;
+    }
+}

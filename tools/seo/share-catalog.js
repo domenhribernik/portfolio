@@ -66,7 +66,7 @@ export const SHARE_EXTRAS = {
         kind: 'page',
     },
     'views/projects': {
-        icon: 'fas fa-newspaper',
+        icon: 'fas fa-table-cells-large',
         gradient: 'linear-gradient(45deg, #1f35e0 0%, #1c1a17 100%)',
         kind: 'page',
     },

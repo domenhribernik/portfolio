@@ -41,6 +41,12 @@ typography:
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "normal"
+  tile-title:
+    fontFamily: "Bricolage Grotesque, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 800
+    lineHeight: 1.15
+    letterSpacing: "-0.01em"
   label:
     fontFamily: "Space Mono, monospace"
     fontSize: "0.72rem"
@@ -98,6 +104,11 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "1.5rem"
+  project-tile:
+    backgroundColor: "{colors.paper-2}"
+    textColor: "{colors.ink}"
+    typography: "{typography.tile-title}"
+    rounded: "{rounded.md}"
   nav-link:
     textColor: "{colors.stone}"
     typography: "{typography.label}"
@@ -112,9 +123,9 @@ components:
 
 **Creative North Star: "The Poster Press"**
 
-This is a print shop, not a website theme. The stock is warm paper, the setting is broadsheet grammar (hairline rules, mono eyebrows, numbered index rows, a thick-over-thin double rule at the foot), and the boldness comes off a silkscreen press: oversized uppercase display type, offset hard-shadows in a single ink, a grain overlay on the largest surfaces. The two halves are not in tension, they are the same shop. The paper is quiet and precisely ruled so the ink can be loud in the few places it lands.
+This is a print shop, not a website theme. The stock is warm paper, the setting is broadsheet grammar (hairline rules, mono eyebrows, ruled section heads, a thick-over-thin double rule at the foot), and the boldness comes off a silkscreen press: oversized uppercase display type, offset hard-shadows in a single ink, a grain overlay on the largest surfaces. The two halves are not in tension, they are the same shop. The paper is quiet and precisely ruled so the ink can be loud in the few places it lands.
 
-The components are refined and restrained. Hairline borders, small radii (2 to 4px, never more), color held back to focus and hover, nothing elevated at rest. The system spends its entire boldness budget on two things: the display type, and what happens when you touch something. A button sits flat as a solid ink slab until hover, when it lifts three pixels off a hard accent shadow. A headline sits flat until hover, when the same offset appears behind it as a text-shadow. That single gesture, repeated at every scale, is the system's signature.
+The components are refined and restrained. Hairline borders, small radii (2 to 4px, never more), color held back to focus and hover, nothing elevated at rest. The system spends its entire boldness budget on two things: the display type, and what happens when you touch something. A button sits flat as a solid ink slab until hover, when it lifts three pixels off a hard accent shadow; the wordmark tile does the same at a smaller scale. That single gesture, repeated on every control, is the system's signature. The project listings are the one place the boldness budget goes elsewhere: there the work itself, shown as screenshots, is the loud thing, and the furniture around it steps back.
 
 The confirmed anti-reference is the site's own retired layer. The `:root` block in [base-style.css](base-style.css) still carries the previous dark theme: navy gradients (`#0f172a`, `#1a202c`), a 16px radius, `Inter` on `body`, gradient-filled hero text, and traces of the generic AI indigo `#667eea` in the contact card border and the globe icon's drop-shadow. That layer is legacy, kept alive only for views not yet converted. It is evidence of where this design came from, and it is explicitly not where new work goes.
 
@@ -135,7 +146,7 @@ A warm neutral ground with four saturated inks that are used as punctuation, nev
 - **Fired Clay** (`#b8371a`): Two roles. The pressed and hovered state of any clay fill, and the resting colour of **small clay text**. Clay on paper measures 4.03:1, under the 4.5:1 AA bar, so any clay type below 18.66px uses fired clay instead (5.23:1). Clay keeps the rules, borders, underlines, fills and large display type, where the bar is 3:1.
 
 ### Secondary
-- **Poster Cobalt** (`#1f35e0`): The second-position accent. Marks the shift into deeper territory: the featured project rows, the edition banner, the wordmark's hover shadow on the homepage. An electric blue against a warm ground, deliberately jarring at small sizes and only ever at small sizes.
+- **Poster Cobalt** (`#1f35e0`): The second-position accent. Marks the shift into deeper territory: the homepage hero button's resting offset, the wordmark's hover shadow on the homepage, and the hover state of a clay-underlined text link (the homepage "See all projects" link among them). An electric blue against a warm ground, deliberately jarring at small sizes and only ever at small sizes.
 - **Deep Cobalt** (`#1226c0`): Pressed state for cobalt fills.
 
 ### Tertiary
@@ -154,7 +165,7 @@ A warm neutral ground with four saturated inks that are used as punctuation, nev
 
 ### Named Rules
 
-**The One Accent Per Section Rule.** Each section commits to exactly one accent and declares it once as `--acc`. Every hover, rule, number, and arrow inside that section reads from `--acc`. Two accents never appear within one section. The professional band runs clay; the featured index runs cobalt. Precedent: `.pindex__band` and `.pindex__featured` in [views/homepage/kinetic.css](views/homepage/kinetic.css).
+**The One Accent Per Section Rule.** Each section commits to exactly one accent and declares it once as `--acc`. Every hover, rule, number, and arrow inside that section reads from `--acc`. Two accents never appear within one section. Precedent: the homepage colophon, whose three columns each declare their own `--acc` (clay, cobalt, pine) as `.colophon__col` in [views/homepage/kinetic.css](views/homepage/kinetic.css) and [index.html](index.html).
 
 **The Warm Neutral Rule.** No neutral in this system is achromatic. Paper is warm, ink is warm, stone is warm, and every hairline and shadow is tinted from `rgba(28, 26, 23, ...)`. A pure grey or a `rgba(0,0,0,...)` shadow reads as a foreign object on this stock.
 
@@ -168,14 +179,15 @@ A warm neutral ground with four saturated inks that are used as punctuation, nev
 
 ### Hierarchy
 - **Display** (Bricolage Grotesque, 800, line-height 0.84, tracking -0.035em, uppercase): Page heroes, at `clamp(2.5rem, 9vw, 6.5rem)`. The homepage hero alone escalates to `clamp(3.4rem, 14vw, 13rem)` via `.leaf.kinetic-hero`; no other surface gets that size.
-- **Headline** (Bricolage Grotesque, 800, line-height 0.98, tracking -0.02em, uppercase): Featured index rows and major section headings, at `clamp(1.7rem, 4.2vw, 3.3rem)`. Set with `text-wrap: balance`.
+- **Headline** (Bricolage Grotesque, 800, line-height 0.98, tracking -0.02em, uppercase): Major section headings, at `clamp(1.7rem, 4.2vw, 3.3rem)`. Set with `text-wrap: balance`.
 - **Title** (Bricolage Grotesque, 800, line-height 1.1, tracking 0.02em, uppercase): Section head bars and card titles, at `clamp(1rem, 1.6vw, 1.25rem)`.
+- **Tile Title** (Bricolage Grotesque, 800, 1.25rem, line-height 1.15, tracking -0.01em, sentence case): A project's name under its screenshot. Large tiles step up to `clamp(1.4rem, 2.2vw, 1.75rem)`. The one Bricolage role that is not uppercase, because a project name is a proper name, not a poster line.
 - **Body** (IBM Plex Sans, 400, 0.85 to 1rem, line-height 1.5 to 1.6): All prose. Measure capped at 62ch on decks, 65 to 75ch on long reads.
 - **Label** (Space Mono, 700, 0.62 to 0.82rem, tracking 0.12 to 0.28em, uppercase): Eyebrows, nav links, buttons, field labels, counts, status lines, corner tags. Always uppercase, always tracked wide.
 
 ### Named Rules
 
-**The Mono Labels Everything Rule.** If it names, counts, tags, or commands rather than reads, it is Space Mono, uppercase, tracked 0.12em or wider. Buttons, eyebrows, field labels, status lines, breadcrumbs, and counts all speak this one grammar. Prose never does.
+**The Mono Labels Everything Rule.** If it names, counts, tags, or commands rather than reads, it is Space Mono, uppercase, tracked 0.12em or wider. Buttons, eyebrows, field labels, status lines, breadcrumbs, and counts all speak this one grammar. Prose never does. The project listings are the scoped exception: a tile prints no label at all, and a group's count is set in Plex stone beside its Bricolage heading, so the screenshots are the only loud thing on the wall.
 
 **The Tight Display Rule.** Display and headline type is set tighter than it looks comfortable: line-height under 1.0, tracking negative to -0.035em. The size does the shouting, the spacing keeps it from sprawling.
 
@@ -185,8 +197,8 @@ say something. `Field guide · 48 plates` and `Plate No. 4 · Network Cartograph
 label: they set the tone and inform nobody, and on a phone they are the first thing between
 the reader and the page. Print an eyebrow when it carries a count, a date, a state or a
 section name that is not already on screen; otherwise print nothing. The same test kills the
-boxed asides flanking a nameplate. Precedent: the mastheads of `views/projects`,
-`views/tells`, `views/ip` and `views/beseda`, all of which lost one.
+boxed asides flanking a nameplate. Precedent: the mastheads of `views/tells`, `views/ip`
+and `views/beseda`, all of which lost one.
 
 **The Fraunces Migration Rule.** Bricolage Grotesque is the display face. Fraunces is the previous one and now survives only on the signed-in tools: `views/account`, `views/admin`, `views/ip`, `views/download`, `views/masaza`, plus the costume views `views/recipes` and `views/nebo`, which own their palettes. `views/projects` was converted, and the `body.editorial` fallbacks in [base-style.css](base-style.css) now ask for Bricolage (they used to name a face those pages never loaded, so every project card title on `views/about` rendered in the browser's default serif). That is documented drift, not a second option. New surfaces use Bricolage; convert a Fraunces surface when you are already working in it, not as a separate errand.
 
@@ -198,6 +210,8 @@ Breakpoints are the Tailwind defaults where Tailwind is in play (640 / 768 / 102
 
 Rhythm is asymmetric on purpose: more space above a heading than below it, tight groups with generous separation between them. The recurring rem steps are 0.6, 1, 1.6, 3, and 6rem. The homepage hero lays a poster grid over the page, faint vertical rules every 1/6 of the width, pixel-snapped with `round(calc(100% / 6), 1px)` so the hairlines stay crisp on high-DPI screens.
 
+Project listings run on their own grids, both built from the shared tile: the homepage block is three columns, two below 1024px, and a horizontal scroll-snap row (82% wide tiles) below 640px; the `views/projects` wall is one column, two from 640px, and six from 1024px, where a tile spans two, the first two personal tiles span three, and a group of exactly four runs four across so none is orphaned.
+
 **The Rule Over Box Rule.** Structure is drawn with rules, not containers. A section head is a label plus a 2 or 3px accent rule running to the edge; a list is rows separated by hairlines; the foot of a section is a thick-over-thin double rule. Reach for a bordered box only when the content genuinely needs enclosing, and never nest one inside another.
 
 ## Elevation & Depth
@@ -206,21 +220,20 @@ Flat at rest, hard on state. Nothing in this system is elevated by default. Dept
 
 Shadows appear only as a response to interaction, and when they do they are hard-edged offsets with zero blur in the section accent. The element moves toward the viewer (`translate(-3px, -3px)`) as the shadow appears behind it, so the offset reads as the object lifting off the page rather than as a glow around it.
 
-The single exception is the shared project card, which carries a soft ambient shadow on hover (`0 12px 30px rgba(28, 26, 23, 0.08)`). It is a card in a grid of cards, and a hard offset on twelve of them at once would be noise.
+The exceptions are the two project listings, which lift softly on hover: the project tile (on the homepage and `views/projects`) and the older project card (still rendered on `views/about`). Both are one item in a grid of many, and a hard offset on twenty of them at once would be noise. A tile frame's resting `0 0 0 1px` ring is a hairline drawn as a box-shadow so it never shifts layout; it has no offset and no blur, and is not elevation.
 
 ### Shadow Vocabulary
 - **Hard offset, small** (`box-shadow: 3px 3px 0 var(--acc)`): Wordmark monogram, ghost and secondary buttons.
 - **Hard offset, standard** (`box-shadow: 6px 6px 0 var(--acc)`): Primary buttons and the colophon submit. Declared as `--hard: 6px 6px 0` on `.kinetic`.
 - **Hard offset, hover escalation** (`box-shadow: 9px 9px 0 var(--acc)`): The hero button on hover, where the shadow grows as the button lifts.
 - **Hard offset, ink** (`box-shadow: 3px 3px 0 rgba(28, 26, 23, 0.85)`): The tool-surface variant, where the offset is ink rather than accent.
-- **Ambient lift** (`box-shadow: 0 12px 30px rgba(28, 26, 23, 0.08)`): Project cards only.
+- **Ambient lift** (`box-shadow: 0 12px 30px rgba(28, 26, 23, 0.08)`): The project card on `views/about`, paired with `translateY(-4px)`.
+- **Tile lift** (`box-shadow: 0 0 0 1px rgba(28, 26, 23, 0.4), 0 14px 32px -12px rgba(28, 26, 23, 0.28)`): The project tile frame on hover or focus. The ring darkens from the resting hairline and a soft shadow appears under it; the tile itself does not move.
 - **Focus ring** (`box-shadow: 0 0 0 3px rgba(212, 69, 31, 0.18)`): A soft clay halo on focused inputs, paired with the border inking to full ink. Tool surfaces use the same ring at 0.12 alpha.
-
-The one offset that is not a `box-shadow` is the featured headline's, which is drawn as `text-shadow: 0.08em 0.08em 0 var(--acc)`. It is scaled in `em` so the offset stays proportional across the headline's clamp range.
 
 ### Named Rules
 
-**The Flat-At-Rest Rule.** If an element has a shadow before the user touches it, that shadow is wrong. The one licensed exception is the project card's ambient hover lift.
+**The Flat-At-Rest Rule.** If an element has a shadow before the user touches it, that shadow is wrong. A zero-offset, zero-blur ring standing in for a hairline is a border, not a shadow. The licensed soft shadows are the project tile's and the project card's hover lifts, nothing else.
 
 **The Ink-Or-Accent Rule.** A hard shadow is either the section accent (`var(--acc)`, on poster surfaces) or ink at high alpha (`rgba(28, 26, 23, 0.85)`, on tool surfaces). It is never a soft neutral drop shadow.
 
@@ -228,7 +241,7 @@ The one offset that is not a `box-shadow` is the featured headline's, which is d
 
 Nearly rectangular. The radius scale tops out at 4px and most of the system sits at 2 or 3px: enough to soften a printed edge, never enough to read as a rounded card. Full rectangles (radius 0) are correct wherever the element is behaving like a printed block rather than a control.
 
-Borders carry the form language. Tool surfaces use 1px hairlines at `rgba(28, 26, 23, 0.12–0.18)`; poster surfaces step up to 2px solid ink on buttons, boxed inputs, and the edition banner, and 3px on accent section rules. The pill radius (999px) exists only on the navbar language picker, a legacy shape from the dark theme.
+Borders carry the form language. Tool surfaces use 1px hairlines at `rgba(28, 26, 23, 0.12–0.18)`; poster surfaces step up to 2px solid ink on buttons and boxed inputs, and 3px on accent section rules. The pill radius (999px) exists only on the navbar language picker, a legacy shape from the dark theme.
 
 Recurring silhouettes: the ruled section head (label, then a rule flexing to fill), the thick-over-thin double rule, the vertical corner tag set in `writing-mode: vertical-rl`, and the stroked outline numeral (`-webkit-text-stroke: 2px`, transparent fill) that inks in on hover.
 
@@ -250,6 +263,7 @@ Recurring silhouettes: the ruled section head (label, then a rule flexing to fil
 - **Dates:** Always a text input with `inputmode="numeric"`, `maxlength="10"`, and a `dd.mm.yyyy` placeholder. Never `<input type="date">`, which renders in the browser's locale and swaps day and month for European visitors. Parsing lives in the view's `logic.js`; ISO stays the wire format. See [views/medication/logic.js](views/medication/logic.js).
 
 ### Cards / Containers
+The shared project card (`<project-card>` via `<projects-grid>`, styled under `body.editorial` in [base-style.css](base-style.css)) now survives only on `views/about`. Portfolio listings use the project tile below.
 - **Corner Style:** 4px radius (`--border-radius` under `body.editorial`).
 - **Background:** Card stock (`#fffdf8`) on paper, with the image well in shadowed paper (`#efe9dd`).
 - **Border:** 1px hairline, flipping to clay on hover.
@@ -272,11 +286,19 @@ A view's back arrow is `<a id="back-link">` plus [components/back-link.js](compo
 
 "A screen inside this view" is the part that is easy to miss. `views/tells` is a grid, an index, a drill, a ledger and 48 plates in one document; `views/beseda` opens topic panels the same way. Opening one and pressing back used to throw the reader out to the homepage, skipping every screen they had walked through. Depth is stamped into `history.state`, not read off `history.length`, which counts the whole tab and says nothing about this document: someone who lands straight on a shared deep link is depth zero and must still leave the page on the first click. `tests/back-link.test.mjs` runs the real script against stub globals and holds that line.
 
-### The Numbered Index Row
-The system's signature component. A three-column grid: a Space Mono ordinal in stone, the content block, and a mono arrow in clay, separated from its neighbours by a hairline. The headline sits flat with a transparent `text-shadow` declared; on hover, focus-within, or active it pops onto `0.08em 0.08em 0 var(--acc)` while the ordinal and arrow take the accent and the arrow nudges `4px, -4px`. The whole row is one stretched-link tap target (`.pindex__cover`), so nothing depends on hover being available. Precedent: `.pindex__row` in [views/homepage/kinetic.css](views/homepage/kinetic.css).
+### Project Tile
+A screenshot of the running project, its name, and a line about it. Shared by the homepage projects block and the `views/projects` wall: markup in [components/project-tile/tile.js](components/project-tile/tile.js), styles in [tile.css](components/project-tile/tile.css), decisions in [logic.js](components/project-tile/logic.js). Each page owns only its grid.
+- **Frame:** 16:10, 3px radius, shadowed paper behind the image, ringed by a soft hairline (`0 0 0 1px` at `rgba(28, 26, 23, 0.14)`). The screenshot is `object-fit: cover`, anchored to the top of the captured page.
+- **Words:** Tile Title in ink, then the description in Plex at 0.95rem, line-height 1.55, in stone (the homepage prints only its first sentence, clamped to two lines). A Plex 600 ink line naming the host prints only when the link leaves the site. Secondary links (source code, read more) sit under the tile as their own Plex 600 links with a 2px clay underline, never nested inside it.
+- **No labels:** The registry badge is never printed on a tile, and nothing else is set over the screenshot.
+- **Hover / Focus:** The whole tile is one link. The screenshot pans slowly from top to bottom (`object-position` over 6s, `cubic-bezier(0.45, 0, 0.4, 1)`) the way you would scroll the project, and snaps back over 0.9s on leave; the frame takes the tile lift; the name takes a 2px clay underline. Keyboard focus adds a 2px clay outline offset 6px. Under `prefers-reduced-motion` the transitions are dropped and the pan does not happen.
+- **Plate:** With no screenshot, the frame prints the address the tile opens, the way a browser bar would: Bricolage 800 in ink, tracking -0.04em, line-height 0.9, sized in `cqi` of the frame so the longest unbreakable run fits one line (at most 15cqi), with the host above it in Plex stone. Plates side by side share one size, the smallest any of them needs. On hover the address inks to fired clay.
+- **Screenshots:** WebP in `assets/img/projects/`, captured at 1280px wide (narrower for centred-column pages) and up to 2000px tall by [tools/project-shots/capture.mjs](tools/project-shots/capture.mjs), whose header carries the provenance.
+
+**The Screenshot First Rule.** A portfolio-facing project listing shows the running thing. Not a gradient plate with an icon, not editorial furniture (ordinals, kickers, edition banners, badges), but a screenshot of the project's own page, or, until one exists, the address it opens. The page around the tiles stays quiet: on `views/projects` an uppercase Display title and one sentence, then each group as a sentence-case Bricolage heading (800, `clamp(1.5rem, 3vw, 2.1rem)`) with its count in Plex stone, over a 1px rule.
 
 ### Section Head
-A label, a rule, and a count. The ordinal is set in outline (`-webkit-text-stroke: 2px var(--ink)` over `color: transparent`) and fills with the accent on hover; the label is Space Mono uppercase tracked 0.24em in the accent; the rule is a 2 or 3px ink or accent bar flexing to fill the remaining width. On the projects index the count trails as `/ 4` in mono stone.
+An ordinal, a label, and a rule. The ordinal is set in outline (`-webkit-text-stroke: 2px var(--ink)` over `color: transparent`) and fills with the accent on hover; the label is Space Mono uppercase tracked 0.24em in the accent; the rule is a 2 or 3px ink or accent bar flexing to fill the remaining width.
 
 ## Do's and Don'ts
 
@@ -291,6 +313,7 @@ A label, a rule, and a count. The ordinal is set in outline (`-webkit-text-strok
 - **Do** ship a `prefers-reduced-motion` override with any new animation. 32 stylesheets already carry one.
 - **Do** give every hover affordance a `:focus-visible` equivalent, and make row-level targets a stretched link rather than a hover-only region.
 - **Do** end every page on `<site-footer>`, and give it `theme="dark"` on a dark ground.
+- **Do** show a project in a portfolio listing as its screenshot in the shared project tile, or as its address when no screenshot exists yet.
 - **Do** let the back arrow walk a view's own screens before it leaves the page, by loading `back-link.js` rather than trusting the `href`.
 
 ### Don't:
@@ -298,7 +321,8 @@ A label, a rule, and a count. The ordinal is set in outline (`-webkit-text-strok
 - **Don't** use Inter, Roboto, Arial, or a system stack. The `font-family: 'Inter'` on `body` in [base-style.css](base-style.css) belongs to the retired dark theme.
 - **Don't** reintroduce the legacy indigo `#667eea`, the navy gradients (`#0f172a`, `#1a202c`, `#2d3748`), the 16px radius, or gradient-filled text. All four are the confirmed anti-reference, still visible in `base-style.css` `:root` and `.hero h1`.
 - **Don't** mix two accents inside one section.
-- **Don't** put a shadow on anything at rest, or use a soft blurred drop shadow anywhere except the project card's hover lift.
+- **Don't** put a shadow on anything at rest, or use a soft blurred drop shadow anywhere except the project tile's and project card's hover lifts.
+- **Don't** dress a project listing in gradient-and-icon plates, ordinals, badges or edition furniture. The work is the picture.
 - **Don't** exceed a 4px radius on any editorial surface. The 999px pill and 16px `--border-radius` in the `:root` block are legacy.
 - **Don't** use a pure grey, a pure black, or a pure white. Every neutral in this system is warm.
 - **Don't** ship a native `<input type="date">`.

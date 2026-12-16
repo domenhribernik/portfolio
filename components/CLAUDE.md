@@ -22,10 +22,15 @@ Only the ones carrying a rule you could not guess from the file itself:
   **visitSite > readMore > code > demo** priority
 - [projects-grid.js](projects-grid.js): `<projects-grid category="...">`, one
   `<project-card>` per matching registry entry, newest first. Used by `views/about`
-- [projects-index/](projects-index/): `<projects-index>`, the homepage projects section.
-  Deliberately does **not** print the whole registry: professional entries as a ruled
-  band, then the hand-ranked `FEATURED` key list from `projects-index/logic.js`. Styles
-  live in [views/homepage/kinetic.css](../views/homepage/kinetic.css), not here
+- [projects-index/](projects-index/): `<projects-index>`, the homepage projects block.
+  Deliberately does **not** print the whole registry: six tiles from `homepageEntries()`,
+  the hand-ranked `FEATURED` list preferring entries that have a screenshot, then a link
+  to `views/projects`. Grid styles live in
+  [views/homepage/kinetic.css](../views/homepage/kinetic.css)
+- [project-tile/](project-tile/): the screenshot tile both the homepage and
+  `views/projects` print. `tileModel()` in `logic.js` decides everything (link, blurb,
+  the address plate shown when an entry has no `image`); `tile.js` is markup only. Each
+  page owns its own grid, never the tile
 - [rocks/](rocks/): `rock-builder.js` (shared Three.js geometry builder) and
   `rocks-showcase.js`. The editor at `views/rocks` imports the builder so both stay in sync
 - [auth-gate.js](auth-gate.js): login-wall *behavior*, not markup. `gatedFetch()`

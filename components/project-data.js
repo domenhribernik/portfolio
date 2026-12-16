@@ -52,6 +52,7 @@ export const projects = {
       readMore: "views/thesis",
       code: "https://github.com/orgs/ni-imena/repositories"
     },
+    image: "assets/img/projects/thesis.webp",
     iconClass: "fas fa-running",
     noTarget: "true",
   },
@@ -87,6 +88,7 @@ export const projects = {
     links: {
       visitSite: "views/music"
     },
+    image: "assets/img/projects/guitarBackingTracks.webp",
     iconClass: "fas fa-music",
   },
 
@@ -98,6 +100,7 @@ export const projects = {
     links: {
       visitSite: "views/battleship",
     },
+    image: "assets/img/projects/battleship.webp",
     iconClass: "fas fa-ship",
   },
   seam: {
@@ -108,6 +111,7 @@ export const projects = {
     links: {
       visitSite: "views/seam",
     },
+    image: "assets/img/projects/seam.webp",
     iconClass: "fas fa-layer-group",
   },
   spyGame: {
@@ -118,6 +122,7 @@ export const projects = {
     links: {
       visitSite: "views/spy",
     },
+    image: "assets/img/projects/spyGame.webp",
     iconClass: "fas fa-user-secret",
   },
   tarok: {
@@ -128,6 +133,7 @@ export const projects = {
     links: {
       visitSite: "views/tarok",
     },
+    image: "assets/img/projects/tarok.webp",
     iconClass: "fa fa-trophy",
   },
   beseda: {
@@ -138,6 +144,7 @@ export const projects = {
     links: {
       visitSite: "views/beseda",
     },
+    image: "assets/img/projects/beseda.webp",
     iconClass: "fas fa-language",
   },
   tells: {
@@ -148,6 +155,7 @@ export const projects = {
     links: {
       visitSite: "views/tells",
     },
+    image: "assets/img/projects/tells.webp",
     iconClass: "fas fa-crosshairs",
   },
   botaniq: {
@@ -168,6 +176,7 @@ export const projects = {
     links: {
       visitSite: "views/ip",
     },
+    image: "assets/img/projects/ipLocator.webp",
     iconClass: "fas fa-map-marker-alt",
   },
   workout: {
@@ -188,6 +197,7 @@ export const projects = {
     links: {
       visitSite: "views/maze",
     },
+    image: "assets/img/projects/maze.webp",
     iconClass: "fas fa-puzzle-piece",
   },
   sourdough: {
@@ -208,6 +218,7 @@ export const projects = {
     links: {
       visitSite: "views/blog",
     },
+    image: "assets/img/projects/blog.webp",
     iconClass: "fas fa-book-open",
   },
   recipes: {
@@ -228,6 +239,7 @@ export const projects = {
     links: {
       visitSite: "views/flowers",
     },
+    image: "assets/img/projects/flowers.webp",
     iconClass: "fas fa-spa",
   },
   nebo: {
@@ -238,6 +250,7 @@ export const projects = {
     links: {
       visitSite: "views/nebo",
     },
+    image: "assets/img/projects/nebo.webp",
     iconClass: "fas fa-moon",
   },
   share: {
@@ -248,6 +261,7 @@ export const projects = {
     links: {
       visitSite: "views/share",
     },
+    image: "assets/img/projects/share.webp",
     iconClass: "fas fa-qrcode",
   },
 };

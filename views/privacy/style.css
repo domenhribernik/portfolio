@@ -2,8 +2,8 @@
    cannot cleanly express lives here: the measure, anchor offsets, the
    table rules and print. Everything else is utilities in the markup. */
 
-/* The 6.8rem top clears the fixed navbar, same as .bsheet on the projects
-   page. Anything less and the h1 starts underneath it. */
+/* The 6.8rem top clears the fixed navbar. Anything less and the h1
+   starts underneath it. */
 .legal {
     max-width: 46rem;
     margin: 0 auto;

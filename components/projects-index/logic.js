@@ -1,14 +1,13 @@
 /* DOM-free decision logic for <projects-index>, the homepage projects
-   section. Tested by tests/projects-index-logic.test.mjs.
+   block. Tested by tests/projects-index-logic.test.mjs.
 
-   The homepage no longer prints every project: it carries the compact
-   Professional & Freelance band, then a hand-ranked selection of passion
-   projects as big index rows, and hands everything else to the full
-   edition at views/projects. */
+   The homepage shows six projects as screenshot tiles and hands
+   everything else to views/projects. */
 
-/* Hand-ranked homepage selection, best first. Registry keys from
+/* Hand-ranked selection, best first. Registry keys from
    components/project-data.js; the test suite runs this list against the
-   live registry so a renamed or deleted entry fails the build. */
+   live registry so a renamed or deleted entry fails the build. Also the
+   lead order of the personal group on views/projects. */
 export const FEATURED = [
   'battleship',
   'seam',
@@ -21,6 +20,8 @@ export const FEATURED = [
   'guitarBackingTracks',
 ];
 
+export const HOMEPAGE_COUNT = 6;
+
 /* The featured registry entries in FEATURED order, each carrying its
    registry key. Unknown keys are skipped (the tests catch the drift). */
 export function featuredEntries(registry) {
@@ -29,15 +30,18 @@ export function featuredEntries(registry) {
     .map(key => ({ key, ...registry[key] }));
 }
 
-/* The compact top band: professional work only, newest entry first
-   (registry insertion order is oldest first, same rule as the old paper). */
-export function professionalEntries(registry) {
-  return Object.values(registry)
-    .filter(data => data.category === 'professional')
-    .reverse();
+/* What the homepage prints: the best-ranked featured entries that have a
+   screenshot, topped up in rank order by ones that don't. A project whose
+   screenshot lands later takes its rank back on its own. */
+export function homepageEntries(registry, count = HOMEPAGE_COUNT) {
+  const ranked = featuredEntries(registry);
+  const withShot = ranked.filter(e => e.image);
+  const without = ranked.filter(e => !e.image);
+  const picked = new Set([...withShot, ...without].slice(0, count));
+  return ranked.filter(e => picked.has(e));
 }
 
-/* Every registry entry counts toward the "all N projects" edition line. */
+/* Every registry entry counts toward the "all N projects" link. */
 export function archiveCount(registry) {
   return Object.keys(registry).length;
 }

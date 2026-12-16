@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {
   FEATURED,
   featuredEntries,
-  professionalEntries,
+  homepageEntries,
+  HOMEPAGE_COUNT,
   archiveCount,
 } from '../components/projects-index/logic.js';
 import { projects } from '../components/project-data.js';
@@ -41,16 +42,32 @@ test('featuredEntries skips keys the registry no longer has', () => {
   assert.deepEqual(titles, ['Nebo']);
 });
 
-test('professionalEntries carries only professional work, newest first', () => {
-  const entries = professionalEntries({
-    oldJob: { category: 'professional', title: 'Old Job' },
-    toy: { category: 'passion', title: 'Toy' },
-    newJob: { category: 'professional', title: 'New Job' },
-  });
-  assert.deepEqual(entries.map(e => e.title), ['New Job', 'Old Job']);
+test('homepageEntries prefers ranked entries with a screenshot, keeping rank order', () => {
+  const registry = {
+    battleship: { title: 'B', image: 'b.webp' },
+    seam: { title: 'S' },
+    nebo: { title: 'N', image: 'n.webp' },
+    tarok: { title: 'T', image: 't.webp' },
+  };
+  assert.deepEqual(homepageEntries(registry, 2).map(e => e.key), ['battleship', 'nebo']);
 });
 
-test('archiveCount counts every registry entry for the full-edition line', () => {
+test('homepageEntries tops up with unshot entries when too few have screenshots', () => {
+  const registry = {
+    battleship: { title: 'B' },
+    seam: { title: 'S', image: 's.webp' },
+    nebo: { title: 'N' },
+  };
+  assert.deepEqual(homepageEntries(registry, 2).map(e => e.key), ['battleship', 'seam']);
+});
+
+test('the live homepage prints six projects, all from FEATURED', () => {
+  const picks = homepageEntries(projects);
+  assert.equal(picks.length, HOMEPAGE_COUNT);
+  for (const p of picks) assert.ok(FEATURED.includes(p.key));
+});
+
+test('archiveCount counts every registry entry for the all-projects link', () => {
   assert.equal(archiveCount({ a: {}, b: {}, c: {} }), 3);
   assert.ok(archiveCount(projects) >= 19);
 });

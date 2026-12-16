@@ -349,332 +349,114 @@
 }
 
 /* ============================================================
-   PROJECTS INDEX (rendered by <projects-index>)
-   The projects section as a kinetic index. Up top, Professional
-   & Freelance runs as a compact ruled band; below, the
-   hand-ranked featured selection prints as big numbered
-   headline rows; the foot is the boxed edition banner handing
-   off to views/projects. Hover: the band stories and the edition
-   banner underline in the section accent (clay band, cobalt
-   banner); the big featured rows pop off a cobalt hard-shadow
-   (the hero buttons' offset-ink move). Everywhere the number and
-   arrow take the accent and the arrow nudges. Every story and row
-   is one stretched-link tap target (.pindex__cover), so nothing
-   depends on hover.
+   PROJECTS (rendered by <projects-index>)
+   Six screenshot tiles and one link to views/projects. The tile
+   itself is shared: components/project-tile/tile.css. This only
+   lays the grid: three across on desktop, two on tablets, and a
+   swipeable row on phones so the block stays one screen tall.
    ============================================================ */
 .pindex {
     display: block;
 }
 
-/* Section head: full-width accent-ruled title line (the old
-   paper's grammar, carried over) */
-.pindex__sechead {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.8rem;
-    padding-bottom: 0.55rem;
-    border-bottom: 3px solid var(--acc, var(--ink));
-}
-
-.pindex__sectitle {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    font-size: clamp(1rem, 1.6vw, 1.25rem);
-    line-height: 1.1;
-    color: var(--ink);
-}
-
-.pindex__seccount {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.68rem;
-    color: var(--stone);
-    white-space: nowrap;
-}
-
-.pindex__seccount::before {
-    content: '/ ';
-}
-
-.pindex__band {
-    --acc: var(--clay);
-    margin-top: 1.9rem;
-}
-
-.pindex__featured {
-    --acc: var(--cobalt);
-    margin-top: 3.2rem;
-}
-
-/* ---- Professional band: compact ruled stories ---- */
-.pindex__band-grid {
+.pindex__grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.75rem 2rem;
 }
 
-@media (min-width: 640px) and (max-width: 1023px) {
-    .pindex__band-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: 1.6rem;
-    }
-}
-
-@media (min-width: 1024px) {
-    .pindex__band-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .pindex__band-grid .pindex__story {
-        border-bottom: none;
-        padding-right: 1.5rem;
-    }
-
-    .pindex__band-grid .pindex__story + .pindex__story {
-        border-left: 1px solid rgba(28, 26, 23, 0.22);
-        padding-left: 1.5rem;
-    }
-
-    .pindex__band-grid .pindex__story:last-child {
-        padding-right: 0;
-    }
-}
-
-.pindex__story {
-    position: relative;
-    isolation: isolate;
-    padding: 1rem 0.1rem 1.1rem;
-    border-bottom: 1px solid rgba(28, 26, 23, 0.18);
-}
-
-/* Stretched link: the story's (and row's) single tap target. Text
-   layers above it are pointer-events:none so clicks fall through. */
-.pindex__cover {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-}
-
-.pindex__cover:focus-visible {
-    outline: 3px solid var(--cobalt);
-    outline-offset: -3px;
-}
-
-.pindex__story-head,
-.pindex__story-deck {
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
-}
-
-.pindex__story-head {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 800;
-    letter-spacing: -0.015em;
-    font-size: 1.02rem;
-    line-height: 1.18;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.22em;
-    transition: text-decoration-color 0.2s ease;
-}
-
-.pindex__story:hover .pindex__story-head,
-.pindex__story:focus-within .pindex__story-head,
-.pindex__story:active .pindex__story-head {
-    text-decoration-color: var(--acc);
-}
-
-.pindex__story-deck {
-    margin-top: 0.4rem;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: var(--stone);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-/* ---- Featured rows: the big numbered index ---- */
-.pindex__rows {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.pindex__row {
-    position: relative;
-    isolation: isolate;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: start;
-    column-gap: clamp(0.9rem, 2.5vw, 1.8rem);
-    padding: clamp(1rem, 2.2vw, 1.4rem) clamp(0.4rem, 1.4vw, 1rem);
-    border-bottom: 1px solid rgba(28, 26, 23, 0.22);
-}
-
-.pindex__num,
-.pindex__body,
-.pindex__go {
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
-}
-
-.pindex__num {
-    font-family: 'Space Mono', monospace;
-    font-weight: 700;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    color: var(--stone);
-    padding-top: 0.6em;
-    transition: color 0.25s ease;
-}
-
-.pindex__headline {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
-    line-height: 0.98;
-    font-size: clamp(1.7rem, 4.2vw, 3.3rem);
-    color: var(--ink);
-    text-wrap: balance;
-    /* Poster hard-shadow, transparent at rest. On hover it pops out in the
-       section accent (the offset-ink move the hero buttons make), scaled in
-       em so the offset stays proportional across the headline's size range. */
-    text-shadow: 0 0 0 transparent;
-    transition: text-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                color 0.25s ease;
-}
-
-.pindex__deck {
-    margin-top: 0.5rem;
-    max-width: 62ch;
-    font-size: 0.85rem;
-    line-height: 1.5;
-    color: var(--stone);
+.pindex__grid .ptile__blurb {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
 
-.pindex__go {
-    align-self: center;
-    font-family: 'Space Mono', monospace;
-    font-size: clamp(1.15rem, 2vw, 1.6rem);
-    color: var(--clay);
-    transition: color 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* The hover: the headline pops off a section-accent hard-shadow, the
-   number and arrow take the accent, the arrow nudges. */
-.pindex__row:hover .pindex__headline,
-.pindex__row:focus-within .pindex__headline,
-.pindex__row:active .pindex__headline {
-    text-shadow: 0.08em 0.08em 0 var(--acc);
-}
-
-.pindex__row:hover .pindex__num,
-.pindex__row:focus-within .pindex__num,
-.pindex__row:hover .pindex__go,
-.pindex__row:focus-within .pindex__go {
-    color: var(--acc);
-}
-
-.pindex__row:hover .pindex__go,
-.pindex__row:focus-within .pindex__go {
-    transform: translate(4px, -4px);
-}
-
-/* ---- Edition banner: the hand-off to views/projects ---- */
-.pindex__edition {
+.pindex__all {
+    margin: 3rem 0 0;
     display: flex;
+    justify-content: flex-end;
+}
+
+.pindex__all a {
+    display: inline-flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0.8rem 1.2rem;
-    margin-top: 3rem;
-    padding: 1.1rem 1.3rem;
-    border: 2px solid var(--ink);
-    background: var(--paper);
-    text-decoration: none;
-}
-
-/* Thick-over-thin newspaper double rule, the edition's mark */
-.pindex__edition-rule {
-    flex: none;
-    width: 2.2rem;
-    height: 0.55rem;
-    border-top: 4px solid var(--ink);
-    border-bottom: 1.5px solid var(--ink);
-}
-
-.pindex__edition-line {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-}
-
-.pindex__edition-line strong {
+    gap: 0.7rem;
     font-family: 'Bricolage Grotesque', sans-serif;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    font-size: clamp(1.15rem, 2.4vw, 1.6rem);
-    line-height: 1;
+    font-size: 1.15rem;
     color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-    transition: text-decoration-color 0.25s ease;
+    text-decoration: none;
+    padding-bottom: 0.2rem;
+    border-bottom: 2px solid var(--clay);
+    transition: color 0.25s var(--ease-out, ease-out), border-color 0.25s var(--ease-out, ease-out);
 }
 
-/* Same quiet hover as the rows: the line underlines in cobalt, the
-   arrow takes the accent and nudges. */
-.pindex__edition:hover .pindex__edition-line strong,
-.pindex__edition:focus-visible .pindex__edition-line strong {
-    text-decoration-color: var(--cobalt);
+.pindex__all i {
+    font-size: 0.85em;
+    color: var(--clay);
+    transition: transform 0.3s var(--ease-out, ease-out), color 0.25s var(--ease-out, ease-out);
 }
 
-.pindex__edition-note {
-    font-family: 'Space Mono', monospace;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-size: 0.62rem;
-    color: var(--stone);
-}
-
-.pindex__edition-go {
-    margin-left: auto;
-    font-family: 'Space Mono', monospace;
-    font-size: 1.5rem;
+.pindex__all a:hover,
+.pindex__all a:focus-visible {
     color: var(--cobalt);
-    transition: transform 0.25s ease;
+    border-color: var(--cobalt);
 }
 
-.pindex__edition:hover .pindex__edition-go,
-.pindex__edition:focus-visible .pindex__edition-go {
-    transform: translate(3px, -3px);
+.pindex__all a:hover i,
+.pindex__all a:focus-visible i {
+    color: var(--cobalt);
+    transform: translateX(4px);
+}
+
+.pindex__all a:focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 4px;
+}
+
+@media (max-width: 1023px) {
+    .pindex__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 639px) {
+    .pindex__grid {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 82%;
+        gap: 1.1rem;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 1.5rem;
+        margin-inline: -1.5rem;
+        padding: 0.25rem 1.5rem 1rem;
+        scrollbar-width: none;
+    }
+
+    .pindex__grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .pindex__grid .ptile {
+        scroll-snap-align: start;
+    }
+
+    .pindex__all {
+        margin-top: 1.6rem;
+        justify-content: flex-start;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pindex__go,
-    .pindex__edition-go,
-    .pindex__edition-line strong {
+    .pindex__all a,
+    .pindex__all i {
         transition: none;
     }
 
-    .pindex__row:hover .pindex__go,
-    .pindex__row:focus-within .pindex__go,
-    .pindex__edition:hover .pindex__edition-go,
-    .pindex__edition:focus-visible .pindex__edition-go {
+    .pindex__all a:hover i,
+    .pindex__all a:focus-visible i {
         transform: none;
     }
 }
@@ -683,8 +465,7 @@
    COLOPHON (contact)
    The contact leaf reads as the paper's imprint page: a short
    ask, a message form styled as ruled ledger fields (underline
-   inputs, mono labels), then a thick-over-thin ruled index (the
-   projects masthead's double rule) carrying location, education
+   inputs, mono labels), then a thick-over-thin ruled index carrying location, education
    and socials as quiet text references. Interaction stays in the
    paper's manner: underline inputs ink up on focus, the one bold
    ink button lifts on a clay hard-shadow; nothing else fills.
@@ -1043,35 +824,6 @@ html:has(body.kinetic)::-webkit-scrollbar-corner {
     background: #efe9dd;
 }
 
-/* ============================================================
-   MOBILE COMPOSITION
-   The index stacks: band stories become one rule-separated
-   column, featured rows keep their grid but tighten; a tap's
-   focus-within fires the same ink flood the pointer gets.
-   ============================================================ */
-@media (max-width: 767px) {
-    .pindex__band {
-        margin-top: 1.6rem;
-    }
-
-    .pindex__featured {
-        margin-top: 2.4rem;
-    }
-
-    .pindex__num {
-        padding-top: 0.45em;
-    }
-
-    .pindex__edition {
-        margin-top: 2.2rem;
-        padding: 0.95rem 1rem;
-    }
-
-    .pindex__edition-rule {
-        display: none;
-    }
-}
-
 /* Colophon: form fields and index stack into one column on phones */
 @media (max-width: 767px) {
     .colophon__form {
@@ -1122,10 +874,6 @@ html:has(body.kinetic)::-webkit-scrollbar-corner {
         opacity: 0.32 !important;
     }
 
-    .pindex__story-head,
-    .pindex__headline,
-    .pindex__deck,
-    .pindex__num,
     .colophon__input,
     .colophon__submit,
     .colophon__submit-mark,

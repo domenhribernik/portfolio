@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { buildWall } from '../views/projects/logic.js';
 import {
     escapeHtml,
     clipDescription,
@@ -117,32 +118,26 @@ const sampleProjects = {
     },
 };
 
-test('projectsFallbackHtml mirrors the homepage index: band, featured picks, edition link', () => {
-    const html = projectsFallbackHtml(sampleProjects, ['flag']);
-    assert.ok(html.includes('Client &amp; Co'));
-    assert.ok(html.includes('Quotes &quot;here&quot; stay safe.'));
-    assert.ok(html.includes('<a href="https://client.example">'));
-    assert.ok(html.includes('Flagship App'), 'featured entry listed');
-    assert.ok(!html.includes('Minor App'), 'non-featured passion entries stay off the homepage');
-    assert.ok(!html.includes('Thesis'), 'academic entries stay off the homepage');
-    assert.ok(html.includes('href="views/projects/"'), 'links to the full edition');
+test('projectsFallbackHtml lists exactly the homepage picks, in order, plus the all-projects link', () => {
+    const picks = [{ key: 'minor', ...sampleProjects.minor }, { key: 'flag', ...sampleProjects.flag }];
+    const html = projectsFallbackHtml(sampleProjects, picks);
+    assert.ok(html.indexOf('Minor App') < html.indexOf('Flagship App'), 'picks keep their order');
+    assert.ok(!html.includes('Client &amp; Co'), 'unpicked entries stay off the homepage');
+    assert.ok(!html.includes('Thesis'), 'unpicked entries stay off the homepage');
+    assert.ok(html.includes('<a href="views/flag">'), 'homepage links stay root-relative');
+    assert.ok(html.includes(`See all ${Object.keys(sampleProjects).length} projects`));
+    assert.ok(html.includes('href="views/projects/"'));
 });
 
-test('projectsFallbackHtml keeps the featured entries in hand-ranked order', () => {
-    const html = projectsFallbackHtml({
-        ...sampleProjects,
-        second: { category: 'passion', title: 'Second Pick', description: 'x', links: { visitSite: 'views/second' } },
-    }, ['second', 'flag']);
-    assert.ok(html.indexOf('Second Pick') < html.indexOf('Flagship App'));
-});
-
-test('archiveFallbackHtml carries every entry in section order with page-relative links', () => {
-    const html = archiveFallbackHtml(sampleProjects);
+test('archiveFallbackHtml lists the wall groups in order with page-relative links', () => {
+    const html = archiveFallbackHtml(buildWall(sampleProjects, ['flag']));
     for (const title of ['Client &amp; Co', 'Flagship App', 'Minor App', 'Thesis']) {
         assert.ok(html.includes(title), `${title} present`);
     }
-    assert.ok(html.indexOf('Professional') < html.indexOf('Passion'), 'sections in order');
-    assert.ok(html.indexOf('Passion') < html.indexOf('Academic'), 'sections in order');
+    assert.ok(html.includes('Quotes &quot;here&quot; stay safe.'), 'descriptions are escaped');
+    assert.ok(html.indexOf('Personal projects') < html.indexOf('Client work'), 'groups in page order');
+    assert.ok(html.indexOf('Client work') < html.indexOf('Academic'), 'groups in page order');
+    assert.ok(html.indexOf('Flagship App') < html.indexOf('Minor App'), 'ranked entries lead');
     assert.ok(html.includes('<a href="../../views/flag">'), 'internal links climb out of views/projects');
     assert.ok(html.includes('<a href="https://client.example">'), 'external links untouched');
 });

@@ -114,46 +114,30 @@ function fallbackItem(entry, site) {
     return `            <li>${a}: ${desc}</li>`;
 }
 
-//? Static, crawlable stand-in for the <projects-index> homepage section.
+//? Static, crawlable stand-in for the <projects-index> homepage block.
 //? Real light DOM (not <noscript>): projects-index.js overwrites this
 //? wholesale at hydration, so it only ever renders for non-JS crawlers and
-//? readers. Mirrors the section's content: the professional band, the
-//? hand-ranked featured picks (registry keys, in order), and the link to
-//? the full edition; everything else lives on views/projects.
-export function projectsFallbackHtml(projects, featuredKeys) {
-    const professional = Object.values(projects).filter(p => p.category === 'professional');
-    const featured = featuredKeys.filter(key => projects[key]).map(key => projects[key]);
-
+//? readers. Mirrors the block: the homepage picks (registry entries, in
+//? order, from homepageEntries()) and the link to views/projects.
+export function projectsFallbackHtml(projects, entries) {
     return [
         '        <div class="pindex-fallback">',
-        '            <h3>Professional &amp; Freelance</h3>',
         '            <ul>',
-        ...professional.map(e => fallbackItem(e, '')),
+        ...entries.map(e => fallbackItem(e, '')),
         '            </ul>',
-        '            <h3>Featured builds</h3>',
-        '            <ul>',
-        ...featured.map(e => fallbackItem(e, '')),
-        '            </ul>',
-        `            <p><a href="views/projects/">Read the full edition: all ${Object.keys(projects).length} projects</a></p>`,
+        `            <p><a href="views/projects/">See all ${Object.keys(projects).length} projects</a></p>`,
         '        </div>',
     ].join('\n');
 }
 
-//? Static, crawlable stand-in for the views/projects edition, replaced
-//? wholesale by its script.js at hydration. Every registry entry, in the
-//? edition's section order; internal links climb out of views/projects.
-const ARCHIVE_SECTIONS = [
-    { category: 'professional', label: 'Professional &amp; Freelance' },
-    { category: 'passion', label: 'Passion Projects' },
-    { category: 'academic', label: 'Academic &amp; Research' },
-];
-
-export function archiveFallbackHtml(projects) {
-    const lines = ['            <div class="bsheet-fallback">'];
-    for (const { category, label } of ARCHIVE_SECTIONS) {
-        const entries = Object.values(projects).filter(p => p.category === category);
-        if (!entries.length) continue;
-        lines.push(`                <h2>${label}</h2>`);
+//? Static, crawlable stand-in for the views/projects wall, replaced
+//? wholesale by its script.js at hydration. Takes the groups buildWall()
+//? returns, so it lists every entry in the page's own order; internal
+//? links climb out of views/projects.
+export function archiveFallbackHtml(groups) {
+    const lines = ['            <div class="wall-fallback">'];
+    for (const { label, entries } of groups) {
+        lines.push(`                <h2>${escapeHtml(label)}</h2>`);
         lines.push('                <ul>');
         lines.push(...entries.map(e => '    ' + fallbackItem(e, '../../')));
         lines.push('                </ul>');

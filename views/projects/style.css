@@ -1,19 +1,12 @@
 /* ============================================================
-   PROJECT PORTFOLIO: THE FULL EDITION
-   One broadsheet carrying every project in the registry. The
-   homepage teases seven stories; this page is the whole paper:
-   masthead with ears and a live dateline, then one section per
-   category, each opening on a photo lead and running the rest
-   in ruled newspaper columns. Headlines run in Bricolage Grotesque
-   (the site's display face), decks in IBM Plex Sans, furniture in
-   Space Mono. Hover stays in the site's quiet manner: headlines
-   underline in the section's accent ink, nothing moves.
-   Halftone dots turn each project's registry gradient into the
-   story's press photo.
+   PROJECTS: THE WALL
+   Every project as a screenshot of the running thing, in three
+   groups. The tiles are the shared components/project-tile; this
+   file lays out the page around them: a short title, then each
+   group as a heading over a six-column grid where the first two
+   personal projects take half the width and everything else a
+   third. The palette comes from components/editorial/theme.css.
    ============================================================ */
-
-/* The palette (including --rule and --rule-soft) comes from
-   components/editorial/theme.css, loaded in index.html. */
 
 /* base-style paints body with the navy gradient shorthand; a full-page
    view must reassert its own background (see root CLAUDE.md). */
@@ -22,418 +15,140 @@ body {
     color: var(--ink);
 }
 
-.bsheet {
+::selection {
+    background: rgba(212, 69, 31, 0.2);
+    color: var(--ink);
+}
+
+.wall {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 6.8rem 1.4rem 2.4rem;
-}
-
-/* ============================================================
-   MASTHEAD
-   ============================================================ */
-.bsheet__name-row {
-    padding: 0 0 1.1rem;
-    animation: mastRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.bsheet__name {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-optical-sizing: auto;
-    font-weight: 800;
-    font-size: clamp(2.4rem, 7.5vw, 5.4rem);
-    line-height: 0.95;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-    text-align: center;
-    text-wrap: balance;
-}
-
-/* Dateline: the thick-over-thin double rule with the edition line */
-.bsheet__date {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem 0.6rem;
-    padding: 0.5rem 0.2rem;
-    border-top: 3px solid var(--ink);
-    border-bottom: 1px solid var(--ink);
-    font-size: 0.64rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    color: var(--ink);
-}
-
-.bsheet__date-sep {
-    color: var(--stone);
-}
-
-@keyframes mastRise {
-    from {
-        opacity: 0;
-        transform: translateY(14px);
-    }
-}
-
-/* ============================================================
-   SCROLL REVEAL (gated on JS: without script.js nothing hides)
-   ============================================================ */
-/* The shared reveal lives in components/editorial/poster.css; this page
-   travels a little less and settles on a different curve. */
-body.reveals-on {
-    --reveal-distance: 18px;
-    --reveal-duration: 0.6s;
-    --reveal-ease: var(--ease-emph);
-}
-
-/* ============================================================
-   PRESS PHOTOS
-   The project's registry gradient as the plate, its icon as the
-   subject, halftone dots printed over the top. Each layer gets
-   its own GPU layer (translateZ + backface-visibility) so the
-   stacked gradients don't seam on high-DPI screens.
-   ============================================================ */
-.bsheet__figure {
-    margin: 0;
-}
-
-.bsheet__photo {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    background: var(--art);
-    border: 1px solid var(--rule);
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    filter: saturate(0.82) contrast(1.02);
-    transform: translateZ(0);
-    backface-visibility: hidden;
-}
-
-.bsheet__photo i {
-    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
-    color: rgba(28, 26, 23, 0.55);
-}
-
-.bsheet__photo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: radial-gradient(rgba(28, 26, 23, 0.38) 1px, transparent 1.35px);
-    background-size: 4px 4px;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-}
-
-.bsheet__caption {
-    padding: 0.35rem 0.1rem 0;
-    font-family: 'Space Mono', monospace;
-    font-style: italic;
-    font-size: 0.62rem;
-    color: var(--stone);
-    border-bottom: 1px solid var(--rule-soft);
-    padding-bottom: 0.45rem;
-}
-
-/* ============================================================
-   SECTIONS
-   ============================================================ */
-.bsheet__sec {
-    margin-top: 2.8rem;
-}
-
-.bsheet__sechead {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.45rem 0.15rem;
-    border-top: 3px solid var(--ink);
-    border-bottom: 1px solid var(--ink);
-}
-
-.bsheet__sec-tag {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.64rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    color: var(--acc, var(--clay));
-    white-space: nowrap;
-}
-
-.bsheet__sec-label {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 800;
-    font-size: clamp(1.1rem, 2vw, 1.45rem);
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-}
-
-.bsheet__sec-folio {
-    margin-left: auto;
-    font-family: 'Space Mono', monospace;
-    font-size: 0.62rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--stone);
-    white-space: nowrap;
-}
-
-/* ---- Stories ---- */
-.bsheet__story {
-    position: relative;
-    isolation: isolate;
-    padding: 0.95rem 0.1rem 1.05rem;
-    border-bottom: 1px solid var(--rule-soft);
-    break-inside: avoid;
-}
-
-/* Stretched link: the story's single tap target; text layers let
-   clicks fall through, the refs opt back in. */
-.bsheet__cover {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-}
-
-.bsheet__cover:focus-visible {
-    outline: 3px solid var(--acc, var(--cobalt));
-    outline-offset: -3px;
-}
-
-.bsheet__folio,
-.bsheet__head,
-.bsheet__deck,
-.bsheet__refs,
-.bsheet__figure {
-    position: relative;
-    z-index: 2;
-    pointer-events: none;
-}
-
-.bsheet__folio {
-    font-family: 'Space Mono', monospace;
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: var(--stone);
-}
-
-.bsheet__head {
-    margin-top: 0.2rem;
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 700;
-    font-size: 1.12rem;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    text-decoration: underline;
-    text-decoration-color: transparent;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-    transition: text-decoration-color 0.2s ease;
-}
-
-.bsheet__story:hover .bsheet__head,
-.bsheet__story:focus-within .bsheet__head,
-.bsheet__story:active .bsheet__head {
-    text-decoration-color: var(--acc, var(--clay));
-}
-
-.bsheet__deck {
-    margin-top: 0.4rem;
-    font-size: 0.85rem;
-    line-height: 1.55;
-    color: var(--stone);
-    max-width: 62ch;
-}
-
-.bsheet__badge {
-    display: inline-block;
-    vertical-align: 0.22em;
-    margin-left: 0.4rem;
-    padding: 0.24em 0.6em;
-    background: var(--ink);
-    color: var(--paper);
-    font-family: 'Space Mono', monospace;
-    font-weight: 700;
-    font-size: 0.5rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.bsheet__refs {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.5em 1.1em;
-    margin-top: 0.55rem;
-    font-family: 'Space Mono', monospace;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.6rem;
-}
-
-.bsheet__ref {
-    pointer-events: auto;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: rgba(28, 26, 23, 0.35);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.3em;
-    transition: color 0.2s ease, text-decoration-color 0.2s ease;
-}
-
-.bsheet__ref--lead {
-    color: var(--acc, var(--clay));
-    text-decoration-color: var(--acc, var(--clay));
-}
-
-.bsheet__ref:hover,
-.bsheet__ref:focus-visible {
-    color: var(--acc, var(--clay));
-    text-decoration-color: var(--acc, var(--clay));
-}
-
-/* ---- Section lead: photo beside text ---- */
-.bsheet__story--lead {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem 1.8rem;
-    padding: 1.2rem 0.1rem 1.3rem;
-    border-bottom: 1px solid var(--rule);
+    padding: 7.5rem 1.5rem 5rem;
 }
 
 @media (min-width: 768px) {
-    .bsheet__story--lead {
-        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-        align-items: start;
+    .wall {
+        padding: 9rem 2.5rem 7rem;
     }
 }
 
-.bsheet__head--lead {
-    font-size: clamp(1.45rem, 2.6vw, 2.15rem);
-    line-height: 1.08;
-    letter-spacing: -0.005em;
-    text-wrap: balance;
+/* ---- head ---- */
+
+.wall__head {
+    margin-bottom: clamp(3rem, 6vw, 4.5rem);
 }
 
-.bsheet__story--lead .bsheet__deck {
-    font-size: 0.92rem;
-    line-height: 1.6;
+.wall__title {
+    margin: 0;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: clamp(3rem, 9vw, 6rem);
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--ink);
 }
 
-/* ---- Briefs: ruled newspaper columns ---- */
-.bsheet__briefs {
-    margin-top: 0.3rem;
-    columns: 1;
-    column-gap: 2.4rem;
-    column-rule: 1px solid var(--rule);
+.wall__intro {
+    margin: 1.1rem 0 0;
+    max-width: 46ch;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    line-height: 1.5;
+    color: var(--stone);
+}
+
+/* ---- groups ---- */
+
+.wall__group + .wall__group {
+    margin-top: clamp(4.5rem, 9vw, 7rem);
+}
+
+.wall__group-title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin: 0 0 1.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+}
+
+.wall__count {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 400;
+    font-size: 0.55em;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--stone);
+}
+
+.wall__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.75rem 2rem;
 }
 
 @media (min-width: 640px) {
-    .bsheet__briefs { columns: 2; }
+    .wall__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (min-width: 1024px) {
-    .bsheet__briefs { columns: 3; }
+    .wall__grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 3.25rem 2.25rem;
+    }
+
+    .wall__grid .ptile {
+        grid-column: span 2;
+    }
+
+    .wall__grid .ptile--lg {
+        grid-column: span 3;
+    }
+
+    /* Four tiles would leave one orphaned under a row of three. */
+    .wall__grid--four {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .wall__grid--four .ptile {
+        grid-column: auto;
+    }
 }
 
-/* ============================================================
-   COLOPHON + FOOTER
-   ============================================================ */
-.bsheet__colophon {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.3em 0.6em;
-    margin-top: 3rem;
-    padding: 0.6rem 0.15rem 0;
-    border-top: 3px solid var(--ink);
-    font-size: 0.62rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
+/* ---- no-JS fallback (generated by tools/seo, replaced at load) ---- */
+
+.wall-fallback h2 {
+    margin: 2.5rem 0 1rem;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 800;
+    font-size: 1.6rem;
+}
+
+.wall-fallback ul {
+    margin: 0;
+    padding-left: 1.1rem;
+    max-width: 75ch;
     color: var(--stone);
+    line-height: 1.6;
 }
 
-.bsheet__colophon-link {
-    margin-left: auto;
+.wall-fallback li + li {
+    margin-top: 0.6rem;
+}
+
+.wall-fallback a {
     color: var(--ink);
+    font-weight: 600;
     text-decoration: underline;
-    text-decoration-color: rgba(28, 26, 23, 0.35);
-    text-decoration-thickness: 1.5px;
-    text-underline-offset: 0.3em;
-    transition: color 0.2s ease, text-decoration-color 0.2s ease;
-}
-
-.bsheet__colophon-link:hover,
-.bsheet__colophon-link:focus-visible {
-    color: var(--clay);
     text-decoration-color: var(--clay);
-}
-
-.footer {
-    background: var(--paper-2);
-    color: var(--stone);
-    border-top: 1px solid var(--rule-soft);
-}
-
-/* ============================================================
-   SMALL SCREENS
-   ============================================================ */
-@media (max-width: 767px) {
-    .bsheet {
-        padding-top: 6rem;
-    }
-
-    .bsheet__name-row {
-        padding: 0 0 0.9rem;
-    }
-}
-
-/* ============================================================
-   REDUCED MOTION + PRINT
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-    .bsheet__name-row {
-        animation: none;
-    }
-
-    body.reveals-on .reveal {
-        opacity: 1;
-        transform: none;
-        transition: none;
-    }
-
-    .bsheet__head,
-    .bsheet__ref,
-    .bsheet__colophon-link {
-        transition: none;
-    }
-}
-
-/* It is a newspaper; it should survive an actual printer. */
-@media print {
-    .navbar,
-    .footer,
-    .bsheet__colophon-link,
-    #gt-wrapper,
-    .skiptranslate {
-        display: none !important;
-    }
-
-    body {
-        background: #fff;
-    }
-
-    .bsheet {
-        padding-top: 0.5rem;
-        max-width: none;
-    }
-
-    .bsheet__sec {
-        break-inside: avoid-page;
-    }
+    text-underline-offset: 0.2em;
 }
