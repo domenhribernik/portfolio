@@ -3,7 +3,7 @@
 // image vs video resolution) lives in apod-logic.js and is unit-tested in
 // tests/homepage-apod.test.mjs; this file is the DOM glue only.
 
-import { classifyAspect, resolveMedia } from './apod-logic.js';
+import { classifyAspect, resolveMedia, apodLink } from './apod-logic.js';
 
 (async () => {
     const spinner = document.getElementById('apod-spinner');
@@ -46,6 +46,17 @@ import { classifyAspect, resolveMedia } from './apod-logic.js';
         mediaEl.onclick = null; // the video plays in place; nothing to open
         const frame = document.createElement('div');
         frame.className = 'apod-video';
+        if (media.file) {
+            const video = document.createElement('video');
+            video.src = media.src;
+            video.title = title;
+            video.controls = true;
+            video.playsInline = true;
+            video.preload = 'metadata';
+            frame.appendChild(video);
+            mediaEl.replaceChildren(frame);
+            return;
+        }
         const iframe = document.createElement('iframe');
         iframe.src = media.src;
         iframe.title = title;
@@ -60,7 +71,7 @@ import { classifyAspect, resolveMedia } from './apod-logic.js';
         document.getElementById('apod-title').textContent   = d.title;
         document.getElementById('apod-date').textContent    = new Date(d.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
         document.getElementById('apod-explain').textContent = d.explanation;
-        document.getElementById('apod-link').href           = `https://apod.nasa.gov/apod/ap${d.date.replace(/-/g, '').slice(2)}.html`;
+        document.getElementById('apod-link').href           = apodLink(d);
         document.getElementById('apod-copy').textContent    = d.copyright ? `© ${d.copyright.trim()}` : '';
 
         const media = resolveMedia(d);

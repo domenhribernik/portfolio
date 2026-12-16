@@ -9,7 +9,7 @@ Anything here that authenticates by cookie must **not** send `Access-Control-All
 
 | File | What it does |
 |---|---|
-| `apod-proxy.php` | NASA Astronomy Picture of the Day |
+| `apod-proxy.php` | NASA Astronomy Picture of the Day, mapped by `apod-source.php` |
 | `otd-proxy.php` | On This Day |
 | `tabs-proxy.php` | Songsterr tab search for [views/music](../../views/music/); Songsterr has no CORS. 30-day cache in `app/cache/tabs-cache.json` |
 | `stats-proxy.php` | Codebase line/file counts for the homepage stat |
@@ -24,6 +24,15 @@ Anything here that authenticates by cookie must **not** send `Access-Control-All
 number means "code the site is built from". It is cached **per day AND per counting-rules
 version**, so changing the rules corrects the public number on the first request after
 deploy instead of waiting out the day. Bump the version stamp when you change what counts.
+
+**`apod-proxy.php`** reads the science.nasa.gov WordPress feed first (keyless; APOD moved
+there and `apod.nasa.gov` day pages now 301 to its landing page). `api.nasa.gov/planetary/apod`
+has timed out for every key, `DEMO_KEY` included, since late November 2026 while the
+gateway's other endpoints answer, so it is only the fallback. The post body is loose HTML
+read by its labels ("Explanation:", "Tomorrow's picture:", "Credit & Copyright"), which
+come with or without colons; `apod-source.php` holds that mapping, tested in
+`apod-source.test.php` and checked against 60 real posts when written. The cache file must
+be writable by Apache's user, or every visit refetches (it logs that).
 
 **`tarok.php` / `flowers.php`** store each item as a JSON file under `app/cache/<name>/`
 and prune anything older than 7 days on every save. **No auth**, share links are public
@@ -79,4 +88,4 @@ raw address, and never return it to any client. Precedents: `contact_messages`,
 ## Tests
 
 `flowers-share.test.php`, `download.test.php`, `stats-proxy.test.php`, `contact.test.php`,
-`vrata.test.php`. See [tests/CLAUDE.md](../../tests/CLAUDE.md).
+`vrata.test.php`, `apod-source.test.php`. See [tests/CLAUDE.md](../../tests/CLAUDE.md).

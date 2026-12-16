@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { classifyAspect, resolveMedia } from '../views/homepage/apod-logic.js';
+import { classifyAspect, resolveMedia, apodLink } from '../views/homepage/apod-logic.js';
 
 test('a square-ish image is classified square', () => {
     assert.equal(classifyAspect(1000, 1000), 'square');
@@ -47,7 +47,26 @@ test('an image with no hdurl falls back to the standard url for the full link', 
 
 test('a video day resolves to a video embed', () => {
     const media = resolveMedia({ media_type: 'video', url: 'https://youtube.com/embed/x' });
-    assert.deepEqual(media, { kind: 'video', src: 'https://youtube.com/embed/x', full: 'https://youtube.com/embed/x' });
+    assert.deepEqual(media, { kind: 'video', src: 'https://youtube.com/embed/x', full: 'https://youtube.com/embed/x', file: false });
+});
+
+test('a NASA-hosted mp4 day is a video file, played natively rather than in an iframe', () => {
+    const media = resolveMedia({ media_type: 'video', url: 'https://assets.science.nasa.gov/content/dam/x/transits_4K.mp4' });
+    assert.equal(media.kind, 'video');
+    assert.equal(media.file, true);
+});
+
+test('read-more prefers the day page the proxy sends', () => {
+    assert.equal(apodLink({ date: '2026-12-13', link: 'https://science.nasa.gov/image-article/apod-2026-december-13-x/' }),
+        'https://science.nasa.gov/image-article/apod-2026-december-13-x/');
+});
+
+test('read-more falls back to the dated apod.nasa.gov address for an old cached payload', () => {
+    assert.equal(apodLink({ date: '2026-07-05' }), 'https://apod.nasa.gov/apod/ap260705.html');
+});
+
+test('read-more never uses a non-https link', () => {
+    assert.equal(apodLink({ date: '2026-07-05', link: 'javascript:alert(1)' }), 'https://apod.nasa.gov/apod/ap260705.html');
 });
 
 test('an unknown media_type is treated as an image so the page never breaks', () => {
