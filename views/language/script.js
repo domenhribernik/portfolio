@@ -54,8 +54,10 @@ async function api(query, { method = 'GET', body } = {}) {
     } catch {
         return { ok: false, status: 0, data: { error: 'Could not reach the server. Check your connection and try again.' } };
     }
-    const data = await res.json().catch(() => ({}));
+    const data = await res.json().catch(() => null);
     if (res.status === 401) showSignedOut();
+    // A PHP fatal comes back as HTML with a 200: report it rather than hand callers an empty object.
+    if (data === null) return { ok: false, status: res.status, data: { error: 'The server sent an unreadable response. Try again in a moment.' } };
     return { ok: res.ok, status: res.status, data };
 }
 

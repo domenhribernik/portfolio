@@ -23,7 +23,7 @@ const LANGUAGE_VIEW_DIR = __DIR__ . '/../../views/language';
 final class LanguageLessonError extends RuntimeException
 {
     /** @param array<int, array{path:string, message:string}> $errors */
-    public function __construct(string $message, public readonly int $status = 400, public readonly array $errors = [])
+    public function __construct(string $message, public int $status = 400, public array $errors = [])
     {
         parent::__construct($message);
     }
