@@ -123,10 +123,10 @@ test('the catalog carries the origin the URLs are built from', () => {
 
 test('a registered project uses its registry copy, not the page head', () => {
     const catalog = build();
-    assert.equal(catalog.pages['views/tells'].title, projects.tells.title);
-    assert.equal(catalog.pages['views/tells'].icon, projects.tells.iconClass);
-    assert.equal(catalog.pages['views/tells'].gradient, projects.tells.gradient);
-    assert.ok(catalog.pages['views/tells'].description.startsWith('A logical fallacy sits'));
+    assert.equal(catalog.pages['views/battleship'].title, projects.battleship.title);
+    assert.equal(catalog.pages['views/battleship'].icon, projects.battleship.iconClass);
+    assert.equal(catalog.pages['views/battleship'].gradient, projects.battleship.gradient);
+    assert.ok(catalog.pages['views/battleship'].description.startsWith('Battleship where falling'));
 });
 
 test('an unregistered public page takes its title and description from its head', () => {

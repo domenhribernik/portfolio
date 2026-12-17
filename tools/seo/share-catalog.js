@@ -74,6 +74,11 @@ export const SHARE_EXTRAS = {
         gradient: 'linear-gradient(45deg, #4a4036 0%, #a49a8a 100%)',
         kind: 'project',
     },
+    'views/tells': {
+        icon: 'fas fa-crosshairs',
+        gradient: 'linear-gradient(45deg, #1c1a17 0%, #d4451f 100%)',
+        kind: 'project',
+    },
     'views/jeger': {
         icon: 'fas fa-wine-bottle',
         gradient: 'linear-gradient(45deg, #0f0d0a 0%, #f2b705 100%)',

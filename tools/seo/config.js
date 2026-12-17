@@ -26,6 +26,8 @@ export const EXTRA_PUBLIC_PAGES = [
     'views/about',
     'views/projects',
     'views/rocks',
+    //? Off the projects page by choice, still a public, ranking page.
+    'views/tells',
     'views/jeger',
     'views/on-this-day',
     //? The legal pair. Crawlable on purpose: a privacy policy nobody can find

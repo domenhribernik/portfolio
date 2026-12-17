@@ -41,11 +41,6 @@
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://domenhribernik.com/tells/</loc>
-        <lastmod>2026-09-15</lastmod>
-        <priority>0.8</priority>
-    </url>
-    <url>
         <loc>https://domenhribernik.com/botaniq/</loc>
         <lastmod>2026-09-15</lastmod>
         <priority>0.8</priority>
@@ -109,6 +104,11 @@
         <loc>https://domenhribernik.com/rocks/</loc>
         <lastmod>2026-09-15</lastmod>
         <priority>0.4</priority>
+    </url>
+    <url>
+        <loc>https://domenhribernik.com/tells/</loc>
+        <lastmod>2026-09-15</lastmod>
+        <priority>0.8</priority>
     </url>
     <url>
         <loc>https://domenhribernik.com/jeger/</loc>
