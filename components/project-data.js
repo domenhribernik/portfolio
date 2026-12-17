@@ -8,6 +8,7 @@ export const projects = {
     links: {
       visitSite: "https://vitamavric.com",
     },
+    image: "assets/img/projects/vitaMavric.webp",
     iconClass: "fas fa-masks-theater",
   },
   gasperStrazisar: {
@@ -18,6 +19,7 @@ export const projects = {
     links: {
       visitSite: "https://gasperstrazisar.com",
     },
+    image: "assets/img/projects/gasperStrazisar.webp",
     iconClass: "fas fa-newspaper",
   },
   CWCyprus: {
@@ -28,6 +30,7 @@ export const projects = {
     links: {
       visitSite: "https://cwcyprus.com"
     },
+    image: "assets/img/projects/CWCyprus.webp",
     iconClass: "fas fa-print",
   },
   ajsaPetSpa: {
@@ -38,6 +41,7 @@ export const projects = {
     links: {
       visitSite: "https://ajsapetspa.com",
     },
+    image: "assets/img/projects/ajsaPetSpa.webp",
     iconClass: "fas fa-paw",
   },
 

@@ -24,8 +24,15 @@
    components/project-data.js carries `image: "assets/img/projects/<key>.webp"`
    (tests/project-shots.test.mjs checks every such path exists).
 
-   External links (client sites, PDFs, GitHub) are skipped: those tiles
-   print the destination instead of a screenshot. */
+   External links (client sites, PDFs, GitHub) are skipped in a run with
+   no keys: those tiles print the destination instead of a screenshot.
+   Name a key to shoot its live site anyway (the client work tiles):
+
+     node tools/project-shots/capture.mjs vitaMavric ajsaPetSpa
+
+   Look at an external shot before committing it: cwcyprus.com answers
+   headless Chrome with a Cloudflare "verifying" page, which is why
+   CWCyprus has no image. */
 
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -63,7 +70,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const targets = Object.entries(projects)
     .filter(([key]) => (only.size === 0 && !STAGED.has(key)) || only.has(key))
     .map(([key, data]) => ({ key, href: primaryLink(data.links).href }))
-    .filter(t => !/^[a-z][a-z0-9+.-]*:/i.test(t.href) && t.href !== '#');
+    .map(t => ({ ...t, external: /^https?:/i.test(t.href) }))
+    .filter(t => t.href !== '#' && !/^[a-z][a-z0-9+.-]*:/i.test(t.href)
+        || (t.external && only.has(t.key) && !/\.pdf$/i.test(t.href)));
 
 if (targets.length === 0) {
     console.error('Nothing to capture (unknown key, or only external links).');
@@ -109,10 +118,10 @@ await send('Page.addScriptToEvaluateOnNewDocument', {
 //? Entrance animations would freeze mid-flight; skip them.
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
-for (const { key, href } of targets) {
+for (const { key, href, external } of targets) {
     const width = WIDTHS[key] || WIDTH;
     await send('Emulation.setDeviceMetricsOverride', { width, height: VIEWPORT_H, deviceScaleFactor: 1, mobile: false });
-    const url = `${BASE}/${href.replace(/\/?$/, '/')}`;
+    const url = external ? href : `${BASE}/${href.replace(/\/?$/, '/')}`;
     await send('Page.navigate', { url });
     await sleep(SETTLE_MS);
     const measured = await send('Runtime.evaluate', {
