@@ -22,256 +22,167 @@
     <link rel="icon" type="image/x-icon" href="../../assets/favicon.ico" />
     <link rel="stylesheet" href="../../assets/fonts/fonts.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" type='text/css'
-        href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="../../components/editorial/theme.js"></script>
     <link rel="stylesheet" href="../../base-style.css">
     <link rel="stylesheet" href="../../components/editorial/theme.css">
-    <link rel="stylesheet" href="../../components/editorial/poster.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="editorial bg-paper text-ink font-sans antialiased">
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-spinner"></div>
-    </div>
-
     <main-navbar site="../../"></main-navbar>
 
-    <!-- ============================ HERO ============================ -->
-    <header class="vr-hero poster-hero poster-grain">
-        <div class="poster-grid" aria-hidden="true"></div>
-        <div class="vr-hero__inner">
-            <p class="vr-eyebrow"><span class="vr-eyebrow__dot" aria-hidden="true"></span>BSc Diploma Thesis &middot; University of Maribor, FERI</p>
+    <main class="max-w-[1200px] mx-auto px-5 md:px-10 pt-32 md:pt-40 pb-20 md:pb-28">
 
-            <h1 class="vr-title" aria-label="Virtual Runner">
-                <span class="vr-tline" aria-hidden="true">
-                    <span class="ch" style="--i:0">V</span><span class="ch" style="--i:1">I</span><span class="ch" style="--i:2">R</span><span class="ch" style="--i:3">T</span><span class="ch" style="--i:4">U</span><span class="ch" style="--i:5">A</span><span class="ch" style="--i:6">L</span>
-                </span>
-                <span class="vr-tline" aria-hidden="true">
-                    <span class="ch" style="--i:7">R</span><span class="ch" style="--i:8">U</span><span class="ch" style="--i:9">N</span><span class="ch" style="--i:10">N</span><span class="ch" style="--i:11">E</span><span class="ch" style="--i:12">R</span><span class="ch dot" style="--i:13">.</span>
-                </span>
-            </h1>
+        <header class="vr-hero">
+            <h1 class="vr-title">Virtual Runner<span class="vr-title__dot">.</span></h1>
+            <p class="vr-dek">
+                A digital twin of a runner, built from real Strava data. My BSc thesis at FERI, University of
+                Maribor, put together from eight courses of the degree.
+            </p>
+        </header>
 
-            <div class="vr-sub">
-                <span class="vr-sub__bar" aria-hidden="true"></span>
-                <p class="vr-sub__text">A digital twin of a runner, built from real Strava data. Eight university courses,
-                    one athlete, rebuilt in software: pull the runs, give them their own language, teach a machine to
-                    read them, put them on a map, and turn them into a game.</p>
+        <figure class="vr-screen">
+            <div class="vr-screen__frame">
+                <video id="runVideo" muted loop playsinline preload="metadata" width="1280" height="636"
+                    poster="../../assets/video/run-poster.webp"
+                    aria-label="Screen recording: a run replaying on the Virtual Runner map, with live stats and heart rate, cadence and altitude charts">
+                    <source src="../../assets/video/run.mp4" type="video/mp4">
+                </video>
             </div>
+            <figcaption class="vr-screen__cap">
+                <span>One run from Maribor, replayed by the web platform.</span>
+                <button type="button" id="videoToggle" class="vr-toggle" hidden>
+                    <i class="fas fa-pause" aria-hidden="true"></i><span>Pause</span>
+                </button>
+            </figcaption>
+        </figure>
 
-            <div class="vr-hero__foot">
-                <a href="#concept" class="vr-btn" data-scroll>Explore the project <i class="fas fa-arrow-down"></i></a>
-                <dl class="vr-stats">
-                    <div class="vr-stat"><dt>Disciplines</dt><dd>08</dd></div>
-                    <div class="vr-stat"><dt>Technologies</dt><dd>08</dd></div>
-                    <div class="vr-stat"><dt>Digital Twin</dt><dd>01</dd></div>
-                </dl>
+        <dl class="vr-features">
+            <div class="vr-feature">
+                <dt>Replay</dt>
+                <dd>Every run redrawn on the map, at real speed or up to 16×.</dd>
             </div>
-        </div>
-        <span class="vr-corner" aria-hidden="true">Maribor / 2024</span>
-    </header>
-
-    <!-- ============================ CONCEPT ============================ -->
-    <section class="vr-section" id="concept">
-        <div class="vr-wrap">
-            <div class="vr-secthead reveal">
-                <span class="vr-secthead__num">01</span>
-                <span class="vr-secthead__label">The concept</span>
-                <span class="vr-secthead__rule"></span>
+            <div class="vr-feature">
+                <dt>Live stats</dt>
+                <dd>Distance, pace, heart rate, cadence and elevation, updating as the run plays.</dd>
             </div>
-
-            <div class="vr-concept">
-                <div class="vr-concept__text reveal">
-                    <h2 class="vr-heading">One runner,<br>mirrored in code.</h2>
-                    <p>A digital twin is a living software copy of something real. Virtual Runner is that for a person who
-                        runs: every run pulled from Strava, then rebuilt as a system you can watch, query, race against
-                        and play.</p>
-                    <p>It was never one program. The thesis stitches eight separate courses from my degree into a single
-                        athlete, each course contributing the part it taught me to build.</p>
-                    <ul class="vr-stack">
-                        <li><i class="devicon-react-original"></i> React</li>
-                        <li><i class="devicon-nodejs-plain"></i> Node.js</li>
-                        <li><i class="devicon-mongodb-plain"></i> MongoDB</li>
-                        <li><i class="devicon-kotlin-plain"></i> Kotlin</li>
-                        <li><i class="devicon-android-plain"></i> Android</li>
-                        <li><i class="devicon-java-plain"></i> Java</li>
-                        <li><i class="devicon-python-plain"></i> Python</li>
-                        <li><i class="devicon-cplusplus-plain"></i> C++</li>
-                    </ul>
-                </div>
-
-                <figure class="vr-concept__media reveal">
-                    <video autoplay loop muted playsinline>
-                        <source src="../../assets/video/run.mp4" type="video/mp4">
-                    </video>
-                    <figcaption>Captured run, replayed by the twin</figcaption>
-                </figure>
+            <div class="vr-feature">
+                <dt>Charts</dt>
+                <dd>Heart rate, cadence and altitude across the whole run.</dd>
             </div>
-        </div>
-    </section>
+        </dl>
 
-    <!-- ============================ PIPELINE ============================ -->
-    <section class="vr-section vr-section--dark" id="pipeline">
-        <div class="vr-wrap">
-            <div class="vr-secthead reveal">
-                <span class="vr-secthead__num">02</span>
-                <span class="vr-secthead__label">How it fits together</span>
-                <span class="vr-secthead__rule"></span>
-            </div>
-            <h2 class="vr-heading vr-heading--invert reveal">From a Strava run<br>to a playable twin.</h2>
+        <section class="vr-section" aria-labelledby="process-title">
+            <h2 id="process-title" class="vr-h2">Process</h2>
+            <p class="vr-intro">Each course built one stage of the path a run takes, from the watch to the game.</p>
 
-            <ol class="vr-flow reveal">
-                <li class="vr-flow__step"><span class="vr-flow__k">Collect</span><span class="vr-flow__v">Strava + phone sensors</span></li>
-                <li class="vr-flow__step"><span class="vr-flow__k">Describe</span><span class="vr-flow__v">Custom route language</span></li>
-                <li class="vr-flow__step"><span class="vr-flow__k">Understand</span><span class="vr-flow__v">Neural networks</span></li>
-                <li class="vr-flow__step"><span class="vr-flow__k">Show</span><span class="vr-flow__v">React web platform</span></li>
-                <li class="vr-flow__step"><span class="vr-flow__k">Play</span><span class="vr-flow__v">libGDX game</span></li>
+            <ol class="vr-steps" role="list">
+                <li class="vr-step">
+                    <h3 class="vr-step__k"><span class="vr-num" aria-hidden="true">1</span>Collect</h3>
+                    <p class="vr-step__v">Runs come in from Strava and from the phone's own sensors.</p>
+                    <p class="vr-step__from"><a href="#c-ppl">Programming Languages</a>, <a href="#c-pbd">Platform-Based Development</a></p>
+                </li>
+                <li class="vr-step">
+                    <h3 class="vr-step__k"><span class="vr-num" aria-hidden="true">2</span>Describe</h3>
+                    <p class="vr-step__v">A small route language turns a description into a path on the map.</p>
+                    <p class="vr-step__from"><a href="#c-cc">Compiler Construction</a></p>
+                </li>
+                <li class="vr-step">
+                    <h3 class="vr-step__k"><span class="vr-num" aria-hidden="true">3</span>Understand</h3>
+                    <p class="vr-step__v">Neural networks read the metrics for form, fatigue and trends.</p>
+                    <p class="vr-step__from"><a href="#c-cv">Computer Vision</a></p>
+                </li>
+                <li class="vr-step">
+                    <h3 class="vr-step__k"><span class="vr-num" aria-hidden="true">4</span>Show</h3>
+                    <p class="vr-step__v">The web platform replays each run and ties the other parts together.</p>
+                    <p class="vr-step__from"><a href="#c-web">Web Programming</a></p>
+                </li>
+                <li class="vr-step">
+                    <h3 class="vr-step__k"><span class="vr-num" aria-hidden="true">5</span>Play</h3>
+                    <p class="vr-step__v">A mobile game races you against friends and your own twin.</p>
+                    <p class="vr-step__from"><a href="#c-game">Game Development</a></p>
+                </li>
             </ol>
-            <div class="vr-flow__notes reveal">
-                <p class="vr-flow__ops"><span>Under it all</span> System administration keeps the stack alive: CI/CD, deployment and scripting.</p>
-                <p class="vr-flow__ops"><span>Parallel track</span> A standalone distributed-computing study: a blockchain validated with MPI, exploring how runner records could be stored tamper-proof across nodes.</p>
-            </div>
-        </div>
-    </section>
 
-    <!-- ============================ CURRICULUM ============================ -->
-    <section class="vr-section" id="curriculum">
-        <div class="vr-wrap">
-            <div class="vr-secthead reveal">
-                <span class="vr-secthead__num">03</span>
-                <span class="vr-secthead__label">The accredited curriculum</span>
-                <span class="vr-secthead__rule"></span>
-            </div>
-            <h2 class="vr-heading reveal">Eight disciplines.</h2>
-            <p class="vr-lede reveal">Each card is a real FERI course, and the exact piece of Virtual Runner it made
-                possible.</p>
+            <p class="vr-under">
+                Under all five: CI/CD and deployment from <a href="#c-sys">System Administration</a>.
+                Beside them: a separate study in <a href="#c-pdc">Parallel &amp; Distributed Computing</a>.
+            </p>
+        </section>
 
-            <div class="vr-disc-grid">
+        <section class="vr-section" aria-labelledby="courses-title">
+            <h2 id="courses-title" class="vr-h2">Eight courses</h2>
+            <p class="vr-intro">What each one added to the twin, in the order a run passes through them.</p>
 
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U018</span>                    </header>
-                    <p class="vr-disc__sl">Spletno programiranje</p>
-                    <h3 class="vr-disc__en">Web Programming</h3>
-                    <p class="vr-disc__body">The hub of the twin. A full-stack platform that visualizes your Strava runs,
-                        replays them on an interactive map and ties every other component together.</p>
-                    <ul class="vr-disc__tags">
-                        <li>React</li><li>Node.js</li><li>Express</li><li>MongoDB</li><li>REST</li><li>PWA</li>
-                    </ul>
-                </article>
+            <ul class="vr-courses" role="list">
+                <li class="vr-course" id="c-ppl">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm" title="Step 1, Collect" aria-hidden="true">1</span><span class="vr-course__code">61U166</span></p>
+                    <h3 class="vr-course__en">Principles of Programming Languages</h3>
+                    <p class="vr-course__sl" lang="sl">Principi programskih jezikov</p>
+                    <p class="vr-course__body">A Kotlin app that pulls runs straight from the Strava API.</p>
+                    <p class="vr-course__tags">Kotlin · Jetpack&nbsp;Compose · Strava&nbsp;API</p>
+                </li>
+                <li class="vr-course" id="c-pbd">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm" title="Step 1, Collect" aria-hidden="true">1</span><span class="vr-course__code">61U174</span></p>
+                    <h3 class="vr-course__en">Platform-Based Development</h3>
+                    <p class="vr-course__sl" lang="sl">Platformno odvisen razvoj aplikacij</p>
+                    <p class="vr-course__body">An Android app that records runs from GPS, accelerometer and compass.</p>
+                    <p class="vr-course__tags">Android · Kotlin · SQLite</p>
+                </li>
+                <li class="vr-course" id="c-cc">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm" title="Step 2, Describe" aria-hidden="true">2</span><span class="vr-course__code">61U021</span></p>
+                    <h3 class="vr-course__en">Compiler Construction</h3>
+                    <p class="vr-course__sl" lang="sl">Prevajanje programskih jezikov</p>
+                    <p class="vr-course__body">A route language with its own lexer, parser and interpreter, drawn as GeoJSON.</p>
+                    <p class="vr-course__tags">Lexer · LL/LR&nbsp;parsing · GeoJSON</p>
+                </li>
+                <li class="vr-course" id="c-cv">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm" title="Step 3, Understand" aria-hidden="true">3</span><span class="vr-course__code">61U037</span></p>
+                    <h3 class="vr-course__en">Computer Vision &amp; Pattern Recognition</h3>
+                    <p class="vr-course__sl" lang="sl">Uvod v računalniški vid in razpoznavanje vzorcev</p>
+                    <p class="vr-course__body">Neural networks trained on pace, heart rate and cadence.</p>
+                    <p class="vr-course__tags">Neural&nbsp;nets · MLP · Classification</p>
+                </li>
+                <li class="vr-course" id="c-web">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm" title="Step 4, Show" aria-hidden="true">4</span><span class="vr-course__code">61U018</span></p>
+                    <h3 class="vr-course__en">Web Programming</h3>
+                    <p class="vr-course__sl" lang="sl">Spletno programiranje</p>
+                    <p class="vr-course__body">The web platform in the recording above: runs, map replay and charts.</p>
+                    <p class="vr-course__tags">React · Node.js · MongoDB</p>
+                </li>
+                <li class="vr-course" id="c-game">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm" title="Step 5, Play" aria-hidden="true">5</span><span class="vr-course__code">61U172</span></p>
+                    <h3 class="vr-course__en">Game Development</h3>
+                    <p class="vr-course__sl" lang="sl">Razvoj računalniških iger</p>
+                    <p class="vr-course__body">A libGDX game where you race friends and your twin over routes you have run.</p>
+                    <p class="vr-course__tags">libGDX · Java · Multiplayer</p>
+                </li>
+                <li class="vr-course" id="c-sys">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm vr-num--off" title="Under all five steps" aria-hidden="true"></span><span class="vr-course__code">61U023</span></p>
+                    <h3 class="vr-course__en">System Administration</h3>
+                    <p class="vr-course__sl" lang="sl">Sistemska administracija</p>
+                    <p class="vr-course__body">CI/CD, deployment and scripts that keep every part online.</p>
+                    <p class="vr-course__tags">Linux · Bash · CI/CD</p>
+                </li>
+                <li class="vr-course" id="c-pdc">
+                    <p class="vr-course__top"><span class="vr-num vr-num--sm vr-num--off" title="Separate study" aria-hidden="true"></span><span class="vr-course__code">61U173</span></p>
+                    <h3 class="vr-course__en">Parallel &amp; Distributed Computing</h3>
+                    <p class="vr-course__sl" lang="sl">Paralelno in porazdeljeno računanje</p>
+                    <p class="vr-course__body">A blockchain validated with MPI, testing tamper-proof run records.</p>
+                    <p class="vr-course__tags">C++ · MPI · OpenMP</p>
+                </li>
+            </ul>
+        </section>
+    </main>
 
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U166</span>                    </header>
-                    <p class="vr-disc__sl">Principi programskih jezikov</p>
-                    <h3 class="vr-disc__en">Principles of Programming Languages</h3>
-                    <p class="vr-disc__body">Where data enters the twin. A Kotlin app that pulls your runs straight from the
-                        Strava API, built to put competing language paradigms and type systems into practice.</p>
-                    <ul class="vr-disc__tags">
-                        <li>Kotlin</li><li>Jetpack Compose</li><li>Strava API</li><li>Type systems</li><li>OOP</li><li>Functional</li>
-                    </ul>
-                </article>
-
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U174</span>                    </header>
-                    <p class="vr-disc__sl">Platformno odvisen razvoj aplikacij</p>
-                    <h3 class="vr-disc__en">Platform-Based Development</h3>
-                    <p class="vr-disc__body">A mobile app that captures live movement straight from the phone's sensors. GPS,
-                        accelerometer and compass become a raw signal the twin can record on its own.</p>
-                    <ul class="vr-disc__tags">
-                        <li>Android</li><li>Kotlin</li><li>GPS</li><li>Accelerometer</li><li>SQLite</li><li>MVP</li>
-                    </ul>
-                </article>
-
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U021</span>                    </header>
-                    <p class="vr-disc__sl">Prevajanje programskih jezikov</p>
-                    <h3 class="vr-disc__en">Compiler Construction</h3>
-                    <p class="vr-disc__body">A small language with its own lexer, parser and interpreter for describing running
-                        routes and drawing them as GeoJSON on a map.</p>
-                    <ul class="vr-disc__tags">
-                        <li>Lexer</li><li>Regex / FSA</li><li>LL / LR parsing</li><li>Attribute grammars</li><li>Interpreter</li><li>GeoJSON</li>
-                    </ul>
-                </article>
-
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U173</span>                    </header>
-                    <p class="vr-disc__sl">Paralelno in porazdeljeno računanje</p>
-                    <h3 class="vr-disc__en">Parallel &amp; Distributed Computing</h3>
-                    <p class="vr-disc__body">A standalone study in distributed trust: a blockchain validated with MPI across
-                        nodes, a proof of how runner records could live tamper-proof with no single point of failure.</p>
-                    <ul class="vr-disc__tags">
-                        <li>MPI</li><li>OpenMP</li><li>Blockchain</li><li>C++</li><li>Amdahl's law</li>
-                    </ul>
-                </article>
-
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U037</span>                    </header>
-                    <p class="vr-disc__sl">Uvod v računalniški vid in razpoznavanje vzorcev</p>
-                    <h3 class="vr-disc__en">Computer Vision &amp; Pattern Recognition</h3>
-                    <p class="vr-disc__body">Neural networks trained on run metrics, pace, heart rate and cadence, to recognize
-                        running form, fatigue and performance trends.</p>
-                    <ul class="vr-disc__tags">
-                        <li>Neural nets</li><li>MLP</li><li>Pattern recognition</li><li>Classification</li><li>Feature extraction</li>
-                    </ul>
-                </article>
-
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U172</span>                    </header>
-                    <p class="vr-disc__sl">Razvoj računalniških iger</p>
-                    <h3 class="vr-disc__en">Game Development</h3>
-                    <p class="vr-disc__body">A libGDX mobile game that turns real runs into multiplayer play: race your friends,
-                        and your own digital twin, across the routes you have logged.</p>
-                    <ul class="vr-disc__tags">
-                        <li>libGDX</li><li>Java</li><li>Game loop</li><li>2D</li><li>Multiplayer</li><li>Input handling</li>
-                    </ul>
-                </article>
-
-                <article class="vr-disc reveal">
-                    <header class="vr-disc__top">
-                        <span class="vr-disc__code">61U023</span>                    </header>
-                    <p class="vr-disc__sl">Sistemska administracija</p>
-                    <h3 class="vr-disc__en">System Administration</h3>
-                    <p class="vr-disc__body">The plumbing. CI/CD pipelines, deployment, Bash scripting and security keeping all
-                        the moving pieces shipping and online.</p>
-                    <ul class="vr-disc__tags">
-                        <li>Bash</li><li>CI/CD</li><li>Linux</li><li>Networking</li><li>Cryptography</li><li>Deploy</li>
-                    </ul>
-                </article>
-
-            </div>
-        </div>
-    </section>
-
-    <!-- ============================ CLOSING ============================ -->
-    <section class="vr-section vr-section--close">
-        <div class="vr-wrap vr-close">
-            <p class="vr-close__eyebrow reveal">One thesis, eight worlds</p>
-            <h2 class="vr-close__title reveal">Eight courses,<br>compiled into a runner.</h2>
-            <a href="../../index.html" class="vr-link reveal">Back to the portfolio <i class="fas fa-arrow-right"></i></a>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; <span id="currentYear"></span> Domen Hribernik. All rights reserved.</p>
-        </div>
-    </footer>
+    <site-footer></site-footer>
 
     <script type="module" src="../../components/main-navbar.js"></script>
+    <script type="module" src="../../components/site-footer.js"></script>
     <script src="script.js"></script>
     <script src="../../components/tawk-chat.js"></script>
     <script src="../../components/gtranslate.js"></script>
-    <site-footer></site-footer>
-    <script type="module" src="../../components/site-footer.js"></script>
 </body>
 
 </html>

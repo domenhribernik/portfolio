@@ -116,6 +116,33 @@
         ],
         "createdAt": "2026-12-16T16:29:30.753Z",
         "reason": "Claude: .legal__tablewrap is flush by design; every th/td inside it has 0.75rem 1rem padding, so no text touches the border"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "views/thesis/index.html"
+        ],
+        "createdAt": "2026-12-17T18:48:24.233Z",
+        "reason": "house palette: DESIGN.md paper #f6f2ea is the site ground on every editorial page"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "views/thesis/index.html"
+        ],
+        "createdAt": "2026-12-17T18:48:24.240Z",
+        "reason": "uppercase only on display/section headings and short mono tag lines, per DESIGN.md Mono Labels and display rules; no prose is uppercased"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "views/thesis/index.html"
+        ],
+        "createdAt": "2026-12-17T18:48:24.247Z",
+        "reason": "flush-by-design: the video frame is a 2px border around media, and the ruled course grid wrapper draws rules while each cell carries 1.3rem padding"
       }
     ]
   }

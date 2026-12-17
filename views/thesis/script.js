@@ -1,24 +1,45 @@
 window.addEventListener('DOMContentLoaded', () => {
-    const yearEl = document.getElementById('currentYear');
-    if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-    //? Scroll reveal (gate hidden state on JS so content stays visible if this script never runs)
-    document.body.classList.add('reveals-on');
-
-    const revealObserver = new IntersectionObserver((entries, obs) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                obs.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-
-    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+    setupVideo(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 });
 
-//? Hide the loading overlay once everything (fonts, video) has settled
-window.addEventListener('load', () => {
-    const overlay = document.getElementById('loadingOverlay');
-    if (overlay) overlay.classList.add('hidden');
-});
+//? The recording plays only while it is on screen, and never on its own for
+//  anyone who asked for reduced motion: they get the poster and the Play button.
+function setupVideo(reduced) {
+    const video = document.getElementById('runVideo');
+    const toggle = document.getElementById('videoToggle');
+    if (!video || !toggle) return;
+
+    const label = toggle.querySelector('span');
+    const icon = toggle.querySelector('i');
+
+    // Set once the visitor presses Pause, so scrolling back never overrides them.
+    let pausedByUser = reduced;
+
+    const render = () => {
+        const playing = !video.paused;
+        label.textContent = playing ? 'Pause' : 'Play';
+        icon.className = playing ? 'fas fa-pause' : 'fas fa-play';
+    };
+
+    const play = () => video.play().catch(() => render());
+
+    toggle.hidden = false;
+    video.addEventListener('play', render);
+    video.addEventListener('pause', render);
+    render();
+
+    toggle.addEventListener('click', () => {
+        if (video.paused) {
+            pausedByUser = false;
+            play();
+        } else {
+            pausedByUser = true;
+            video.pause();
+        }
+    });
+
+    new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !pausedByUser) play();
+        else if (!entry.isIntersecting && !video.paused) video.pause();
+    }, { threshold: 0.35 }).observe(video);
+}
