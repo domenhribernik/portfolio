@@ -65,6 +65,7 @@ export const projects = {
     links: {
       readMore: "https://www.knjiznica-celje.si/raziskovalne/4202106000.pdf"
     },
+    image: "assets/img/projects/OCRAlgorithm.webp",
     iconClass: "fas fa-file-alt",
   },
   FruitAlgorithm: {
@@ -76,6 +77,7 @@ export const projects = {
     links: {
       code: "https://github.com/domenhribernik/fruit_algorithm"
     },
+    image: "assets/img/projects/FruitAlgorithm.webp",
     iconClass: "fas fa-graduation-cap",
   },
 
@@ -166,6 +168,7 @@ export const projects = {
     links: {
       visitSite: "views/botaniq",
     },
+    image: "assets/img/projects/botaniq.webp",
     iconClass: "fas fa-leaf",
   },
   ipLocator: {
@@ -187,6 +190,7 @@ export const projects = {
     links: {
       visitSite: "views/workout",
     },
+    image: "assets/img/projects/workout.webp",
     iconClass: "fas fa-dumbbell",
   },
   maze: {
@@ -208,6 +212,7 @@ export const projects = {
     links: {
       visitSite: "views/sourdough",
     },
+    image: "assets/img/projects/sourdough.webp",
     iconClass: "fas fa-bread-slice",
   },
   recipes: {
@@ -252,5 +257,16 @@ export const projects = {
     },
     image: "assets/img/projects/share.webp",
     iconClass: "fas fa-qrcode",
+  },
+  language: {
+    category: "passion",
+    gradient: "linear-gradient(45deg, #2c4db3 0%, #157347 100%)",
+    title: "Language Lessons",
+    description: "Learning Slovenian from English, one short lesson at a time: the grammar explained first, then a test that marks every answer as you go. The lessons are written by AI over MCP and have to pass a strict format check before they can be published.",
+    links: {
+      visitSite: "views/language",
+    },
+    image: "assets/img/projects/language.webp",
+    iconClass: "fas fa-language",
   },
 };

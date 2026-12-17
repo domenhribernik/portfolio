@@ -3,7 +3,7 @@
   "pages": {
     "": {
       "title": "Domen Hribernik",
-      "description": "Full-stack developer in Slovenia. Portfolio of hand-built web apps: a live sky atlas, 3D CSS bouquets, a tarok scorekeeper, and more, plus a blog on building small software.",
+      "description": "Full-stack developer in Slovenia. Portfolio of hand-built web apps: a live sky atlas, 3D CSS bouquets, a tarok scorekeeper, and more.",
       "icon": "fas fa-house",
       "gradient": "linear-gradient(45deg, #1c1a17 0%, #6b6256 100%)",
       "kind": "page"
@@ -125,6 +125,13 @@
       "description": "Put share. in front of any address on this site and you get a page built to be pointed at a phone: what the project is, what it does, and a QR code big enough to scan across a room.",
       "icon": "fas fa-qrcode",
       "gradient": "linear-gradient(45deg, #1f35e0 0%, #d4451f 100%)",
+      "kind": "project"
+    },
+    "views/language": {
+      "title": "Language Lessons",
+      "description": "Learning Slovenian from English, one short lesson at a time: the grammar explained first, then a test that marks every answer as you go.",
+      "icon": "fas fa-language",
+      "gradient": "linear-gradient(45deg, #2c4db3 0%, #157347 100%)",
       "kind": "project"
     },
     "views/about": {

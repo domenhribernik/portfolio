@@ -10,13 +10,12 @@
    lead order of the personal group on views/projects. */
 export const FEATURED = [
   'battleship',
-  'seam',
   'nebo',
+  'botaniq',
   'tarok',
   'workout',
   'recipes',
   'maze',
-  'botaniq',
   'guitarBackingTracks',
 ];
 

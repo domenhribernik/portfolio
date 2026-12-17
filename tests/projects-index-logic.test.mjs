@@ -16,13 +16,12 @@ import { projects } from '../components/project-data.js';
 test('every FEATURED key exists in the live registry, in the agreed order', () => {
   assert.deepEqual(FEATURED, [
     'battleship',
-    'seam',
     'nebo',
+    'botaniq',
     'tarok',
     'workout',
     'recipes',
     'maze',
-    'botaniq',
     'guitarBackingTracks',
   ]);
   for (const key of FEATURED) {
@@ -45,7 +44,7 @@ test('featuredEntries skips keys the registry no longer has', () => {
 test('homepageEntries prefers ranked entries with a screenshot, keeping rank order', () => {
   const registry = {
     battleship: { title: 'B', image: 'b.webp' },
-    seam: { title: 'S' },
+    botaniq: { title: 'P' },
     nebo: { title: 'N', image: 'n.webp' },
     tarok: { title: 'T', image: 't.webp' },
   };
@@ -55,10 +54,10 @@ test('homepageEntries prefers ranked entries with a screenshot, keeping rank ord
 test('homepageEntries tops up with unshot entries when too few have screenshots', () => {
   const registry = {
     battleship: { title: 'B' },
-    seam: { title: 'S', image: 's.webp' },
+    botaniq: { title: 'P', image: 'p.webp' },
     nebo: { title: 'N' },
   };
-  assert.deepEqual(homepageEntries(registry, 2).map(e => e.key), ['battleship', 'seam']);
+  assert.deepEqual(homepageEntries(registry, 2).map(e => e.key), ['battleship', 'botaniq']);
 });
 
 test('the live homepage prints six projects, all from FEATURED', () => {

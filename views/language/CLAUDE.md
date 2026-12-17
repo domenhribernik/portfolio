@@ -1,6 +1,7 @@
 # views/language
 
-Private tool (unlisted, `noindex`): lessons grouped course → author → lesson, each one
+Public project (registered in `project-data.js`, crawlable, though every lesson sits
+behind a sign-in): lessons grouped course → author → lesson, each one
 theory then a self-checked test. A **course** is a pair, the language learned taught
 through another ("Slovenian from English", the document's `language` and `from`), so the
 same slug can exist once per course. Reading needs a sign-in; writing needs the `author` role

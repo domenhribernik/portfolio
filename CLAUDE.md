@@ -48,7 +48,7 @@ All page directories live under [views/](views/), **named to match their URL pat
 
 **Unlisted private tools.** These are intentionally not registered in `components/project-data.js`, not linked from `index.html`, and not in the main navbar. Do not add them to any of those:
 
-`account`, `admin`, `dashboard`, `download`, `language`, `list`, `masaza`, `medication`, `pricing`, `seo`, `vrata`, and `iliana` (which holds `iliana/anniversary` and `iliana/valentine`).
+`account`, `admin`, `dashboard`, `download`, `list`, `masaza`, `medication`, `pricing`, `seo`, `vrata`, and `iliana` (which holds `iliana/anniversary` and `iliana/valentine`).
 
 `download` is also **local only**: excluded from the deploy in `.github/workflows/deploy.yml` (and `NOT_DEPLOYED` in `tools/seo/config.js`). Keep it that way; its proxy runs yt-dlp with no auth.
 
@@ -171,6 +171,15 @@ Full details, including the `.htaccess` situation, are in [tools/seo/CLAUDE.md](
 3. **If it uses a database**, create `app/models/<name>-model.sql` with the `CREATE TABLE` and seed `INSERT` statements. SQL is **always executed manually via phpMyAdmin**; never run SQL from code or migrations automatically. Add the matching `app/controllers/<name>-controller.php`.
    - **If it stores images**, do NOT duplicate image columns (`uuid`, `mime_type`, `width`, `height`, `file_size`) in the domain table. Add an `image_id INT NOT NULL` foreign-keyed to `images(id)` with `ON DELETE CASCADE`; the `images` table and `ImageService` handle file storage. Example: `iliana_photos.image_id → images.id`.
 4. **Give the view a complete `<head>`** (see "SEO and Discoverability"), or `noindex, nofollow` if it is an unlisted private tool. If it should rank, add it to `FLAGSHIP` in `tools/seo/config.js`, run `node tools/seo/generate.js`, and add a row to `views/seo/checklist.json`.
+
+## Working on an Existing Project
+
+**Whenever you change a project that has a tile, ask the owner at the end whether its
+screenshot (`image` in `project-data.js`) needs updating.** A visible change makes the
+tile stale without anything failing. Most shots are staged by hand (a game played out, a
+song mid-playback, a signed-in view), and `STAGED` in
+`tools/project-shots/capture.mjs` keeps a plain run from overwriting them, so re-shooting
+one means repeating its staging, not just re-running the tool.
 
 ## Testing
 

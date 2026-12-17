@@ -33,7 +33,7 @@ const LOADER = /<script[^>]+components\/google-analytics\.js/;
    whose whole folder is tracked ends in '/**': every page under it counts,
    so a new sub-page cannot quietly ship without the tag. */
 const TRACKED_UNLISTED = [
-    'iliana/**', 'dashboard', 'list', 'vrata', 'language',
+    'iliana/**', 'dashboard', 'list', 'vrata',
     'pricing', 'wishlist',
 ];
 

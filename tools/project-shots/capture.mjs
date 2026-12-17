@@ -38,7 +38,17 @@ import { primaryLink } from '../../components/project-links.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'assets', 'img', 'projects');
 const WIDTH = 1280;
-const WIDTHS = { battleship: 900, seam: 820, spyGame: 820, tarok: 820, maze: 1000 };
+const WIDTHS = { spyGame: 820 };
+//? Shots staged by hand: a game played out between two seats, a song
+//  mid-playback, a phone layout, a signed-in view, a page with re-timed
+//  demo data, or the pages of a paper. A plain load would replace them with
+//  a lobby or an empty state, so a run with no keys skips them; name one to
+//  overwrite it anyway.
+const STAGED = new Set([
+    'battleship', 'seam', 'tarok', 'maze', 'guitarBackingTracks', 'workout',
+    'botaniq', 'sourdough', 'share', 'ipLocator', 'OCRAlgorithm', 'FruitAlgorithm',
+    'language',
+]);
 const VIEWPORT_H = 800;
 const MAX_H = 2000;
 const SETTLE_MS = 3500;
@@ -51,7 +61,7 @@ const only = new Set(args);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const targets = Object.entries(projects)
-    .filter(([key]) => only.size === 0 || only.has(key))
+    .filter(([key]) => (only.size === 0 && !STAGED.has(key)) || only.has(key))
     .map(([key, data]) => ({ key, href: primaryLink(data.links).href }))
     .filter(t => !/^[a-z][a-z0-9+.-]*:/i.test(t.href) && t.href !== '#');
 
