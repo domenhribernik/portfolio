@@ -80,6 +80,13 @@ which is the safe failure but an easy one to miss; `tests/legal.test.mjs` assert
 pairing and the order. The banner only appears where a purpose was actually declared, so
 a page with neither tracker shows nothing.
 
+**Gotcha: analytics never loads off `domenhribernik.com`.** On localhost or any other host
+the banner still asks, but `google-analytics.js` returns before fetching the tag, so dev
+visits never reach the statistics. Don't debug a "missing" gtag request locally. Which
+unlisted views load it and which must not is a deliberate per-view choice, held by
+`TRACKED_UNLISTED` / `UNTRACKED` in `tests/analytics.test.mjs`; ask before moving a view
+between them.
+
 **Gotcha:** the navbar's language dropdown is **not** self-contained.
 `main-navbar.js` renders only the picker shell with an empty `.gtranslate_wrapper`, and
 `gtranslate.js` injects the actual links. Omit it and the dropdown renders but does nothing.

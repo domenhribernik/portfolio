@@ -34,6 +34,12 @@
 
     consent.require('analytics');
 
+    //? Only production counts. Local XAMPP sessions, LAN previews and any
+    //? other host still get the same consent banner (so it can be tested),
+    //? but the tag itself is never fetched and nothing reaches Google.
+    var PRODUCTION = /(^|\.)domenhribernik\.com$/;
+    if (!PRODUCTION.test(window.location.hostname)) return;
+
     consent.whenGranted('analytics', function () {
         gtag('consent', 'update', { analytics_storage: 'granted' });
 
