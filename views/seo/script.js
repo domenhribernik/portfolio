@@ -92,7 +92,7 @@ function renderActions() {
     listEl.innerHTML = '';
     const actions = nextActions(doc.pages, doc.requirements, 10);
     if (!actions.length) {
-        listEl.innerHTML = '<li class="text-zinc-500">Nothing owed. Go write a blog post instead.</li>';
+        listEl.innerHTML = '<li class="text-zinc-500">Nothing owed. Every page is done.</li>';
         return;
     }
     for (const a of actions) {

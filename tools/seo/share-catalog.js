@@ -5,15 +5,14 @@
 //? at generate time instead. Pure data in, plain object out: no fs, no DOM.
 //? Unit-tested by tests/share-catalog.test.mjs.
 //?
-//? Three sources, in priority order:
+//? Two sources, in priority order:
 //?   1. the project registry, whose title and description are already written
 //?      to be read by a person;
 //?   2. SHARE_EXTRAS below for public pages the registry does not describe,
 //?      which supplies only the icon and gradient and takes the words from the
-//?      page's own hand-written <title> and meta description;
-//?   3. the blog manifest, one card per post from its frontmatter.
+//?      page's own hand-written <title> and meta description.
 //?
-//? A page in the sitemap inventory that none of the three covers throws. That
+//? A page in the sitemap inventory that neither covers throws. That
 //? is deliberate: a nameless QR card is worse than a failed build, and the
 //? failure lands on whoever added the view rather than on a visitor.
 
@@ -139,13 +138,13 @@ export function registryByPage(projects) {
     return byPage;
 }
 
-//? The three things a card can be. `project` is what the share index grids;
+//? The two things a card can be. `project` is what the share index grids;
 //? `page` is site furniture, reachable by its own address but never listed
-//? among the work; `post` is one piece of writing.
-export const CARD_KINDS = ['project', 'page', 'post'];
+//? among the work.
+export const CARD_KINDS = ['project', 'page'];
 
 export function buildShareCatalog({
-    projects, pages, headMeta = {}, posts = [], origin, extras = SHARE_EXTRAS,
+    projects, pages, headMeta = {}, origin, extras = SHARE_EXTRAS,
 }) {
     const byPage = registryByPage(projects);
     const cards = {};
@@ -196,18 +195,6 @@ export function buildShareCatalog({
             icon: art.icon,
             gradient: art.gradient,
             kind: art.kind,
-        };
-    }
-
-    //? Posts borrow the blog's card art so a new post needs no configuration.
-    const blog = cards['views/blog'];
-    for (const post of posts) {
-        cards[`views/blog/${post.slug}`] = {
-            title: pageTitleFrom(post.meta?.title || post.slug),
-            description: cardDescription(post.meta?.excerpt || ''),
-            icon: blog?.icon || 'fas fa-pen-nib',
-            gradient: blog?.gradient || 'linear-gradient(45deg, #1f35e0 0%, #1c1a17 100%)',
-            kind: 'post',
         };
     }
 

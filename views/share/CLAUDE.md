@@ -75,7 +75,7 @@ document root and at `/views/share/`.
 ## catalog.json is generated
 
 `tools/seo/generate.js` writes it from `components/project-data.js`, `SHARE_EXTRAS` in
-`tools/seo/share-catalog.js`, and the blog manifest. Do not hand-edit it; run
+`tools/seo/share-catalog.js`. Do not hand-edit it; run
 `node tools/seo/generate.js`. CI regenerates it, so it cannot go stale in production.
 
 **Adding a public view to the site fails the build until it has a share card.** That is
@@ -84,8 +84,8 @@ neither the registry nor `SHARE_EXTRAS`. Fix it by registering the project, or b
 an icon, gradient **and `kind`** to `SHARE_EXTRAS` (the words then come from that page's
 own hand-written `<title>` and meta description).
 
-**Every card has a `kind`: `project`, `page` or `post`.** The rack shows `project` only.
-Registry entries are projects by definition; blog posts are `post`. A `SHARE_EXTRAS`
+**Every card has a `kind`: `project` or `page`.** The rack shows `project` only.
+Registry entries are projects by definition. A `SHARE_EXTRAS`
 entry has to declare its kind and the build throws if it does not, because `views/rocks`
 (a project the registry does not carry) and `views/privacy` (furniture) are
 indistinguishable by the time the page reads the catalog. `projectEntries()` reads the

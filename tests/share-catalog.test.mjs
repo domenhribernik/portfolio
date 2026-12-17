@@ -40,13 +40,8 @@ const headMeta = Object.fromEntries(
     }]),
 );
 
-const posts = [
-    { slug: 'in-praise-of-small-software', meta: { title: 'In Praise of Small Software', excerpt: 'Most of the projects here solve a problem exactly one person had.' } },
-    { slug: 'building-this-blog', meta: { title: 'Building a Blog With No Build Step', excerpt: 'The whole site is hand written static files, so the blog had to be too.' } },
-];
-
 const build = (over = {}) => buildShareCatalog({
-    projects, pages: inventory, headMeta, posts, origin: SITE_ORIGIN, ...over,
+    projects, pages: inventory, headMeta, origin: SITE_ORIGIN, ...over,
 });
 
 //? ------------------------------------------------------------------ coverage
@@ -103,17 +98,10 @@ test('an extras page carries the kind its SHARE_EXTRAS entry declares', () => {
     assert.equal(catalog.pages['views/about'].kind, 'page');
 });
 
-test('a blog post is its own kind, neither a project nor a page', () => {
-    const catalog = build();
-    assert.equal(catalog.pages['views/blog/building-this-blog'].kind, 'post');
-    // The blog itself is a registered project; its posts are not.
-    assert.equal(catalog.pages['views/blog'].kind, 'project');
-});
-
 test('every card declares a kind the page knows how to file', () => {
     const catalog = build();
     for (const [page, card] of Object.entries(catalog.pages)) {
-        assert.ok(['project', 'page', 'post'].includes(card.kind),
+        assert.ok(['project', 'page'].includes(card.kind),
             `kind for ${page || '(homepage)'}: ${card.kind}`);
     }
 });
@@ -154,16 +142,6 @@ test('the homepage is keyed by the empty string', () => {
     assert.equal(catalog.pages[''].title, 'Title For home');
 });
 
-test('blog posts are listed under their own path, inheriting the blog card art', () => {
-    const catalog = build();
-    const card = catalog.pages['views/blog/in-praise-of-small-software'];
-    assert.ok(card, 'post card');
-    assert.equal(card.title, 'In Praise of Small Software');
-    assert.ok(card.description.startsWith('Most of the projects here'));
-    assert.equal(card.icon, catalog.pages['views/blog'].icon);
-    assert.equal(card.gradient, catalog.pages['views/blog'].gradient);
-});
-
 test('a long registry description is clipped to card length', () => {
     const catalog = buildShareCatalog({
         projects: {
@@ -173,7 +151,7 @@ test('a long registry description is clipped to card length', () => {
                 description: 'word '.repeat(80),
             },
         },
-        pages: ['views/long'], headMeta: {}, posts: [], origin: SITE_ORIGIN,
+        pages: ['views/long'], headMeta: {}, origin: SITE_ORIGIN,
     });
     assert.ok(catalog.pages['views/long'].description.length <= CARD_DESCRIPTION_MAX + 1);
 });

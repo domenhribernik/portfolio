@@ -25,8 +25,8 @@ It only owns content that changes when content changes. Everything it writes is
 - The full-edition fallback in `views/projects/index.html`
   (`<!-- seo:archive:start/end -->`), every registry entry with `../../`-prefixed
   internal links.
-- The blog index's static post list (`<!-- seo:posts:start/end -->`).
-- One prerendered static page per blog post at `views/blog/<slug>/index.html`.
+- The Tells guide's static plate list (`<!-- seo:tells:start/end -->`).
+- `views/share/catalog.json`, one share card per public page.
 
 It reads `components/project-data.js` directly, takes sitemap `lastmod` from `git log`
 (hence `fetch-depth: 0` in CI), and **auto-drops any page that gains a `noindex`**.
@@ -36,11 +36,11 @@ It reads `components/project-data.js` directly, takes sitemap `lastmod` from `gi
 - `config.js`: site origin, the editable `FLAGSHIP` list, extra public pages, and the
   deploy-excluded `NOT_DEPLOYED` list.
 - `logic.js`: pure logic, tested.
-- `markdown.js`: the bounded markdown renderer, tested.
+- `share-catalog.js`: builds the share catalog, tested.
 
 Suites: `tests/seo-logic.test.mjs`, `tests/seo-generate.test.mjs`,
-`tests/seo-markdown.test.mjs`. They render both real blog posts and validate the committed
-`views/seo/checklist.json`, so a broken generator or a bad checklist edit fails the run.
+`tests/share-catalog.test.mjs`. They validate the committed `views/seo/checklist.json`
+and the committed heads, so a broken generator or a bad checklist edit fails the run.
 
 ## It is committed AND re-run in CI
 
@@ -52,7 +52,7 @@ committed for local truth and regenerated for deploy, and prod can never be stal
 
 Prod 301s `/views/<x>/` to `/<x>/`, so every URL Google is *told* about (sitemap `<loc>`,
 canonical, `og:url`, JSON-LD) must be the short form: `https://domenhribernik.com/nebo/`,
-`.../blog/<slug>/`. A `/views/` form there points at a redirect, and Search Console files
+`.../music/analysis/`. A `/views/` form there points at a redirect, and Search Console files
 the page under "Page with redirect" and indexes nothing (it did, for 35 pages, until
 2026-09). `publicUrl()` in `logic.js` builds them for generated output;
 `tests/seo-generate.test.mjs` fails if a committed head or the sitemap regresses.
@@ -69,26 +69,14 @@ meta description, absolute trailing-slash `<link rel="canonical">`, the Open Gra
 about, `Organization` on bloom. Private/unlisted views carry
 `<meta name="robots" content="noindex, nofollow">`.
 
-## Blog authoring workflow
-
-1. Write `views/blog/posts/<slug>.md` with frontmatter `title/date/author/tag/excerpt`.
-2. Add the slug to `views/blog/posts/manifest.json`.
-3. Run `node tools/seo/generate.js`.
-4. Commit everything, **including** the generated `views/blog/<slug>/` directory.
-
-The live `post.html?slug=` reader still works but is noindexed; the generated per-slug
-pages are the indexable ones.
-
-**Deleting a post:** remove the md, the manifest entry, and the generated dir, then delete
-the stale copy on the server over SFTP. Deploys never delete.
-
 ## Root files it does not own
 
 `robots.txt` disallows `/app/` and every unlisted private tool, and references the
 sitemap. `.htaccess` is **untracked** (gitignored AND excluded from the CI upload; the
 server copy is updated by hand over SFTP). It merges the canonical-host 301s (www→apex,
 http→https), the security denies (dotfiles, `app/config|models|vendor|cache`, active in
-dev too), the legacy blog `?slug=` redirect, deflate/expires, and the pretty-URL rewrites
+dev too), a legacy blog `?slug=` redirect (dead since the blog was removed: delete it, and
+lower the `[S=7]` count if it sat inside the skipped block), deflate/expires, and the pretty-URL rewrites
 (`/rocks/` → `views/rocks/index.html`, `/views/x` collapsed to `/x/`). Those rewrite and
 redirect rules are **prod-only** via a host-anchored `[S=7]` skip, because local XAMPP
 serves the repo from `/portfolio/` where the absolute substitutions (and `../../` asset

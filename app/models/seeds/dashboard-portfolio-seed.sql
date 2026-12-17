@@ -108,8 +108,7 @@ INSERT INTO projects (project_key, name) VALUES
     ('maze',      'Maze'),
     ('music',     'Backing Tracks'),
     ('ip',        'IP Locator'),
-    ('nebo',      'Nebo'),
-    ('blog',      'Blog')
+    ('nebo',      'Nebo')
 ON DUPLICATE KEY UPDATE name = name;
 
 -- ------------------------------------------------------------------

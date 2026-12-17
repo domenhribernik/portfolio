@@ -289,48 +289,6 @@
       }
     },
     {
-      "path": "views/blog",
-      "name": "Blog index",
-      "tier": "flagship",
-      "status": {
-        "title": "done",
-        "description": "done",
-        "canonical": "done",
-        "og": "done",
-        "jsonld": "done",
-        "h1": "done",
-        "crawlable": "done",
-        "robots": "done",
-        "sitemap": "done",
-        "indexed": "todo",
-        "cwv": "unknown"
-      },
-      "notes": {
-        "crawlable": "static post list generated between the seo:posts markers"
-      }
-    },
-    {
-      "path": "views/blog/<slug>",
-      "name": "Blog posts (generated)",
-      "tier": "flagship",
-      "status": {
-        "title": "done",
-        "description": "done",
-        "canonical": "done",
-        "og": "done",
-        "jsonld": "done",
-        "h1": "done",
-        "crawlable": "done",
-        "robots": "done",
-        "sitemap": "done",
-        "indexed": "todo",
-        "cwv": "unknown"
-      },
-      "notes": {
-        "crawlable": "fully prerendered by tools/seo/generate.js"
-      }
-    },
-    {
       "path": "views/about",
       "name": "About",
       "tier": "public",
@@ -683,7 +641,7 @@
       }
     },
     {
-      "path": "views/valentine",
+      "path": "views/iliana/valentine",
       "name": "Valentine (private)",
       "tier": "private",
       "status": {
@@ -734,27 +692,6 @@
         "sitemap": "na",
         "indexed": "na",
         "cwv": "na"
-      }
-    },
-    {
-      "path": "views/blog/post.html",
-      "name": "Legacy blog reader (noindexed)",
-      "tier": "private",
-      "status": {
-        "title": "na",
-        "description": "na",
-        "canonical": "na",
-        "og": "na",
-        "jsonld": "na",
-        "h1": "na",
-        "crawlable": "na",
-        "robots": "done",
-        "sitemap": "na",
-        "indexed": "na",
-        "cwv": "na"
-      },
-      "notes": {
-        "robots": "301s to the static post pages on prod via .htaccess"
       }
     },
     {

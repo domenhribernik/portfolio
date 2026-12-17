@@ -18,7 +18,6 @@ export const FLAGSHIP = [
     'views/music',
     'views/botaniq',
     'views/workout',
-    'views/blog',
 ];
 
 //? Public pages that are not registered in components/project-data.js (or
@@ -47,7 +46,6 @@ export const NOT_DEPLOYED = [
 export const PRIORITY = {
     home: '1.0',
     flagship: '0.8',
-    post: '0.8',
     about: '0.7',
     archive: '0.7',
     default: '0.4',

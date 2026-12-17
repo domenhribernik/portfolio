@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://domenhribernik.com/</loc>
-        <lastmod>2026-12-11</lastmod>
+        <lastmod>2026-12-16</lastmod>
         <priority>1.0</priority>
     </url>
     <url>
@@ -52,7 +52,7 @@
     </url>
     <url>
         <loc>https://domenhribernik.com/ip/</loc>
-        <lastmod>2026-09-15</lastmod>
+        <lastmod>2026-12-16</lastmod>
         <priority>0.4</priority>
     </url>
     <url>
@@ -71,11 +71,6 @@
         <priority>0.4</priority>
     </url>
     <url>
-        <loc>https://domenhribernik.com/blog/</loc>
-        <lastmod>2026-09-15</lastmod>
-        <priority>0.8</priority>
-    </url>
-    <url>
         <loc>https://domenhribernik.com/recipes/</loc>
         <lastmod>2026-09-15</lastmod>
         <priority>0.4</priority>
@@ -87,12 +82,12 @@
     </url>
     <url>
         <loc>https://domenhribernik.com/nebo/</loc>
-        <lastmod>2026-09-15</lastmod>
+        <lastmod>2026-12-16</lastmod>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://domenhribernik.com/share/</loc>
-        <lastmod>2026-12-11</lastmod>
+        <lastmod>2026-12-16</lastmod>
         <priority>0.4</priority>
     </url>
     <url>
@@ -102,7 +97,7 @@
     </url>
     <url>
         <loc>https://domenhribernik.com/projects/</loc>
-        <lastmod>2026-12-11</lastmod>
+        <lastmod>2026-12-16</lastmod>
         <priority>0.7</priority>
     </url>
     <url>
@@ -122,22 +117,12 @@
     </url>
     <url>
         <loc>https://domenhribernik.com/privacy/</loc>
-        <lastmod>2026-12-11</lastmod>
+        <lastmod>2026-12-16</lastmod>
         <priority>0.4</priority>
     </url>
     <url>
         <loc>https://domenhribernik.com/terms/</loc>
         <lastmod>2026-12-11</lastmod>
         <priority>0.4</priority>
-    </url>
-    <url>
-        <loc>https://domenhribernik.com/blog/building-this-blog/</loc>
-        <lastmod>2026-06-08</lastmod>
-        <priority>0.8</priority>
-    </url>
-    <url>
-        <loc>https://domenhribernik.com/blog/in-praise-of-small-software/</loc>
-        <lastmod>2026-06-08</lastmod>
-        <priority>0.8</priority>
     </url>
 </urlset>

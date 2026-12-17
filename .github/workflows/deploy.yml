@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 20
 
-      # Sitemap, homepage projects fallback, and prerendered blog pages are
+      # Sitemap, the projects and tells fallbacks, and the share catalog are
       # committed, but regenerating here guarantees prod is never stale.
       - name: Regenerate SEO artifacts
         run: node tools/seo/generate.js

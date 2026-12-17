@@ -179,7 +179,7 @@ export function indexEntries(catalog) {
 
 // The index this page actually grids. Every catalog card stays reachable by its
 // own address, but only the work is listed: the homepage, the legal pair, the
-// about and projects pages and the blog posts are all furniture around it.
+// about and projects pages are all furniture around it.
 //
 // The kind is read, never inferred. An old catalog.json written before kinds
 // existed lists nothing here rather than filing the privacy policy as a

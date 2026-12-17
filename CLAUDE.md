@@ -48,7 +48,7 @@ All page directories live under [views/](views/), **named to match their URL pat
 
 **Unlisted private tools.** These are intentionally not registered in `components/project-data.js`, not linked from `index.html`, and not in the main navbar. Do not add them to any of those:
 
-`account`, `admin`, `dashboard`, `download`, `language`, `list`, `masaza`, `medication`, `pricing`, `seo`, `valentine`, `vrata`.
+`account`, `admin`, `dashboard`, `download`, `language`, `list`, `masaza`, `medication`, `pricing`, `seo`, `vrata`, and `iliana` (which holds `iliana/anniversary` and `iliana/valentine`).
 
 `download` is also **local only**: excluded from the deploy in `.github/workflows/deploy.yml` (and `NOT_DEPLOYED` in `tools/seo/config.js`). Keep it that way; its proxy runs yt-dlp with no auth.
 
@@ -155,9 +155,9 @@ wire a new view in, the soft-delete convention and the cookie/CORS gotchas are a
 Production domain `https://domenhribernik.com`. Two rules matter site-wide:
 
 1. **Every public page's `<head>` is hand-edited** and must carry a `<title>` (`{Name} | {plain descriptor}`), meta description, absolute trailing-slash canonical, and the Open Graph + `twitter:card` block. Private/unlisted views carry `<meta name="robots" content="noindex, nofollow">` instead.
-2. **`sitemap.xml` and the crawlable fallbacks are generated.** Do not hand-edit them; run `node tools/seo/generate.js` after touching `project-data.js` or the blog. CI re-runs it, so prod can never be stale.
+2. **`sitemap.xml` and the crawlable fallbacks are generated.** Do not hand-edit them; run `node tools/seo/generate.js` after touching `project-data.js`. CI re-runs it, so prod can never be stale.
 
-Full details, including the blog authoring workflow and the `.htaccess` situation, are in [tools/seo/CLAUDE.md](tools/seo/CLAUDE.md). The playbook and per-page checklist live in [views/seo](views/seo/).
+Full details, including the `.htaccess` situation, are in [tools/seo/CLAUDE.md](tools/seo/CLAUDE.md). The playbook and per-page checklist live in [views/seo](views/seo/).
 
 ## Adding a New Project
 

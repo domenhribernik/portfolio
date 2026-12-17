@@ -56,8 +56,8 @@
                         crawlers that are not Google (Bing partially, and nearly every AI scraper) do not render JS
                         at all: they see the raw HTML and nothing else.</p>
                     <p class="mb-3">That is why this site prerenders its JS-built content. The homepage projects
-                        section and the blog post list carry a static fallback in the HTML itself, and every blog
-                        post exists as a real static page. The interactive views (nebo, flowers, workout) stay apps,
+                        section, the projects wall and the Tells guide carry a static fallback in the HTML itself.
+                        The interactive views (nebo, flowers, workout) stay apps,
                         but their heads carry complete metadata so even a non-rendering crawler knows exactly what
                         each page is.</p>
                     <p>The second index that matters now is the <strong>AI answer layer</strong>: ChatGPT, Perplexity,
@@ -93,12 +93,12 @@
                     <p class="mb-3"><strong>Redirects.</strong> Permanent moves get a 301 (the old blog
                         <code>post.html?slug=</code> URLs 301 to the static pages). Chains waste crawl budget;
                         point old URLs at the final destination directly.</p>
-                    <p><strong>This site's machinery.</strong> After editing <code>project-data.js</code>, adding a
-                        blog post, or renaming a view: run <code>node tools/seo/generate.js</code> and commit what
-                        changed (sitemap, homepage fallback between the <code>seo:projects</code> markers, blog
-                        fallback, <code>views/blog/&lt;slug&gt;/</code> pages). CI regenerates on deploy, so prod
-                        can never be stale, but committing keeps local and git truthful. Deleting a post leaves a
-                        stale copy on the server (deploys never delete); remove it over SFTP.</p>
+                    <p><strong>This site's machinery.</strong> After editing <code>project-data.js</code> or
+                        renaming a view: run <code>node tools/seo/generate.js</code> and commit what changed
+                        (sitemap, the homepage, projects and Tells fallbacks, the share catalog). CI regenerates
+                        on deploy, so prod can never be stale, but committing keeps local and git truthful.
+                        Deleting a view leaves a stale copy on the server (deploys never delete); remove it over
+                        SFTP.</p>
                 </section>
 
                 <section id="s3" class="playbook-section">
@@ -155,8 +155,6 @@
                         <li><strong>ProfilePage</strong> on about, embedding the same Person inline.</li>
                         <li><strong>WebApplication</strong> on each flagship view (name, category, free Offer,
                             author). Fits interactive tools better than SoftwareApplication.</li>
-                        <li><strong>Blog</strong> on the blog index; <strong>BlogPosting + BreadcrumbList</strong> on
-                            every generated post page (the generator emits these).</li>
                     </ul>
                     <p class="mb-3">Each page's JSON-LD is self-contained: cross-page <code>@id</code> references do
                         not resolve for Google, so the author is inlined as a small Person object everywhere.</p>
@@ -219,7 +217,7 @@
                         the needle:</p>
                     <ul class="list-disc pl-5 space-y-1 mb-3">
                         <li><strong>Static HTML.</strong> Most AI crawlers do not execute JS. The prerendered
-                            fallbacks and static blog pages exist for exactly this reader.</li>
+                            fallbacks exist for exactly this reader.</li>
                         <li><strong>Being quotable.</strong> Clear one-sentence definitions of what each thing is
                             ("Nebo is a live map of the night sky computed in the browser"), stated in the page
                             text, not only in a meta tag. Name your concepts; engines quote names.</li>

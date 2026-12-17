@@ -49,15 +49,6 @@
         "rule": "design-system-font-size",
         "value": "*",
         "files": [
-          "views/blog/style.css"
-        ],
-        "createdAt": "2026-08-13T14:53:50.849Z",
-        "reason": "Pre-existing type ramp; raising these reflows chips, pills, ears and folios across pages. Deliberately out of scope for the design-system consolidation (2026-08-13)."
-      },
-      {
-        "rule": "design-system-font-size",
-        "value": "*",
-        "files": [
           "views/thesis/style.css"
         ],
         "createdAt": "2026-08-13T14:53:50.972Z",

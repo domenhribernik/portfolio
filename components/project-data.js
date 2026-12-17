@@ -210,17 +210,6 @@ export const projects = {
     },
     iconClass: "fas fa-bread-slice",
   },
-  blog: {
-    category: "passion",
-    gradient: "linear-gradient(45deg, #1c1a17 0%, #6b6256 100%)",
-    title: "Blog",
-    description: "A place to write down the occasional thought on building software and the projects on this site. Rendered straight in the browser.",
-    links: {
-      visitSite: "views/blog",
-    },
-    image: "assets/img/projects/blog.webp",
-    iconClass: "fas fa-book-open",
-  },
   recipes: {
     category: "passion",
     gradient: "linear-gradient(45deg, #e0731d 0%, #efe9dd 100%)",

@@ -7,11 +7,9 @@ Disallow: /views/vrata/
 Disallow: /views/download/
 Disallow: /views/list/
 Disallow: /views/pricing/
-Disallow: /views/valentine/
 Disallow: /views/iliana/
 Disallow: /views/seo/
 Disallow: /views/masaza/
 Disallow: /views/flowers/share/
-Disallow: /views/blog/post/
 
 Sitemap: https://domenhribernik.com/sitemap.xml
