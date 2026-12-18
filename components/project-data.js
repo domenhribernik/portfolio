@@ -120,6 +120,17 @@ export const projects = {
     image: "assets/img/projects/seam.webp",
     iconClass: "fas fa-layer-group",
   },
+  memoryChess: {
+    category: "passion",
+    gradient: "linear-gradient(45deg, #2f4f4f 0%, #daa520 100%)",
+    title: "Memory Chess",
+    description: "Blindfold chess looks like a party trick until you learn it in the right order. Start by naming whether a square is dark or light, walk a knight around a board you can't see, and by part seven you are playing the computer with no board at all. It keeps track of which squares you still get wrong.",
+    links: {
+      visitSite: "views/memory-chess",
+    },
+    image: "assets/img/projects/memoryChess.webp",
+    iconClass: "fas fa-chess-knight",
+  },
   spyGame: {
     category: "passion",
     gradient: "linear-gradient(45deg, #b24592 0%, #f15f79 100%)",

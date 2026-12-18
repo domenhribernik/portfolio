@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../../components/consent/consent.js"></script>
+  <script src="../../../components/google-analytics.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#282828">
+  <title>Partial Blindfold Chess | Memory Chess</title>
+  <meta name="description" content="Play chess against the computer without seeing the board, and have it come back every few moves so you can check the picture in your head.">
+  <link rel="canonical" href="https://domenhribernik.com/memory-chess/partial-blindfold/">
+  <meta property="og:site_name" content="Domen Hribernik">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Partial Blindfold Chess">
+  <meta property="og:description" content="Play chess against the computer without seeing the board, and have it come back every few moves so you can check the picture in your head.">
+  <meta property="og:url" content="https://domenhribernik.com/memory-chess/partial-blindfold/">
+  <meta property="og:image" content="https://domenhribernik.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/x-icon" href="../../../assets/favicon.ico">
+  <link rel="stylesheet" href="../../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../js/chess-core.js" defer></script>
+  <script src="../js/drills.js" defer></script>
+  <script src="../js/store.js" defer></script>
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/blindfold.js" defer></script>
+  <script src="../../../components/back-link.js" defer></script>
+  <script type="module" src="../../../components/site-footer.js"></script>
+</head>
+<body data-mode="partial">
+  <header class="top">
+    <a class="nav" id="back-link" href="../" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1><span>Part 5</span> Partial Blindfold Chess</h1>
+    <a class="nav" href="../progress/">Progress</a>
+  </header>
+  <main class="game">
+    <form id="setup" class="setup" hidden>
+      <p class="intro">Play a few moves blind, then the board comes back so you can check your picture of it.</p>
+      <div id="resume" class="resume" hidden>
+        <p id="resume-text"></p>
+        <button id="resume-button" class="button primary" type="button">Resume game</button>
+      </div>
+      <div id="setup-fields"></div>
+      <button class="button primary" type="submit">Start a new game</button>
+    </form>
+    <div id="play" class="drill" hidden>
+      <section class="ask" aria-label="Game">
+        <p id="blind-status" class="blind-status"></p>
+        <div aria-live="polite">
+          <p id="headline" class="headline"></p>
+          <p id="detail" class="detail"></p>
+        </div>
+        <div id="feedback"></div>
+        <div id="options" class="offer"></div>
+      </section>
+      <section id="board" aria-label="Board"></section>
+      <section class="controls" aria-label="Your move">
+        <div id="entry">
+      <form id="form" class="entry" autocomplete="off">
+        <label class="sr-only" for="answer">Your move</label>
+        <input id="answer" type="text" placeholder="Nf3" maxlength="10" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button id="submit" class="button primary" type="submit">Play</button>
+      </form>
+      <div id="pad"></div>
+        </div>
+        <div id="game-actions" class="actions">
+          <button id="hide-board" class="button" type="button" hidden>Hide board</button>
+          <button id="show-board" class="button" type="button" hidden>Show position</button>
+          <button id="resign" class="button" type="button">Resign</button>
+          <div id="resign-confirm" class="confirm" hidden>
+            <span>Resign this game?</span>
+            <button id="resign-yes" class="button danger" type="button">Resign</button>
+            <button id="resign-no" class="button" type="button">Keep playing</button>
+          </div>
+        </div>
+        <div id="over-actions" hidden>
+          <ul id="facts" class="game-facts"></ul>
+          <div id="review" class="review" role="group" aria-label="Step through the game">
+            <button id="prev" class="key" type="button" aria-label="Previous move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <output id="ply"></output>
+            <button id="next" class="key" type="button" aria-label="Next move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="actions">
+            <button id="again" class="button primary" type="button">Play again</button>
+            <button id="change" class="button" type="button">Change settings</button>
+          </div>
+        </div>
+      </section>
+      <section id="move-list" class="side" aria-label="Moves" hidden>
+        <h2>Moves</h2>
+        <ol id="moves" class="moves"></ol>
+      </section>
+    </div>
+  </main>
+  <site-footer theme="dark"></site-footer>
+</body>
+</html>

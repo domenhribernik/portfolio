@@ -54,7 +54,7 @@ const WIDTHS = { spyGame: 820 };
 const STAGED = new Set([
     'battleship', 'seam', 'tarok', 'maze', 'guitarBackingTracks', 'workout',
     'botaniq', 'sourdough', 'share', 'ipLocator', 'OCRAlgorithm', 'FruitAlgorithm',
-    'language',
+    'language', 'memoryChess',
 ]);
 const VIEWPORT_H = 800;
 const MAX_H = 2000;

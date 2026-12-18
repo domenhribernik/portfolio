@@ -36,6 +36,13 @@
       "gradient": "linear-gradient(45deg, #1f8a86 0%, #e0a11c 100%)",
       "kind": "project"
     },
+    "views/memory-chess": {
+      "title": "Memory Chess",
+      "description": "Blindfold chess looks like a party trick until you learn it in the right order.",
+      "icon": "fas fa-chess-knight",
+      "gradient": "linear-gradient(45deg, #2f4f4f 0%, #daa520 100%)",
+      "kind": "project"
+    },
     "views/spy": {
       "title": "Spy Game",
       "description": "Everyone knows the location except one person. That person is the spy. Pass one phone round the table, or open a room so everyone gets their own screen, votes in secret and finds out together who was lying.",

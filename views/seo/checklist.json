@@ -368,6 +368,27 @@
       }
     },
     {
+      "path": "views/memory-chess",
+      "name": "Memory Chess",
+      "tier": "public",
+      "status": {
+        "title": "done",
+        "description": "done",
+        "canonical": "done",
+        "og": "done",
+        "jsonld": "na",
+        "h1": "done",
+        "crawlable": "done",
+        "robots": "done",
+        "sitemap": "done",
+        "indexed": "todo",
+        "cwv": "unknown"
+      },
+      "notes": {
+        "sitemap": "only the list of parts is in the sitemap; the seven parts and progress are reached by its links"
+      }
+    },
+    {
       "path": "views/spy",
       "name": "Spy Game",
       "tier": "public",

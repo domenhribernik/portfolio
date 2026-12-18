@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="../../../components/consent/consent.js"></script>
+  <script src="../../../components/google-analytics.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#282828">
+  <title>Legal Moves | Memory Chess</title>
+  <meta name="description" content="A chess piece stands on an empty board you cannot see. Name every square it can reach, then check which ones you found, missed or made up.">
+  <link rel="canonical" href="https://domenhribernik.com/memory-chess/legal-moves/">
+  <meta property="og:site_name" content="Domen Hribernik">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Legal Moves">
+  <meta property="og:description" content="A chess piece stands on an empty board you cannot see. Name every square it can reach, then check which ones you found, missed or made up.">
+  <meta property="og:url" content="https://domenhribernik.com/memory-chess/legal-moves/">
+  <meta property="og:image" content="https://domenhribernik.com/assets/img/og-default.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/x-icon" href="../../../assets/favicon.ico">
+  <link rel="stylesheet" href="../../../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../style.css">
+  <script src="../js/drills.js" defer></script>
+  <script src="../js/store.js" defer></script>
+  <script src="../js/ui.js" defer></script>
+  <script src="../js/legal-moves.js" defer></script>
+  <script src="../../../components/back-link.js" defer></script>
+  <script type="module" src="../../../components/site-footer.js"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="nav" id="back-link" href="../" aria-label="Back"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1><span>Part 2</span> Legal Moves</h1>
+    <a class="nav" href="../progress/">Progress</a>
+  </header>
+  <main class="drill">
+    <section class="ask" aria-label="Question">
+      <p class="intro">Name every square the piece can move to. The board is otherwise empty, and pawns are white.</p>
+      <p id="prompt" class="prompt" aria-live="polite"></p>
+      <ul id="chips" class="chips" aria-label="Squares you named"></ul>
+      <div id="feedback"></div>
+    </section>
+    <section id="board" aria-label="Board"></section>
+    <section class="controls" aria-label="Your answer">
+      <form id="form" class="entry" autocomplete="off">
+        <label class="sr-only" for="answer">Square</label>
+        <input id="answer" type="text" placeholder="e4" maxlength="8" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button id="submit" class="button primary" type="submit">Check</button>
+      </form>
+      <div id="pad"></div>
+    </section>
+    <section class="side">
+      <dl id="tally" class="tally"></dl>
+      <div id="aids"></div>
+      <div id="picker"></div>
+    </section>
+  </main>
+  <site-footer theme="dark"></site-footer>
+</body>
+</html>
