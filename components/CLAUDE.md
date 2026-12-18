@@ -4,10 +4,9 @@ Reusable web components, imported as ES modules via `<script type="module">`. Wh
 feature needs several files, group them under `components/<feature>/` rather than flat
 at the root.
 
-`<projects-grid>` and `<project-card>` take the same `site` attribute as `main-navbar`
-(the about page passes `site="../../"`; the homepage omits it). Same-site links in
-`project-data.js` `links` are written relative to the **site root** (e.g. `views/music`),
-so a page rendering them from a subdirectory must pass its site prefix.
+Same-site links in `project-data.js` `links` are written relative to the **site root**
+(e.g. `views/music`), so a page rendering them from a subdirectory must pass its site
+prefix (`main-navbar`'s `site` attribute, or the `site` option of `tileModel()`).
 
 ## What each one is for
 
@@ -20,15 +19,13 @@ Only the ones carrying a rule you could not guess from the file itself:
   applies the site prefix and leaves external URLs alone; `primaryLink()` /
   `secondaryLinks()` / `opensNewTab()` encode the shared
   **visitSite > readMore > code > demo** priority
-- [projects-grid.js](projects-grid.js): `<projects-grid category="...">`, one
-  `<project-card>` per matching registry entry, newest first. Used by `views/about`
 - [projects-index/](projects-index/): `<projects-index>`, the homepage projects block.
   Deliberately does **not** print the whole registry: six tiles from `homepageEntries()`,
   the hand-ranked `FEATURED` list preferring entries that have a screenshot, then a link
   to `views/projects`. Grid styles live in
   [views/homepage/kinetic.css](../views/homepage/kinetic.css)
-- [project-tile/](project-tile/): the screenshot tile both the homepage and
-  `views/projects` print. `tileModel()` in `logic.js` decides everything (link, blurb,
+- [project-tile/](project-tile/): the screenshot tile the homepage, `views/projects`
+  and `views/about` print. `tileModel()` in `logic.js` decides everything (link, blurb,
   the address plate shown when an entry has no `image`); `tile.js` is markup only. Each
   page owns its own grid, never the tile
 - [rocks/](rocks/): `rock-builder.js` (shared Three.js geometry builder) and
@@ -56,8 +53,7 @@ Only the ones carrying a rule you could not guess from the file itself:
 - [consent/consent.js](consent/consent.js): the cookie banner and `window.portfolioConsent`.
   Classic script, loaded before the trackers it gates. See "Third-party embeds" below
 
-[gallery.js](gallery.js), [main-navbar.js](main-navbar.js) and
-[project-card.js](project-card.js) do what their names say.
+[gallery.js](gallery.js) and [main-navbar.js](main-navbar.js) do what their names say.
 
 ## Third-party embeds
 

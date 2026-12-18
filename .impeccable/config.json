@@ -143,6 +143,24 @@
         ],
         "createdAt": "2026-12-17T18:48:24.247Z",
         "reason": "flush-by-design: the video frame is a 2px border around media, and the ruled course grid wrapper draws rules while each cell carries 1.3rem padding"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "views/about/index.html"
+        ],
+        "createdAt": "2026-12-18T00:11:55.178Z",
+        "reason": "about-band has clamp(4.5rem,9vw,7rem) vertical padding and about-more 1.4rem padding-top; verified in screenshots, detector does not resolve the stylesheet values"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "views/about/index.html"
+        ],
+        "createdAt": "2026-12-18T00:11:59.044Z",
+        "reason": "DESIGN.md: paper #f6f2ea is the documented house ground color across the site"
       }
     ]
   }

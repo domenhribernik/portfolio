@@ -81,7 +81,7 @@ Nothing open. SEC-02 (the last Critical, unauthenticated iliana-photos/stocks/ro
 Unchanged: [app/models/auth-model.sql:7](app/models/auth-model.sql#L7). Google's `sub` is spec'd up to 255 chars (currently ~21 digits); the verifier doesn't cap it. Fix: `ALTER TABLE users MODIFY google_sub VARCHAR(255) DEFAULT NULL` (manually in phpMyAdmin, prod and local scratch DB) and update the model file in the same commit.
 
 ### LOW-03: `target="_blank"` without `rel="noopener"`
-**Mostly fixed:** `index.html`'s external links now all carry `rel="noopener"`. Remaining: [components/project-card.js](components/project-card.js) (4 template links at [:27](components/project-card.js#L27), [:35](components/project-card.js#L35), [:43](components/project-card.js#L43), [:51](components/project-card.js#L51)) and [views/rocks/index.html:43](views/rocks/index.html#L43), which uses `<base target="_blank">` (`<base>` cannot carry `rel`, so either add `rel` per link or drop the `<base>`). Impact is low (modern browsers imply `noopener` for `_blank`).
+**Mostly fixed:** `index.html`'s external links now all carry `rel="noopener"`. `components/project-card.js` was deleted on 2026-12-18 (the shared project tile writes `rel="noopener"`). Remaining: [views/rocks/index.html:43](views/rocks/index.html#L43), which uses `<base target="_blank">` (`<base>` cannot carry `rel`, so either add `rel` per link or drop the `<base>`). Impact is low (modern browsers imply `noopener` for `_blank`).
 
 ### LOW-04: File-write endpoints have write races
 **Partially fixed:** `tarok.php` now writes with `LOCK_EX` and `jeger` moved to the DB. Remaining: the tabs cache write ([tabs-proxy.php](app/proxys/tabs-proxy.php)) still does read-modify-`file_put_contents` without a lock (the other offender, `stocks-controller.php`, was deleted with `views/stocks` on 2026-12-11). Copy `rocks-controller`'s temp-file + atomic `rename` pattern, or at minimum add `LOCK_EX` like tarok.
@@ -112,7 +112,7 @@ Unchanged and still deliberate: [auth.php:149-152](app/config/auth.php#L149-L152
 - **IMP-03: Adopt encode-on-output everywhere** (see BUG-01, which is now spreading) and delete the write-time `htmlspecialchars` helpers so new controllers stop inheriting the bug.
 - **IMP-04: Consider a front controller / router.** Every controller re-implements method/param dispatch, `SECURE_ACCESS`, headers, and error handling. A thin router would make it impossible to forget the auth include on a new endpoint, which is still the root cause of everything left in SEC-02/05.
 - **IMP-05: Centralize upload validation.** Unchanged: `plants` and `iliana` still hand-roll their own `finfo` MIME checks instead of going through `ImageService` (which already validates). Route all uploads through `ImageService::prepareFromUpload`.
-- **IMP-06: a11y/consistency pass.** The `index.html` `rel="noopener"` and blog gtranslate-embed items from the original entry are done; remaining is the `project-card.js` rel fix (LOW-03) and a `lang` attribute sweep.
+- **IMP-06: a11y/consistency pass.** The `index.html` `rel="noopener"` and blog gtranslate-embed items from the original entry are done; remaining is the rocks `<base target>` (LOW-03) and a `lang` attribute sweep.
 
 ---
 

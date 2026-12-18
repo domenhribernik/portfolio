@@ -200,7 +200,7 @@ section name that is not already on screen; otherwise print nothing. The same te
 boxed asides flanking a nameplate. Precedent: the mastheads of `views/tells`, `views/ip`
 and `views/beseda`, all of which lost one.
 
-**The Fraunces Migration Rule.** Bricolage Grotesque is the display face. Fraunces is the previous one and now survives only on the signed-in tools: `views/account`, `views/admin`, `views/ip`, `views/download`, `views/masaza`, plus the costume views `views/recipes` and `views/nebo`, which own their palettes. `views/projects` was converted, and the `body.editorial` fallbacks in [base-style.css](base-style.css) now ask for Bricolage (they used to name a face those pages never loaded, so every project card title on `views/about` rendered in the browser's default serif). That is documented drift, not a second option. New surfaces use Bricolage; convert a Fraunces surface when you are already working in it, not as a separate errand.
+**The Fraunces Migration Rule.** Bricolage Grotesque is the display face. Fraunces is the previous one and now survives only on the signed-in tools: `views/account`, `views/admin`, `views/ip`, `views/download`, `views/masaza`, plus the costume views `views/recipes` and `views/nebo`, which own their palettes. `views/projects` was converted, and the `body.editorial` fallbacks in [base-style.css](base-style.css) now ask for Bricolage (they used to name a face those pages never loaded, so every title on the old `views/about` project cards rendered in the browser's default serif). That is documented drift, not a second option. New surfaces use Bricolage; convert a Fraunces surface when you are already working in it, not as a separate errand.
 
 ## Layout
 
@@ -220,20 +220,19 @@ Flat at rest, hard on state. Nothing in this system is elevated by default. Dept
 
 Shadows appear only as a response to interaction, and when they do they are hard-edged offsets with zero blur in the section accent. The element moves toward the viewer (`translate(-3px, -3px)`) as the shadow appears behind it, so the offset reads as the object lifting off the page rather than as a glow around it.
 
-The exceptions are the two project listings, which lift softly on hover: the project tile (on the homepage and `views/projects`) and the older project card (still rendered on `views/about`). Both are one item in a grid of many, and a hard offset on twenty of them at once would be noise. A tile frame's resting `0 0 0 1px` ring is a hairline drawn as a box-shadow so it never shifts layout; it has no offset and no blur, and is not elevation.
+The exception is the project tile (on the homepage, `views/projects` and `views/about`), which lifts softly on hover. It is one item in a grid of many, and a hard offset on twenty of them at once would be noise. A tile frame's resting `0 0 0 1px` ring is a hairline drawn as a box-shadow so it never shifts layout; it has no offset and no blur, and is not elevation.
 
 ### Shadow Vocabulary
 - **Hard offset, small** (`box-shadow: 3px 3px 0 var(--acc)`): Wordmark monogram, ghost and secondary buttons.
 - **Hard offset, standard** (`box-shadow: 6px 6px 0 var(--acc)`): Primary buttons and the colophon submit. Declared as `--hard: 6px 6px 0` on `.kinetic`.
 - **Hard offset, hover escalation** (`box-shadow: 9px 9px 0 var(--acc)`): The hero button on hover, where the shadow grows as the button lifts.
 - **Hard offset, ink** (`box-shadow: 3px 3px 0 rgba(28, 26, 23, 0.85)`): The tool-surface variant, where the offset is ink rather than accent.
-- **Ambient lift** (`box-shadow: 0 12px 30px rgba(28, 26, 23, 0.08)`): The project card on `views/about`, paired with `translateY(-4px)`.
 - **Tile lift** (`box-shadow: 0 0 0 1px rgba(28, 26, 23, 0.4), 0 14px 32px -12px rgba(28, 26, 23, 0.28)`): The project tile frame on hover or focus. The ring darkens from the resting hairline and a soft shadow appears under it; the tile itself does not move.
 - **Focus ring** (`box-shadow: 0 0 0 3px rgba(212, 69, 31, 0.18)`): A soft clay halo on focused inputs, paired with the border inking to full ink. Tool surfaces use the same ring at 0.12 alpha.
 
 ### Named Rules
 
-**The Flat-At-Rest Rule.** If an element has a shadow before the user touches it, that shadow is wrong. A zero-offset, zero-blur ring standing in for a hairline is a border, not a shadow. The licensed soft shadows are the project tile's and the project card's hover lifts, nothing else.
+**The Flat-At-Rest Rule.** If an element has a shadow before the user touches it, that shadow is wrong. A zero-offset, zero-blur ring standing in for a hairline is a border, not a shadow. The one licensed soft shadow is the project tile's hover lift.
 
 **The Ink-Or-Accent Rule.** A hard shadow is either the section accent (`var(--acc)`, on poster surfaces) or ink at high alpha (`rgba(28, 26, 23, 0.85)`, on tool surfaces). It is never a soft neutral drop shadow.
 
@@ -263,13 +262,7 @@ Recurring silhouettes: the ruled section head (label, then a rule flexing to fil
 - **Dates:** Always a text input with `inputmode="numeric"`, `maxlength="10"`, and a `dd.mm.yyyy` placeholder. Never `<input type="date">`, which renders in the browser's locale and swaps day and month for European visitors. Parsing lives in the view's `logic.js`; ISO stays the wire format. See [views/medication/logic.js](views/medication/logic.js).
 
 ### Cards / Containers
-The shared project card (`<project-card>` via `<projects-grid>`, styled under `body.editorial` in [base-style.css](base-style.css)) now survives only on `views/about`. Portfolio listings use the project tile below.
-- **Corner Style:** 4px radius (`--border-radius` under `body.editorial`).
-- **Background:** Card stock (`#fffdf8`) on paper, with the image well in shadowed paper (`#efe9dd`).
-- **Border:** 1px hairline, flipping to clay on hover.
-- **Shadow Strategy:** Flat at rest; the ambient lift on hover, paired with `translateY(-4px)`. See Elevation.
-- **Internal Padding:** 1.5rem.
-- **Badge:** Ink fill, paper text, 2px radius, 0.65rem at tracking 0.08em uppercase, pinned top-right.
+There is no shared project card any more. `views/about` was the last page printing `<project-card>`, and it moved to the project tile on 2026-12-18. Portfolio listings use the tile below; anything else that needs enclosing follows the Rule Over Box Rule.
 
 ### Navigation
 Fixed bar over a translucent paper wash (`rgba(246, 242, 234, 0.8)`, deepening to 0.95 on scroll) with a `backdrop-filter: blur(10px)` and a hairline bottom border. This is the **default** skin, and the bar carries its own `--nav-*` tokens with fallbacks so it renders the same on a page that loads neither `theme.css` nor `body.editorial`. A page whose ground is genuinely dark opts into the retired navy skin with `<main-navbar theme="dark">`. Links are Space Mono 700 uppercase at 0.82rem tracked 0.14em in stone, inking to full ink on hover with a clay underline growing from the left. Below 768px the menu becomes a full-width stacked panel sliding down from the bar, each row a full-bleed 1.25rem tap target divided by hairlines.
@@ -321,7 +314,7 @@ An ordinal, a label, and a rule. The ordinal is set in outline (`-webkit-text-st
 - **Don't** use Inter, Roboto, Arial, or a system stack. The `font-family: 'Inter'` on `body` in [base-style.css](base-style.css) belongs to the retired dark theme.
 - **Don't** reintroduce the legacy indigo `#667eea`, the navy gradients (`#0f172a`, `#1a202c`, `#2d3748`), the 16px radius, or gradient-filled text. All four are the confirmed anti-reference, still visible in `base-style.css` `:root` and `.hero h1`.
 - **Don't** mix two accents inside one section.
-- **Don't** put a shadow on anything at rest, or use a soft blurred drop shadow anywhere except the project tile's and project card's hover lifts.
+- **Don't** put a shadow on anything at rest, or use a soft blurred drop shadow anywhere except the project tile's hover lift.
 - **Don't** dress a project listing in gradient-and-icon plates, ordinals, badges or edition furniture. The work is the picture.
 - **Don't** exceed a 4px radius on any editorial surface. The 999px pill and 16px `--border-radius` in the `:root` block are legacy.
 - **Don't** use a pure grey, a pure black, or a pure white. Every neutral in this system is warm.

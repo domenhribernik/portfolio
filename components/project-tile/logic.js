@@ -67,7 +67,7 @@ export function tileModel(entry, { site = '', blurb = 'full' } = {}) {
     //? Only a link that leaves the site earns a printed address under the
     //  text; a project of this site is just its name. The registry's
     //  `badge` is deliberately not printed here (the owner asked for the
-    //  tiles to carry no labels); views/about still shows it.
+    //  tiles to carry no labels), and no other page prints it either.
     const meta = dest && dest.external ? dest.host : '';
 
     //? With no screenshot, the frame prints the address the tile opens,

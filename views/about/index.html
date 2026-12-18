@@ -49,293 +49,187 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="../../components/editorial/theme.js"></script>
     <link rel="stylesheet" href="../../views/homepage/kinetic.css">
+    <link rel="stylesheet" href="../../components/project-tile/tile.css">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body class="editorial kinetic bg-paper text-ink font-sans antialiased">
     <main-navbar site="../../"></main-navbar>
 
-    <!-- Hero -->
-    <section id="home" class="kinetic-hero poster-hero poster-grain">
-        <div class="poster-grid" aria-hidden="true"></div>
-        <div class="kinetic-blob kinetic-blob--clay" aria-hidden="true"></div>
-        <div class="kinetic-blob kinetic-blob--cobalt" aria-hidden="true"></div>
+    <main>
+        <!-- Hero -->
+        <section id="home" class="kinetic-hero poster-hero poster-grain">
+            <div class="poster-grid" aria-hidden="true"></div>
+            <div class="kinetic-blob kinetic-blob--clay" aria-hidden="true"></div>
+            <div class="kinetic-blob kinetic-blob--cobalt" aria-hidden="true"></div>
 
-        <div class="kinetic-hero__inner">
-            <div class="grid md:grid-cols-[300px_1fr] gap-12 md:gap-20 items-center">
-                <div class="reveal flex flex-col items-center md:items-start gap-5">
-                    <figure class="about-portrait relative w-[240px] md:w-[300px] rounded-[2px]">
+            <div class="kinetic-hero__inner">
+                <div class="grid md:grid-cols-[300px_1fr] gap-12 md:gap-20 items-center">
+                    <figure class="reveal relative w-[220px] md:w-[300px] mx-auto md:mx-0">
                         <span class="absolute -inset-3 border border-clay/40 rounded-[2px]" aria-hidden="true"></span>
                         <img src="../../assets/img/avatar.png" alt="Portrait photo of Domen Hribernik"
                             class="relative w-full aspect-[4/5] object-cover rounded-[2px] grayscale-[20%] transition-all duration-500 hover:grayscale-0">
                     </figure>
-                    <p class="about-caption">Celje, Slovenia / 2026</p>
-                </div>
 
-                <div>
-                    <p class="kinetic-eyebrow">Portfolio / About</p>
+                    <div>
+                        <h1 class="kinetic-title notranslate" translate="no" aria-label="Domen Hribernik"
+                            style="font-size:clamp(2.6rem,8vw,6.5rem)">
+                            <span class="kinetic-line" aria-hidden="true">
+                                <span class="ch" style="--i:0">D</span><span class="ch" style="--i:1">O</span><span class="ch"
+                                    style="--i:2">M</span><span class="ch" style="--i:3">E</span><span class="ch"
+                                    style="--i:4">N</span>
+                            </span>
+                            <span class="kinetic-line" aria-hidden="true">
+                                <span class="ch" style="--i:5">H</span><span class="ch" style="--i:6">R</span><span class="ch"
+                                    style="--i:7">I</span><span class="ch" style="--i:8">B</span><span class="ch"
+                                    style="--i:9">E</span><span class="ch" style="--i:10">R</span><span class="ch"
+                                    style="--i:11">N</span><span class="ch" style="--i:12">I</span><span class="ch"
+                                    style="--i:13">K</span><span class="ch dot" style="--i:14">.</span>
+                            </span>
+                        </h1>
 
-                    <h1 class="kinetic-title notranslate" translate="no" aria-label="Domen Hribernik"
-                        style="font-size:clamp(2.6rem,8vw,6.5rem)">
-                        <span class="kinetic-line" aria-hidden="true">
-                            <span class="ch" style="--i:0">D</span><span class="ch" style="--i:1">O</span><span class="ch"
-                                style="--i:2">M</span><span class="ch" style="--i:3">E</span><span class="ch"
-                                style="--i:4">N</span>
-                        </span>
-                        <span class="kinetic-line" aria-hidden="true">
-                            <span class="ch" style="--i:5">H</span><span class="ch" style="--i:6">R</span><span class="ch"
-                                style="--i:7">I</span><span class="ch" style="--i:8">B</span><span class="ch"
-                                style="--i:9">E</span><span class="ch" style="--i:10">R</span><span class="ch"
-                                style="--i:11">N</span><span class="ch" style="--i:12">I</span><span class="ch"
-                                style="--i:13">K</span><span class="ch dot" style="--i:14">.</span>
-                        </span>
-                    </h1>
+                        <div class="kinetic-sub">
+                            <span class="kinetic-sub__bar" aria-hidden="true"></span>
+                            <p class="kinetic-sub__text">I'm a developer in Celje, Slovenia, writing clinical data
+                                software at Nova Vizija. In my own time I build the things I actually need, like a
+                                scorekeeper for Tarok nights, a player for my guitar backing tracks and a live map of tonight's sky.</p>
+                        </div>
 
-                    <div class="kinetic-sub">
-                        <span class="kinetic-sub__bar" aria-hidden="true"></span>
-                        <p class="kinetic-sub__text">Software developer and maker based in Celje, Slovenia. I build
-                            production applications for clients, and in my own time I make side projects because I
-                            enjoy it. I build projects based on my own problems, and to be used by myself.</p>
-                    </div>
-
-                    <div class="kinetic-cta">
-                        <a href="#path" class="kinetic-btn" data-magnetic>
-                            My path <i class="fas fa-arrow-down"></i>
-                        </a>
-                        <a href="#technologies" class="kinetic-link">View tech stack</a>
+                        <div class="kinetic-cta">
+                            <a href="#path" class="kinetic-btn" data-magnetic>
+                                My path <i class="fas fa-arrow-down"></i>
+                            </a>
+                            <a href="../projects/" class="kinetic-link">See every project</a>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- Experience & Education -->
-    <section id="path" class="bg-paper-2 py-24 md:py-32 border-y border-ink/10">
-        <div class="mx-auto max-w-[1200px] px-6 md:px-10">
-            <div class="kinetic-secthead reveal">
-                <span class="kinetic-secthead__num">01</span>
-                <span class="kinetic-secthead__label">Experience &amp; Education</span>
-                <span class="kinetic-secthead__rule"></span>
-            </div>
-            <h2 class="reveal kinetic-heading uppercase text-4xl md:text-6xl text-ink mb-12">The Path</h2>
-
-            <div class="grid md:grid-cols-2 gap-10 md:gap-16">
+        <!-- Experience and education, newest first -->
+        <section id="path" class="about-band about-band--shade">
+            <div class="about-wrap grid md:grid-cols-2 gap-16 md:gap-20">
                 <div class="reveal">
-                    <h3 class="category-title text-2xl md:text-3xl text-ink mb-8 pb-3 border-b border-ink/15">Experience</h3>
-                    <div class="timeline timeline--clay">
-                        <div class="tl-item">
-                            <div class="tl-card">
-                                <span class="tl-date">Summers 2020, 2021, 2022, 2023</span>
-                                <h4 class="tl-role">Summer Internships</h4>
-                                <p class="tl-org">Nova Vizija d.d.</p>
-                                <p class="tl-desc">Worked with WPF forms, Angular, ASP.NET, and SQL across multiple summer internships.</p>
-                            </div>
-                        </div>
-                        <div class="tl-item">
-                            <div class="tl-card">
-                                <span class="tl-date">March 2025 - August 2025</span>
-                                <h4 class="tl-role">Internship</h4>
-                                <p class="tl-org">Cartridge World Cyprus</p>
-                                <p class="tl-desc">6-month internship working with WordPress, Elementor, SEO, Google Analytics, and Meta Pixel.</p>
-                            </div>
-                        </div>
-                        <div class="tl-item">
-                            <div class="tl-card">
-                                <span class="tl-date">October 2025 - Present</span>
-                                <h4 class="tl-role">Junior Full-Stack Developer</h4>
-                                <p class="tl-org">Nova Vizija d.d.</p>
-                                <p class="tl-desc">First full-time position as a junior full-stack developer, working with ASP.NET, C#, WPF forms, and MSSQL on a clinical data application.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <h2 class="about-head">Experience</h2>
+                    <ol class="path">
+                        <li class="path__item">
+                            <p class="path__when">October 2025 to <span class="path__now">present</span></p>
+                            <h3 class="path__role">Junior Full-Stack Developer</h3>
+                            <p class="path__org">Nova Vizija d.d.</p>
+                            <p class="path__desc">My first full-time position, working with ASP.NET, C#, WPF forms and MSSQL on a clinical data application.</p>
+                        </li>
+                        <li class="path__item">
+                            <p class="path__when">March 2025 to August 2025</p>
+                            <h3 class="path__role">Internship</h3>
+                            <p class="path__org">Cartridge World Cyprus</p>
+                            <p class="path__desc">Six months working with WordPress, Elementor, SEO, Google Analytics and Meta Pixel.</p>
+                        </li>
+                        <li class="path__item">
+                            <p class="path__when">Summers 2020, 2021, 2022 and 2023</p>
+                            <h3 class="path__role">Summer Internships</h3>
+                            <p class="path__org">Nova Vizija d.d.</p>
+                            <p class="path__desc">Worked with WPF forms, Angular, ASP.NET and SQL across four summers.</p>
+                        </li>
+                    </ol>
                 </div>
 
                 <div class="reveal" style="transition-delay:.1s">
-                    <h3 class="category-title text-2xl md:text-3xl text-ink mb-8 pb-3 border-b border-ink/15">Education</h3>
-                    <div class="timeline timeline--cobalt">
-                        <div class="tl-item">
-                            <div class="tl-card">
-                                <span class="tl-date">2018 - 2021</span>
-                                <h4 class="tl-role">Computer Technician</h4>
-                                <p class="tl-org">School Center Celje</p>
-                                <p class="tl-desc">Technical secondary school diploma (Tehnik Računalništva), School for Chemistry, Electrical Engineering, and Computer Science.</p>
-                            </div>
-                        </div>
-                        <div class="tl-item">
-                            <div class="tl-card">
-                                <span class="tl-date">2021 - 2025</span>
-                                <h4 class="tl-role">Bachelor of Computer Science</h4>
-                                <p class="tl-org">University of Maribor</p>
-                                <p class="tl-desc">Faculty of Electrical Engineering and Computer Science. Thesis: <a href="../thesis/">Virtual Runner</a>, a digital twin of a runner integrating web development (React, Node.js, MongoDB), mobile and desktop apps (Kotlin), a custom programming language, blockchain with MPI, AI pattern recognition, and game development (libGDX).</p>
-                            </div>
-                        </div>
+                    <h2 class="about-head">Education</h2>
+                    <ol class="path">
+                        <li class="path__item">
+                            <p class="path__when">2021 to 2025</p>
+                            <h3 class="path__role">Bachelor of Computer Science</h3>
+                            <p class="path__org">University of Maribor</p>
+                            <p class="path__desc">Faculty of Electrical Engineering and Computer Science. My thesis, <a href="../thesis/">Virtual Runner</a>, is a digital twin of a runner integrating web development (React, Node.js, MongoDB), mobile and desktop apps (Kotlin), a custom programming language, blockchain with MPI, AI pattern recognition, and game development (libGDX).</p>
+                        </li>
+                        <li class="path__item">
+                            <p class="path__when">2018 to 2021</p>
+                            <h3 class="path__role">Computer Technician</h3>
+                            <p class="path__org">School Center Celje</p>
+                            <p class="path__desc">Technical secondary school diploma (Tehnik Računalništva), School for Chemistry, Electrical Engineering, and Computer Science.</p>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Client and academic work as screenshot tiles (components/project-tile).
+             script.js renders the groups from components/project-data.js;
+             the paragraph below is what shows without JS. -->
+        <section id="work" class="about-band">
+            <div class="about-wrap" id="work-groups">
+                <p class="about-more"><a href="../projects/">See every project<i class="fas fa-arrow-right" aria-hidden="true"></i></a></p>
+            </div>
+        </section>
+
+        <!-- Technologies -->
+        <section id="technologies" class="about-band about-band--shade">
+            <div class="about-wrap reveal">
+                <h2 class="about-head">Technologies</h2>
+                <dl class="stack">
+                    <div class="stack__row">
+                        <dt class="stack__group">AI</dt>
+                        <dd class="stack__items">
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/claude/claude-original.svg" alt="" />Claude</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/claudecode/claudecode-original.svg" alt="" />Claude Code</span>
+                            <!-- Simple Icons' MCP mark, inlined rather than hot-linking another CDN. -->
+                            <span class="stack__item"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/></svg>MCP servers</span>
+                            <span class="stack__item"><i class="fas fa-wand-magic-sparkles stack__fa" aria-hidden="true"></i>Agent skills</span>
+                            <span class="stack__item"><i class="fas fa-sitemap stack__fa" aria-hidden="true"></i>Subagents</span>
+                        </dd>
                     </div>
-                </div>
+                    <div class="stack__row">
+                        <dt class="stack__group">Web</dt>
+                        <dd class="stack__items">
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="" />HTML</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="" />CSS</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-plain.svg" alt="" />JavaScript</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/angular/angular-original.svg" alt="" />Angular</span>
+                            <span class="stack__item"><i class="devicon-wordpress-plain" aria-hidden="true"></i>WordPress</span>
+                        </dd>
+                    </div>
+                    <div class="stack__row">
+                        <dt class="stack__group">Server and data</dt>
+                        <dd class="stack__items">
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg" alt="" />PHP</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" alt="" />Node</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="" />Python</span>
+                            <span class="stack__item"><i class="devicon-django-plain" aria-hidden="true"></i>Django</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuresqldatabase/azuresqldatabase-original.svg" alt="" />SQL</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg" alt="" />MongoDB</span>
+                        </dd>
+                    </div>
+                    <div class="stack__row">
+                        <dt class="stack__group">Desktop and mobile</dt>
+                        <dd class="stack__items">
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg" alt="" />C#</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dot-net/dot-net-original.svg" alt="" />.NET</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="" />C++</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg" alt="" />Kotlin</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/android/android-plain.svg" alt="" />Android</span>
+                        </dd>
+                    </div>
+                    <div class="stack__row">
+                        <dt class="stack__group">Tools</dt>
+                        <dd class="stack__items">
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="" />Git</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="" />Docker</span>
+                            <span class="stack__item"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg" alt="" />Linux</span>
+                        </dd>
+                    </div>
+                </dl>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- Professional Projects -->
-    <section id="projects" class="bg-paper py-24 md:py-36">
-        <div class="mx-auto max-w-[1200px] px-6 md:px-10">
-            <div class="kinetic-secthead reveal">
-                <span class="kinetic-secthead__num">02</span>
-                <span class="kinetic-secthead__label">Professional</span>
-                <span class="kinetic-secthead__rule"></span>
-            </div>
-            <h2 class="reveal kinetic-heading uppercase text-5xl md:text-7xl text-ink mb-12">Professional Work</h2>
-            <div class="project-category reveal">
-                <projects-grid category="professional" site="../../"></projects-grid>
-            </div>
-        </div>
-    </section>
-
-    <!-- Academic Projects (not carried on the homepage front page; it
-         cross-references this section instead) -->
-    <section id="academic-projects" class="bg-paper-3 py-24 md:py-36 border-y border-ink/10">
-        <div class="mx-auto max-w-[1200px] px-6 md:px-10">
-            <div class="kinetic-secthead reveal">
-                <span class="kinetic-secthead__num">03</span>
-                <span class="kinetic-secthead__label">Academic</span>
-                <span class="kinetic-secthead__rule"></span>
-            </div>
-            <h2 class="reveal kinetic-heading uppercase text-5xl md:text-7xl text-ink mb-12">Academic &amp; Research</h2>
-            <div class="project-category reveal">
-                <projects-grid category="academic" site="../../"></projects-grid>
-            </div>
-        </div>
-    </section>
-
-    <!-- Passion Projects -->
-    <section id="passion-projects" class="bg-paper py-24 md:py-36">
-        <div class="mx-auto max-w-[1200px] px-6 md:px-10">
-            <div class="kinetic-secthead reveal">
-                <span class="kinetic-secthead__num">04</span>
-                <span class="kinetic-secthead__label">Passion</span>
-                <span class="kinetic-secthead__rule"></span>
-            </div>
-            <h2 class="reveal kinetic-heading uppercase text-5xl md:text-7xl text-ink mb-12">Passion Projects</h2>
-            <div class="project-category reveal">
-                <projects-grid category="passion" site="../../"></projects-grid>
-            </div>
-        </div>
-    </section>
-
-    <!-- Technologies -->
-    <section id="technologies" class="bg-paper-2 py-24 md:py-32 border-y border-ink/10">
-        <div class="mx-auto max-w-[1100px] px-6 md:px-10">
-            <div class="kinetic-secthead reveal">
-                <span class="kinetic-secthead__num">05</span>
-                <span class="kinetic-secthead__label">Stack</span>
-                <span class="kinetic-secthead__rule"></span>
-            </div>
-            <h2 class="reveal kinetic-heading uppercase text-5xl md:text-7xl text-ink mb-12">Technologies</h2>
-
-            <div class="reveal tech-grid">
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg" alt="HTML technology icon" /></div>
-                    <span class="tech-chip__label">HTML</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg" alt="CSS technology icon" /></div>
-                    <span class="tech-chip__label">CSS</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sass/sass-original.svg" alt="SASS technology icon" /></div>
-                    <span class="tech-chip__label">SASS</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-plain.svg" alt="JavaScript technology icon" /></div>
-                    <span class="tech-chip__label">JavaScript</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg" alt="PHP technology icon" /></div>
-                    <span class="tech-chip__label">PHP</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" alt="React technology icon" /></div>
-                    <span class="tech-chip__label">React</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" alt="Node technology icon" /></div>
-                    <span class="tech-chip__label">Node</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg" alt="MongoDB technology icon" /></div>
-                    <span class="tech-chip__label">MongoDB</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuresqldatabase/azuresqldatabase-original.svg" alt="SQL technology icon" /></div>
-                    <span class="tech-chip__label">SQL</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" alt="Python technology icon" /></div>
-                    <span class="tech-chip__label">Python</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><i class="devicon-django-plain"></i></div>
-                    <span class="tech-chip__label">Django</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dot-net/dot-net-original.svg" alt=".NET technology icon" /></div>
-                    <span class="tech-chip__label">.NET</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/csharp/csharp-original.svg" alt="C# technology icon" /></div>
-                    <span class="tech-chip__label">C#</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg" alt="C++ technology icon" /></div>
-                    <span class="tech-chip__label">C++</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/kotlin/kotlin-original.svg" alt="Kotlin technology icon" /></div>
-                    <span class="tech-chip__label">Kotlin</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/android/android-plain.svg" alt="Android technology icon" /></div>
-                    <span class="tech-chip__label">Android</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><i class="devicon-wordpress-plain"></i></div>
-                    <span class="tech-chip__label">WordPress</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" alt="Git technology icon" /></div>
-                    <span class="tech-chip__label">Git</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" alt="Docker technology icon" /></div>
-                    <span class="tech-chip__label">Docker</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg" alt="Linux technology icon" /></div>
-                    <span class="tech-chip__label">Linux</span>
-                </div>
-                <div class="tech-chip">
-                    <div class="tech-chip__icon"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vim/vim-original.svg" alt="Vim technology icon" /></div>
-                    <span class="tech-chip__label">Vim</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer class="footer">
-        <div class="container">
-            <p>Copyright &copy; Domen Hribernik <span id="currentYear"></span></p>
-        </div>
-    </footer>
+    <site-footer></site-footer>
 
     <script type="module" src="../../components/main-navbar.js"></script>
-    <script type="module" src="../../components/project-data.js"></script>
-    <script type="module" src="../../components/project-card.js"></script>
-    <script type="module" src="../../components/projects-grid.js"></script>
+    <script type="module" src="../../components/site-footer.js"></script>
     <script src="../../views/homepage/kinetic.js"></script>
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
     <script src="../../components/tawk-chat.js"></script>
     <script src="../../components/gtranslate.js"></script>
-    <site-footer></site-footer>
-    <script type="module" src="../../components/site-footer.js"></script>
 </body>
 
 </html>

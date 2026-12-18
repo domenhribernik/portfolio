@@ -263,11 +263,6 @@
         "purpose": "The tool-surface variant of the hard offset. Ink instead of accent."
       },
       {
-        "name": "ambient-lift",
-        "value": "0 12px 30px rgba(28, 26, 23, 0.08)",
-        "purpose": "The project card on views/about, on hover, paired with translateY(-4px)."
-      },
-      {
         "name": "tile-lift",
         "value": "0 0 0 1px rgba(28, 26, 23, 0.4), 0 14px 32px -12px rgba(28, 26, 23, 0.28)",
         "purpose": "The project tile frame on hover or focus. The resting hairline ring darkens and a soft shadow appears under it; the tile does not move."
@@ -392,14 +387,6 @@
       "css": ".ds-tile { max-width: 380px; } .ds-tile__link { display: block; color: inherit; text-decoration: none; border-radius: 4px; } .ds-tile__link:focus-visible { outline: 2px solid #d4451f; outline-offset: 6px; } .ds-tile__frame { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 3px; background: #efe9dd; box-shadow: 0 0 0 1px rgba(28, 26, 23, 0.14); transition: box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-tile__shot { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, #efe9dd 0%, #e2dac9 100%); background-size: 100% 300%; background-position: 50% 0%; transition: background-position 0.9s cubic-bezier(0.22, 1, 0.36, 1); } .ds-tile__link:hover .ds-tile__frame, .ds-tile__link:focus-visible .ds-tile__frame { box-shadow: 0 0 0 1px rgba(28, 26, 23, 0.4), 0 14px 32px -12px rgba(28, 26, 23, 0.28); } .ds-tile__link:hover .ds-tile__shot, .ds-tile__link:focus-visible .ds-tile__shot { background-position: 50% 100%; transition: background-position 6s cubic-bezier(0.45, 0, 0.4, 1); } .ds-tile__title { margin: 1rem 0 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 1.25rem; line-height: 1.15; letter-spacing: -0.01em; color: #1c1a17; text-wrap: balance; } .ds-tile__name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; text-decoration-color: transparent; transition: text-decoration-color 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); } .ds-tile__link:hover .ds-tile__name, .ds-tile__link:focus-visible .ds-tile__name { text-decoration-color: #d4451f; } .ds-tile__blurb { margin: 0.4rem 0 0; max-width: 62ch; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.95rem; line-height: 1.55; color: #6b6256; } @media (prefers-reduced-motion: reduce) { .ds-tile__frame, .ds-tile__shot, .ds-tile__name { transition: none; } .ds-tile__link:hover .ds-tile__shot, .ds-tile__link:focus-visible .ds-tile__shot { background-position: 50% 0%; } }"
     },
     {
-      "name": "Project Card",
-      "kind": "card",
-      "refersTo": "card-project",
-      "description": "The older shared card rendered by <project-card>, now only on views/about. Carries a soft ambient shadow on hover only.",
-      "html": "<article class=\"ds-card\"><div class=\"ds-card__image\"><span class=\"ds-card__badge\">New</span></div><div class=\"ds-card__content\"><h3 class=\"ds-card__title\">Rocks</h3><p class=\"ds-card__desc\">A procedural rock generator you can steer, built on Three.js.</p><div class=\"ds-card__footer\"><a class=\"ds-card__link\" href=\"#\">Visit site</a></div></div></article>",
-      "css": ".ds-card { background: #fffdf8; border: 1px solid rgba(28, 26, 23, 0.12); border-radius: 4px; display: flex; flex-direction: column; overflow: hidden; max-width: 320px; transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s ease, box-shadow 0.35s ease; } .ds-card:hover { transform: translateY(-4px); border-color: #d4451f; box-shadow: 0 12px 30px rgba(28, 26, 23, 0.08); } .ds-card__image { position: relative; height: 150px; background: #efe9dd; border-bottom: 1px solid rgba(28, 26, 23, 0.12); } .ds-card__badge { position: absolute; top: 0.75rem; right: 0.75rem; background: #1c1a17; color: #f6f2ea; padding: 0.2rem 0.6rem; border-radius: 2px; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; } .ds-card__content { display: flex; flex-direction: column; flex-grow: 1; padding: 1.5rem; } .ds-card__title { margin: 0 0 0.6rem; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.3rem; font-weight: 800; color: #1c1a17; } .ds-card__desc { margin: 0 0 1.25rem; font-family: 'IBM Plex Sans', sans-serif; color: #6b6256; line-height: 1.6; font-size: 0.95rem; } .ds-card__footer { margin-top: auto; } .ds-card__link { display: inline-flex; align-items: center; gap: 0.4rem; color: #1c1a17; font-family: 'IBM Plex Sans', sans-serif; font-weight: 500; font-size: 0.85rem; text-decoration: none; padding-bottom: 2px; border-bottom: 1px solid #d4451f; transition: color 0.25s ease; } .ds-card__link:hover, .ds-card__link:focus-visible { color: #d4451f; outline: none; }"
-    },
-    {
       "name": "Nav Link",
       "kind": "nav",
       "refersTo": "nav-link",
@@ -447,7 +434,7 @@
       },
       {
         "name": "The Fraunces Migration Rule",
-        "body": "Bricolage Grotesque is the display face. Fraunces is the previous one and now survives only on the signed-in tools: views/account, views/admin, views/ip, views/download, views/masaza, plus the costume views views/recipes and views/nebo, which own their palettes. views/projects was converted, and the body.editorial fallbacks in base-style.css now ask for Bricolage (they used to name a face those pages never loaded, so every project card title on views/about rendered in the browser's default serif). That is documented drift, not a second option. New surfaces use Bricolage; convert a Fraunces surface when you are already working in it, not as a separate errand.",
+        "body": "Bricolage Grotesque is the display face. Fraunces is the previous one and now survives only on the signed-in tools: views/account, views/admin, views/ip, views/download, views/masaza, plus the costume views views/recipes and views/nebo, which own their palettes. views/projects was converted, and the body.editorial fallbacks in base-style.css now ask for Bricolage (they used to name a face those pages never loaded, so every title on the old views/about project cards rendered in the browser's default serif). That is documented drift, not a second option. New surfaces use Bricolage; convert a Fraunces surface when you are already working in it, not as a separate errand.",
         "section": "typography"
       },
       {
@@ -457,7 +444,7 @@
       },
       {
         "name": "The Flat-At-Rest Rule",
-        "body": "If an element has a shadow before the user touches it, that shadow is wrong. A zero-offset, zero-blur ring standing in for a hairline is a border, not a shadow. The licensed soft shadows are the project tile's and the project card's hover lifts, nothing else.",
+        "body": "If an element has a shadow before the user touches it, that shadow is wrong. A zero-offset, zero-blur ring standing in for a hairline is a border, not a shadow. The one licensed soft shadow is the project tile's hover lift.",
         "section": "elevation"
       },
       {
@@ -490,7 +477,7 @@
       "Don't use Inter, Roboto, Arial, or a system stack. The font-family: 'Inter' on body in base-style.css belongs to the retired dark theme.",
       "Don't reintroduce the legacy indigo #667eea, the navy gradients (#0f172a, #1a202c, #2d3748), the 16px radius, or gradient-filled text. All four are the confirmed anti-reference, still visible in base-style.css :root and .hero h1.",
       "Don't mix two accents inside one section.",
-      "Don't put a shadow on anything at rest, or use a soft blurred drop shadow anywhere except the project tile's and project card's hover lifts.",
+      "Don't put a shadow on anything at rest, or use a soft blurred drop shadow anywhere except the project tile's hover lift.",
       "Don't dress a project listing in gradient-and-icon plates, ordinals, badges or edition furniture. The work is the picture.",
       "Don't exceed a 4px radius on any editorial surface. The 999px pill and 16px --border-radius in the :root block are legacy.",
       "Don't use a pure grey, a pure black, or a pure white. Every neutral in this system is warm.",
