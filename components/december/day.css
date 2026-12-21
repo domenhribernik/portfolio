@@ -1,0 +1,104 @@
+/* Structure shared by the four December pages. Colour, type and the shape of
+   the list belong to each view's style.css. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font: 400 1.0625rem/1.5 var(--body);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p, ol { margin: 0; padding: 0; }
+ol { list-style: none; }
+::selection { background: var(--text); color: var(--ground); }
+
+main {
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ground) var(--knit, none) var(--knit-x, 0) 0 / var(--knit-size, auto);
+}
+
+main.is-locked { height: 100vh; height: 100svh; }
+
+.stage { position: relative; flex: none; }
+.is-locked .stage { height: 100%; }
+
+/* Above the list, whose shadows and strings must not land on the scene. */
+.knit { position: absolute; top: 0; z-index: 2; display: block; }
+
+/* At noon: the finished countdown, loose over the opened page, and the roll
+   it is being wound into. See rollUp() in day.js. */
+.sheet, .roll { position: absolute; top: 0; z-index: 5; pointer-events: none; will-change: transform; }
+.sheet { left: 0; right: 0; overflow: hidden; }
+.sheet > div { position: relative; will-change: transform; }
+.sheet canvas { position: absolute; top: 0; }
+.hem { position: relative; display: block; flex: none; }
+
+.is-locked .hem { display: none; }
+
+/* A woven label sewn onto the knitting. */
+.label {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    bottom: calc(var(--row, 8px) * 3);
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    padding: 0.8rem 1.6rem 0.9rem;
+    transform: translateX(-50%);
+    text-align: center;
+    text-wrap: balance;
+    background: var(--label);
+    color: var(--label-text);
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.28);
+}
+
+/* The two tacks that hold it on. */
+.label::before, .label::after {
+    content: '';
+    position: absolute;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    border-left: 2px dashed var(--thread);
+}
+.label::before { left: 0.45rem; }
+.label::after { right: 0.45rem; }
+
+.label h1 { font: var(--label-head); letter-spacing: var(--label-tracking, 0); }
+.label p { margin-top: 0.15rem; }
+
+.is-open .stage .label { visibility: hidden; }
+
+.day {
+    position: relative;
+    z-index: 1;
+    flex: 1 0 auto;
+    width: min(100% - 2rem, 44rem);
+    margin: 0 auto;
+    padding: 2.5rem 0 4.5rem;
+}
+.day[hidden] { display: none; }
+
+.plan time { font-variant-numeric: tabular-nums; }
+.plan h2 { text-wrap: balance; overflow-wrap: anywhere; }
+.plan p { text-wrap: pretty; overflow-wrap: anywhere; max-width: 60ch; }
+.plan a { color: inherit; text-underline-offset: 0.18em; }
+.plan a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+.hidden-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

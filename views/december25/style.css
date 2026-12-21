@@ -1,0 +1,73 @@
+/* December 25: gift tags tied onto the jumper, no two hung quite straight. */
+
+:root {
+    --ground: #b3131f;
+    --text: #4a0a12;
+    --body: "Karla", sans-serif;
+    --label: #fff3dc;
+    --label-text: #7f0c1b;
+    --thread: #11603f;
+    --label-head: 800 1.6rem/1.15 "Bricolage Grotesque", sans-serif;
+    --label-tracking: -0.02em;
+}
+
+.day { padding-top: 2.5rem; }
+
+.plan { display: grid; gap: 1.5rem; }
+
+.plan li {
+    --tag: #fff3dc;
+    position: relative;
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+    width: 92%;
+    padding: 1.4rem 1.5rem 1.5rem 4rem;
+    transform: rotate(-0.7deg);
+    filter: drop-shadow(0 4px 5px rgb(60 0 8 / 0.4));
+}
+
+/* The tag: cut corners at the tied end, with a real hole through it. */
+.plan li::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--tag);
+    clip-path: polygon(1.7rem 0, 100% 0, 100% 100%, 1.7rem 100%, 0 calc(100% - 1.7rem), 0 1.7rem);
+    -webkit-mask: radial-gradient(circle at 1.9rem 50%, #0000 0.42rem, #000 0.46rem);
+    mask: radial-gradient(circle at 1.9rem 50%, #0000 0.42rem, #000 0.46rem);
+}
+
+/* String, from the hole off the edge of the page. */
+.plan li::after {
+    content: '';
+    position: absolute;
+    top: calc(50% - 1.5px);
+    right: calc(100% - 1.9rem);
+    width: 50vw;
+    height: 3px;
+    background: #f7b733;
+    border-radius: 2px;
+}
+
+.plan li:nth-child(even) {
+    --tag: #11603f;
+    justify-self: end;
+    padding: 1.4rem 4rem 1.5rem 1.5rem;
+    color: #fff3dc;
+    transform: rotate(0.8deg);
+}
+.plan li:nth-child(even)::before { transform: scaleX(-1); }
+.plan li:nth-child(even)::after { right: auto; left: calc(100% - 1.9rem); }
+
+.plan time, .plan h2 { font-family: "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }
+.plan time { font-weight: 800; font-size: 1.75rem; line-height: 1.15; color: #b3131f; }
+.plan li:nth-child(even) time { color: #f7b733; }
+.plan h2 { font-weight: 700; font-size: 1.375rem; line-height: 1.2; }
+.plan p { margin-top: 0.2rem; }
+
+@media (max-width: 480px) {
+    .plan li { grid-template-columns: 1fr; gap: 0.15rem; width: 95%; padding-block: 1.1rem 1.2rem; }
+}

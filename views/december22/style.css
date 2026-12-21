@@ -1,0 +1,50 @@
+/* December 22: one long woven label, sewn onto cobalt knitting. */
+
+:root {
+    --ground: #1f4fa8;
+    --text: #173a80;
+    --body: "Archivo", sans-serif;
+    --label: #fbfdff;
+    --label-text: #173a80;
+    --thread: #8fbbe0;
+    --label-head: 800 1.5rem/1.15 "Archivo", sans-serif;
+}
+
+.label h1, .plan time, .plan h2 { font-stretch: 112%; }
+
+.plan {
+    position: relative;
+    padding: 0.75rem 2rem;
+    background: var(--label);
+    box-shadow: 0 3px 8px rgb(8 22 60 / 0.35);
+}
+
+/* Sewn down along both short ends. */
+.plan::before, .plan::after {
+    content: '';
+    position: absolute;
+    left: 0.7rem;
+    right: 0.7rem;
+    border-top: 2px dashed var(--thread);
+}
+.plan::before { top: 0.55rem; }
+.plan::after { bottom: 0.55rem; }
+
+.plan li {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    align-items: baseline;
+    padding: 1.35rem 0;
+}
+.plan li + li { border-top: 1px solid #c3d9ec; }
+
+.plan time { font-weight: 800; font-size: 1.5rem; line-height: 1.2; color: #1f4fa8; }
+.plan h2 { font-weight: 700; font-size: 1.25rem; line-height: 1.25; }
+.plan p { margin-top: 0.25rem; color: #3c5a94; }
+
+@media (max-width: 480px) {
+    .plan { padding-inline: 1.25rem; }
+    .plan li { grid-template-columns: 5.2rem 1fr; }
+    .plan time { font-size: 1.25rem; }
+    .plan h2 { font-size: 1.125rem; }
+}

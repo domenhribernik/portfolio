@@ -50,6 +50,11 @@ All page directories live under [views/](views/), **named to match their URL pat
 
 `account`, `admin`, `dashboard`, `download`, `list`, `masaza`, `medication`, `pricing`, `seo`, `vrata`, and `iliana` (which holds `iliana/anniversary` and `iliana/valentine`).
 
+`december22` to `december25` are the same but stricter, printed on QR codes: no analytics, no
+consent banner, no footer, and not in `robots.txt` either (a `Disallow` would announce them).
+Each opens at noon on its day; `?unlock` opens it now, `?unlock=10` counts down from ten. Their
+activities stay in each `index.html`, because scripts are cached for a week and HTML is not.
+
 `download` is also **local only**: excluded from the deploy in `.github/workflows/deploy.yml` (and `NOT_DEPLOYED` in `tools/seo/config.js`). Keep it that way; its proxy runs yt-dlp with no auth.
 
 Everything else under `views/` is public. One exception to the "public means portfolio" rule: `views/wishlist` is a friend's housewarming list shared by link (public, `noindex`); it does not belong in `project-data.js`, the dashboard or the navbar.

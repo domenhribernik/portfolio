@@ -1,0 +1,46 @@
+/* December 23: the list is written straight onto the snow, each hour a
+   waymark like the ones on the trail. */
+
+:root {
+    --ground: #f0f3f4;
+    --text: #12363d;
+    --body: "Barlow", sans-serif;
+    --label: #12363d;
+    --label-text: #fff3df;
+    --thread: #e2672b;
+    --label-head: 700 1.9rem/1.05 "Barlow Condensed", sans-serif;
+}
+
+.day { padding-top: 1.5rem; padding-bottom: 3rem; }
+
+.plan { display: grid; grid-template-columns: minmax(7.5rem, max-content) 1fr; column-gap: 1.5rem; }
+
+/* Every sign is as wide as the longest time, which may be a range. */
+.plan li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: max-content 1fr;
+    grid-template-columns: subgrid;
+    column-gap: inherit;
+    align-items: start;
+    padding: 1.1rem 0;
+}
+
+.plan time {
+    padding: 0.3rem 1.5rem 0.4rem 0.9rem;
+    font: 700 1.9rem/1.1 "Barlow Condensed", sans-serif;
+    color: #fff3df;
+    background: #12363d;
+    clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 50%, calc(100% - 0.9rem) 100%, 0 100%);
+}
+.plan li:nth-child(3n + 2) time { background: #a8431a; }
+.plan li:nth-child(3n) time { background: #5b4f86; }
+
+.plan h2 { padding-top: 0.3rem; font: 700 1.75rem/1.15 "Barlow Condensed", sans-serif; }
+.plan p { margin-top: 0.15rem; color: #1d434b; font-weight: 500; }
+
+@media (max-width: 480px) {
+    .plan { grid-template-columns: minmax(6.2rem, max-content) 1fr; column-gap: 0.6rem; }
+    .plan time { font-size: 1.6rem; }
+    .plan h2 { font-size: 1.55rem; }
+}

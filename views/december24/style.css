@@ -1,0 +1,61 @@
+/* December 24: every hour is a lit window. */
+
+:root {
+    --ground: #1c1b4b;
+    --text: #eef0fb;
+    --body: "Alegreya", serif;
+    --label: #7a2f45;
+    --label-text: #fff1d6;
+    --thread: #ffc145;
+    --label-head: 600 2.1rem/1 "Grenze Gotisch", serif;
+}
+
+body { font-size: 1.1875rem; }
+
+.day { padding-top: 1.5rem; padding-bottom: 3rem; }
+
+.plan li {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1.6rem;
+    align-items: center;
+    padding: 0.9rem 0;
+}
+
+/* A mullioned window: small panes above, the hour in the big one below, and
+   snow on the sill. */
+.plan time {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    height: 6.4rem;
+    padding-bottom: 0.75rem;
+    font: 600 2.3rem/1 "Grenze Gotisch", serif;
+    color: #3a1c0c;
+    background:
+        linear-gradient(#12113a, #12113a) 50% 0 / 5px 2.3rem no-repeat,
+        linear-gradient(#12113a, #12113a) 0 2.3rem / 100% 5px no-repeat,
+        linear-gradient(#ffd873, #ffb13d);
+    border: 5px solid #12113a;
+    border-radius: 1.4rem 1.4rem 0 0;
+    box-shadow: 0 10px 34px rgb(255 177 61 / 0.3);
+}
+.plan time::after {
+    content: '';
+    position: absolute;
+    left: -0.8rem;
+    right: -0.8rem;
+    bottom: -0.65rem;
+    height: 0.6rem;
+    background: #eef0fb;
+    border-radius: 0.4rem 0.5rem 0.15rem 0.15rem;
+}
+
+.plan h2 { font: 600 1.9rem/1.1 "Grenze Gotisch", serif; color: #ffd873; }
+.plan p { margin-top: 0.15rem; color: #d5d8f3; }
+
+@media (max-width: 480px) {
+    .plan li { grid-template-columns: 5.8rem 1fr; gap: 1.1rem; }
+    .plan time { height: 5.8rem; font-size: 1.95rem; }
+    .plan h2 { font-size: 1.7rem; }
+}
