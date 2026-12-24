@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { opensAt, timeLeft, isSameDay } from '../components/december/logic.js';
 import { star, setType, LETTERS, DIGITS } from '../components/december/motifs.js';
 
@@ -30,6 +30,17 @@ test('the pages are noindexed, untracked and linked from nowhere', () => {
         'views/projects/index.html', 'views/dashboard/index.html', 'tools/seo/config.js']) {
         assert.doesNotMatch(read(file), /december2\d/, `${file} mentions a December page`);
     }
+});
+
+test('the gift on the 24th has its film, light enough for a phone', () => {
+    const html = read('views/december24/index.html');
+    for (const attr of ['src', 'poster']) {
+        const [, path] = new RegExp(`${attr}="../../(assets/iliana/[^"]+)"`).exec(html);
+        const file = new URL(`../${path}`, import.meta.url);
+        assert.ok(existsSync(file), path);
+        assert.ok(statSync(file).size < 12e6, `${path} is too heavy`);
+    }
+    assert.doesNotMatch(html, /Activity (one|two|three|four|five|six)/);
 });
 
 test('unlock parameter: absent waits, bare opens, a number counts down', () => {

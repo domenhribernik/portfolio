@@ -1,0 +1,87 @@
+/* The knitted gift above the list, and the film inside it. */
+
+.gift { padding: 1.5rem 0 2.75rem; text-align: center; }
+
+/* Gift and film share one cell, so the film can grow out of the box. */
+.gift-stage { position: relative; display: grid; justify-items: center; align-items: start; }
+.gift-stage > * { grid-area: 1 / 1; }
+
+.gift-box {
+    display: grid;
+    justify-items: center;
+    padding: 0.5rem 1rem;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    transform-origin: 50% 100%;
+}
+.gift-box[hidden], .gift-video[hidden] { display: none; }
+.gift-box canvas { display: block; position: relative; }
+
+/* Candlelight behind the box, and the light that gets out under the lid. */
+.gift-glow {
+    position: absolute;
+    inset: -12%;
+    background: radial-gradient(closest-side, rgb(255 197 92 / 0.75), rgb(255 177 61 / 0.3) 50%, transparent);
+    opacity: 0.35;
+}
+.gift-seam {
+    position: relative;
+    width: 74%;
+    height: 0;
+    opacity: 0;
+}
+.gift-seam::before {
+    content: '';
+    position: absolute;
+    inset: -5px 0 -3px;
+    background: #fff6d8;
+    border-radius: 50%;
+    box-shadow: 0 0 14px 6px #ffd873, 0 0 42px 14px rgb(255 177 61 / 0.7);
+}
+
+/* A loose stitch, thrown out with the lid. */
+.gift-stitch { position: absolute; z-index: 3; pointer-events: none; }
+.gift-box:focus-visible { outline: 3px solid #ffc145; outline-offset: 4px; border-radius: 0.5rem; }
+
+/* Something inside wants out. */
+.gift-box .gift-lid { z-index: 1; animation: gift-peek 4.5s ease-in-out infinite; }
+.gift-box:hover .gift-lid { animation-duration: 1.8s; }
+.gift-box:disabled .gift-lid { animation: none; }
+
+@keyframes gift-peek {
+    0%, 72%, 100% { transform: none; }
+    78% { transform: translateY(-9px) rotate(-3deg); }
+    84% { transform: none; }
+    90% { transform: translateY(-6px) rotate(2.5deg); }
+    95% { transform: none; }
+}
+
+.gift-video {
+    z-index: 2;
+    width: min(100%, 24rem, 80vh * 9 / 16);
+    width: min(100%, 24rem, 80svh * 9 / 16);
+    height: auto;
+    aspect-ratio: 9 / 16;
+    background: #12113a;
+    border: 5px solid #12113a;
+    border-radius: 1.1rem;
+    box-shadow: 0 10px 34px rgb(255 177 61 / 0.3);
+}
+
+.gift-sound {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    font-size: 1.0625rem;
+    color: #d5d8f3;
+}
+.gift-sound svg { width: 1.3em; height: 1.3em; flex: none; color: #ffc145; }
+
+@media (prefers-reduced-motion: reduce) {
+    .gift-box .gift-lid { animation: none; }
+}
