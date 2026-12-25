@@ -1,5 +1,5 @@
 /* The four December pages are printed on QR codes, so two things must hold:
-   they open at noon on their own day and not before, and nothing on the site
+   they open on time on their own day and not before, and nothing on the site
    leads to them. */
 
 import { test } from 'node:test';
@@ -12,10 +12,11 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const DAYS = [22, 23, 24, 25];
 const NOON = Date.parse('2026-12-22T12:00:00+01:00');
 
-test('each page opens at noon, Slovenian time, on its own day', () => {
+//? Noon, except the 25th: at ten there is still coffee and breakfast to be had.
+test('each page opens on its own day, Slovenian time', () => {
     for (const day of DAYS) {
         const [, opens] = /data-opens="([^"]+)"/.exec(read(`views/december${day}/index.html`));
-        assert.equal(new Date(opens).toISOString(), `2026-12-${day}T11:00:00.000Z`);
+        assert.equal(new Date(opens).toISOString(), `2026-12-${day}T${day === 25 ? '09' : '11'}:00:00.000Z`);
     }
 });
 

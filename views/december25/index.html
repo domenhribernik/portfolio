@@ -11,71 +11,113 @@
     <link rel="stylesheet" href="../../assets/fonts/fonts.css">
     <link rel="stylesheet" href="../../components/december/day.css">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="planner.css">
     <script type="module" src="script.js"></script>
+    <script type="module" src="planner.js"></script>
 </head>
 
 <body>
-    <main class="is-locked" data-opens="2026-12-25T12:00:00+01:00">
+    <main class="is-locked" data-opens="2026-12-25T10:00:00+01:00">
         <p class="hidden-text announce" aria-live="polite"></p>
 
         <div class="stage">
             <canvas class="knit" aria-hidden="true"></canvas>
             <div class="label">
                 <h1>No peeking.</h1>
-                <p data-today="This opens today at noon.">This opens on December 25 at noon.</p>
+                <p data-today="This opens today at 10 in the morning.">This opens on December 25 at 10 in the morning.</p>
                 <p class="hidden-text spoken" role="timer"></p>
                 <noscript><p>The countdown needs JavaScript to run.</p></noscript>
             </div>
         </div>
 
-        <!-- The day. One <li> per activity; the <p> is optional.
-             The list lives in this file on purpose: HTML is never cached on
-             the server, scripts are for a week, so edits here show at once. -->
+        <!-- The day, planned by whoever holds the phone. One <li> per activity:
+               data-from, data-until   when it may start (24:30 is half past midnight)
+               data-lasts              minutes, so two things never overlap
+               data-name               what the scarf calls it
+               .reward                 said once it is picked
+               .oops                   said when it is too late
+             The hours and words live in this file on purpose: HTML is never
+             cached on the server, scripts are for a week, so edits here show at
+             once. Preview: ?unlock&at=20:30 (a preview is not remembered). -->
         <section class="day" hidden>
             <h1 class="hidden-text">December 25</h1>
-            <ol class="plan">
-                <li>
-                    <time datetime="12:00">12:00</time>
-                    <div>
-                        <h2>Activity one</h2>
-                        <p>A line about it: where, and what to bring.</p>
-                    </div>
+
+            <div class="scarf" hidden>
+                <h2 class="hidden-text">Our day so far</h2>
+                <canvas class="fringe" aria-hidden="true"></canvas>
+                <ol class="bands"></ol>
+                <canvas class="fringe" aria-hidden="true"></canvas>
+            </div>
+
+            <h2 class="question">What are we doing now?</h2>
+
+            <div class="sky">
+                <canvas aria-hidden="true"></canvas>
+                <input type="range" aria-label="Time to plan for">
+            </div>
+            <p class="hint">Drag the sun to plan ahead.</p>
+
+            <ul class="choices">
+                <li data-activity="coffee" data-name="Coffee" data-from="06:00" data-until="14:00" data-lasts="30">
+                    <h3>Dom makes me coffee</h3>
+                    <p class="reward">Stay where you are. It comes to you.</p>
+                    <p class="oops">The pot is cold and Dom drank the last of it.</p>
                 </li>
-                <li>
-                    <time datetime="13:30">13:30</time>
-                    <div>
-                        <h2>Activity two</h2>
-                        <p>A line about it: where, and what to bring.</p>
-                    </div>
+                <li data-activity="breakfast" data-name="Breakfast" data-from="06:00" data-until="13:00" data-lasts="45">
+                    <h3>Dom makes me breakfast</h3>
+                    <p class="reward">Pancakes. You get the top one.</p>
+                    <p class="oops">The kitchen is closed. Dom ate your pancakes.</p>
                 </li>
-                <li>
-                    <time datetime="15:00">15:00</time>
-                    <div>
-                        <h2>Activity three</h2>
-                    </div>
+                <li data-activity="massage" data-name="Massage" data-from="10:00" data-until="23:00" data-lasts="45">
+                    <h3>Dom gives me a massage</h3>
+                    <p class="reward">Lie down. Dom does the rest.</p>
+                    <p class="oops">Dom's hands have gone to bed.</p>
                 </li>
-                <li>
-                    <time datetime="17:00">17:00</time>
-                    <div>
-                        <h2>Activity four</h2>
-                        <p>A line about it: where, and what to bring.</p>
-                    </div>
+                <li data-activity="games" data-name="Board games" data-from="10:00" data-until="22:30" data-lasts="90">
+                    <h3>We play board games</h3>
+                    <p class="reward">You pick the game. Dom picks a fight with the rules.</p>
+                    <p class="oops">The dice are back in the box.</p>
                 </li>
-                <li>
-                    <time datetime="19:00">19:00</time>
-                    <div>
-                        <h2>Activity five</h2>
-                    </div>
+                <li data-activity="lake" data-name="To the lake" data-from="12:30" data-until="16:00" data-lasts="120">
+                    <h3>We walk to the lake</h3>
+                    <p class="reward">Leave now and we get the last of the sun.</p>
+                    <p class="oops">The sun beat us to it.</p>
                 </li>
-                <li>
-                    <time datetime="21:00">21:00</time>
-                    <div>
-                        <h2>Activity six</h2>
-                        <p>A line about it: where, and what to bring.</p>
-                    </div>
+                <li data-activity="anywhere" data-name="To anywhere" data-from="10:00" data-until="21:00" data-lasts="60">
+                    <h3>We walk to anywhere</h3>
+                    <p class="reward">The compass says {way}. Coats on.</p>
+                    <p class="oops">Anywhere is closed for the night.</p>
                 </li>
-            </ol>
+                <li data-activity="movie" data-name="A film" data-from="14:00" data-until="22:00" data-lasts="135">
+                    <h3>We watch a film</h3>
+                    <p class="reward">Lights off, blanket on, phones away.</p>
+                    <p class="oops">Too late for a whole film. One of us would snore.</p>
+                </li>
+                <li data-activity="series" data-name="A series" data-from="10:00" data-until="23:30" data-lasts="60">
+                    <h3>We watch a series</h3>
+                    <p class="reward">One episode. You know how this ends.</p>
+                    <p class="oops">Even the TV is asleep.</p>
+                </li>
+                <li data-activity="sauna" data-name="Sauna" data-from="19:00" data-until="22:30" data-lasts="90">
+                    <h3>We go to the sauna</h3>
+                    <p class="reward">Hot inside, stars outside.</p>
+                    <p class="oops">The stove has gone out.</p>
+                </li>
+            </ul>
         </section>
+
+        <dialog class="moment" aria-labelledby="moment-title">
+            <div class="moment-sheet">
+                <div class="moment-inner">
+                    <canvas aria-hidden="true"></canvas>
+                    <div class="moment-label">
+                        <h2 id="moment-title"></h2>
+                        <p></p>
+                        <button type="button">Knit it into our day</button>
+                    </div>
+                </div>
+            </div>
+        </dialog>
 
         <canvas class="hem" aria-hidden="true"></canvas>
     </main>

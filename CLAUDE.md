@@ -52,7 +52,7 @@ All page directories live under [views/](views/), **named to match their URL pat
 
 `december22` to `december25` are the same but stricter, printed on QR codes: no analytics, no
 consent banner, no footer, and not in `robots.txt` either (a `Disallow` would announce them).
-Each opens at noon on its day; `?unlock` opens it now, `?unlock=10` counts down from ten. Their
+Each opens at noon on its day (the 25th at 10:00); `?unlock` opens it now, `?unlock=10` counts down from ten. Their
 activities stay in each `index.html`, because scripts are cached for a week and HTML is not.
 
 `download` is also **local only**: excluded from the deploy in `.github/workflows/deploy.yml` (and `NOT_DEPLOYED` in `tools/seo/config.js`). Keep it that way; its proxy runs yt-dlp with no auth.
