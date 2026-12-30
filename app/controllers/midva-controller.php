@@ -277,7 +277,7 @@ function notifyPartner(array $couple, array $kind, int $momentId): void
 
     // This shape is what iOS 18.4 and later shows by itself. sw.js reads the same.
     $title   = str_replace('{name}', $couple['me']['name'] ?? 'your partner', $kind['notification']);
-    $page    = getenv('MIDVA_URL') ?: 'https://domenhribernik.com/views/midva/';
+    $page    = getenv('MIDVA_URL') ?: 'https://domenhribernik.com/midva/';
     $message = (string) json_encode([
         'web_push'     => 8030,
         'notification' => [
