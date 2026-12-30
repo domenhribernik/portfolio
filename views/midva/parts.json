@@ -1,0 +1,21 @@
+{
+  "one": {
+    "skin": ["tone-1", "tone-2", "tone-3", "tone-4", "tone-5"],
+    "face": ["round", "oval"],
+    "hair": ["short-curly", "crop", "buzz", "afro", "bob", "bun", "long-side", "long-wavy"],
+    "hairColor": ["black", "dark-brown", "brown", "auburn", "copper", "blonde", "grey", "pink"],
+    "eyes": ["round", "almond", "wide"],
+    "eyeColor": ["brown", "hazel", "green", "blue", "grey"],
+    "brows": ["soft", "straight", "bushy"],
+    "nose": ["small", "button", "long"],
+    "mouth": ["wide", "small", "full"],
+    "topColor": ["moss", "tomato", "marigold", "navy", "plum", "cream"]
+  },
+  "optional": {
+    "beard": ["stubble", "full", "moustache"],
+    "glasses": ["round", "square"]
+  },
+  "many": {
+    "extras": ["freckles", "lashes", "mole", "earrings"]
+  }
+}

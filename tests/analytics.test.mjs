@@ -38,7 +38,7 @@ const TRACKED_UNLISTED = [
 ];
 
 /* Unlisted or personal views that must NOT load analytics. */
-const UNTRACKED = ['account', 'admin', 'download', 'masaza', 'medication', 'seo'];
+const UNTRACKED = ['account', 'admin', 'download', 'masaza', 'medication', 'midva', 'seo'];
 
 /* Every index.html at or under views/<dir>. */
 function pagesUnder(dir) {
