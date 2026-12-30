@@ -546,9 +546,14 @@ $isLocalJpeg = function (string $path): bool {
 
 $res = $create(['name' => 'ZZtest jar', 'image_url' => SHOP . '/jar.webp'] + $draft, $ADMIN_SID);
 $jarItem = $res['body']['item'] ?? [];
-check('a picture saved by URL is copied here as a JPEG, WebP included',
-    $res['status'] === 201 && $isLocalJpeg($imagePath($jarItem)), $res['raw']);
-check('with its dimensions', (int) ($jarItem['image']['width'] ?? 0) === 64 && (int) ($jarItem['image']['height'] ?? 0) === 48);
+// Some XAMPP builds ship a GD that cannot read WebP, which is not the app's to fix.
+if (extension_loaded('gd') && !function_exists('imagecreatefromwebp')) {
+    echo "  --  skipped the WebP picture checks: this PHP's GD has no WebP support\n";
+} else {
+    check('a picture saved by URL is copied here as a JPEG, WebP included',
+        $res['status'] === 201 && $isLocalJpeg($imagePath($jarItem)), $res['raw']);
+    check('with its dimensions', (int) ($jarItem['image']['width'] ?? 0) === 64 && (int) ($jarItem['image']['height'] ?? 0) === 48);
+}
 
 $res = $create(['name' => 'ZZtest broken', 'image_url' => SHOP . '/not-an-image'] + $draft, $ADMIN_SID);
 check('a picture that will not load still saves the item, without one, and says so',
