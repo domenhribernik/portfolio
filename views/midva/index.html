@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Midva</title>
+    <meta name="theme-color" content="#9fd0d8">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Midva">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <!-- base-style.css is deliberately NOT linked: its body gradient would sit
+         over this page's own paper ground. -->
+    <link rel="stylesheet" href="../../assets/fonts/fonts.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = { theme: { extend: {
+        fontFamily: { sans: ['"Baloo 2"', 'ui-rounded', 'system-ui', 'sans-serif'] },
+        colors: { sky: '#9fd0d8', sheet: '#fffaf0', ink: '#2a211c', soft: '#6b5a4e', edge: '#e9dcc4', berry: '#b93a2c' },
+    } } };
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="font-sans font-medium bg-sky text-ink m-0">
+
+    <main id="app" class="h-dvh max-w-[520px] mx-auto flex flex-col overflow-hidden" data-screen="loading">
+
+        <!-- One message at a time: signed out, not set up, alone, intro, waiting, home. -->
+        <section data-on="message" class="flex-1 min-h-0 flex flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+            <div id="scene" class="flex-1 min-h-0 flex items-center justify-center"></div>
+            <h1 id="title" tabindex="-1" class="m-0 text-[2.1rem] leading-[1.08] font-bold text-balance outline-none"></h1>
+            <p id="text" class="mt-2 mb-0 text-[1.08rem] leading-snug max-w-[36ch] text-pretty"></p>
+            <a id="link" class="btn mt-5" hidden></a>
+            <div id="buttons" class="mt-5 grid gap-3"></div>
+            <div id="quiet" class="mt-1 flex flex-wrap gap-x-6"></div>
+        </section>
+
+        <!-- iPhone in a browser: how to put it on the Home Screen. The pictures are what to look for. -->
+        <section data-on="install" class="flex-1 min-h-0 overflow-y-auto flex flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+            <h1 id="install-title" tabindex="-1" class="m-0 mt-auto text-[2.1rem] leading-[1.08] font-bold text-balance outline-none">Put Midva on your Home Screen</h1>
+            <p class="mt-2 mb-0 text-[1.08rem] leading-snug text-pretty">On an iPhone, that’s what lets it tell you when something arrives.</p>
+            <ol class="steps">
+                <li>
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 19h-4v21h22V19h-4M24 30V8M17 14l7-7 7 7"/></svg>
+                    <span>Tap <b>Share</b>. If you don’t see it, tap the three dots first.</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="8"/><path d="M24 17v14M17 24h14"/></svg>
+                    <span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</span>
+                </li>
+                <li>
+                    <img src="icon-192.png" alt="" width="60" height="60">
+                    <span>Open Midva from there. You may need to sign in once more.</span>
+                </li>
+            </ol>
+            <button id="install-skip" type="button" class="btn-quiet mt-3 mb-auto">Not now</button>
+        </section>
+
+        <!-- The builder -->
+        <section data-on="builder" class="flex-1 min-h-0 flex flex-col">
+            <header class="shrink-0 flex items-center justify-between gap-3 pl-5 pr-3 pt-[max(.6rem,env(safe-area-inset-top))]">
+                <h1 id="builder-title" class="m-0 text-[1.35rem] font-bold leading-tight truncate"></h1>
+                <button id="done" type="button" class="btn btn-small shrink-0">Done</button>
+            </header>
+            <div id="preview" class="preview shrink-0 flex justify-center"></div>
+            <div class="sheet flex-1 min-h-0 flex flex-col bg-sheet">
+                <div id="tabs" role="tablist" aria-label="What to change" class="tabs shrink-0 flex overflow-x-auto px-3"></div>
+                <div id="choices" role="tabpanel" class="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]"></div>
+            </div>
+        </section>
+
+        <!-- The reveal: two sheets of paper that slide apart -->
+        <section data-on="reveal" class="flex-1 min-h-0 relative overflow-hidden">
+            <div id="reveal-scene" class="absolute inset-0 flex items-center px-3"></div>
+            <div id="doors" class="absolute inset-0">
+                <div class="door door-left"></div>
+                <div class="door door-right"></div>
+                <div class="door-label absolute inset-0 flex flex-col items-center justify-center text-center px-8 text-sheet">
+                    <h1 class="m-0 text-[2.3rem] leading-[1.05] font-bold text-balance">You’re both ready</h1>
+                    <button id="open" type="button" class="btn mt-6 !w-auto px-10">Open it</button>
+                </div>
+            </div>
+            <div id="after" class="absolute inset-x-0 bottom-0 px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+                <h1 id="after-title" tabindex="-1" class="m-0 text-[2.1rem] leading-[1.08] font-bold outline-none">Here you both are</h1>
+                <p id="after-text" class="mt-2 mb-0 text-[1.08rem] leading-snug"></p>
+                <button id="keep" type="button" class="btn mt-5">Lovely</button>
+            </div>
+        </section>
+
+        <p id="status" role="status" class="status m-0"></p>
+    </main>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>

@@ -191,7 +191,7 @@ check('signed-in non-admin is 403 on writes', $res['status'] === 403, "got {$res
 $res = request('PUT', API . '?resource=dose', $GUEST_SID, ['med_id' => 1, 'day' => DAY_A, 'slot' => 0, 'taken' => true]);
 check('signed-in non-admin is 403 on dose writes', $res['status'] === 403, "got {$res['status']}");
 
-$res = request('GET', API . '?resource=state', $ADMIN_SID);
+$res = request('GET', API . '?resource=state&day=' . DAY_A, $ADMIN_SID);
 check('admin reads state (200)', $res['status'] === 200, "got {$res['status']}");
 check('state carries meds, taken and history', is_array($res['body'])
     && isset($res['body']['meds'], $res['body']['taken'], $res['body']['history'], $res['body']['day']));
@@ -312,7 +312,9 @@ check('state reports the taken slot', count($mine) === 1 && $mine[0]['slot'] ===
 
 $res = request('PUT', API . '?resource=dose', $ADMIN_SID, ['med_id' => $magId, 'day' => DAY_A, 'slot' => 0, 'taken' => false]);
 check('releasing a dose returns 200 and no stamp', $res['status'] === 200
-    && ($res['body']['taken'] ?? null) === false && ($res['body']['taken_at'] ?? 'x') === null);
+    && ($res['body']['taken'] ?? null) === false
+    // Not `?? 'x'`: that reads a present null as missing, so it could never pass.
+    && array_key_exists('taken_at', $res['body']) && $res['body']['taken_at'] === null, json_encode($res['body']));
 
 $res = request('PUT', API . '?resource=dose', $ADMIN_SID, ['med_id' => $magId, 'day' => DAY_A, 'slot' => 0, 'taken' => false]);
 check('releasing it again is a no-op, not an error', $res['status'] === 200, "got {$res['status']}");
