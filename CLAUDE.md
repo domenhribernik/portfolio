@@ -48,7 +48,10 @@ All page directories live under [views/](views/), **named to match their URL pat
 
 **Unlisted private tools.** These are intentionally not registered in `components/project-data.js`, not linked from `index.html`, and not in the main navbar. Do not add them to any of those:
 
-`account`, `admin`, `dashboard`, `download`, `list`, `masaza`, `medication`, `pricing`, `seo`, `vrata`, and `iliana` (which holds `iliana/anniversary` and `iliana/valentine`).
+`account`, `admin`, `dashboard`, `download`, `list`, `masaza`, `medication`, `midva`, `pricing`, `seo`, `vrata`, and `iliana` (which holds `iliana/anniversary` and `iliana/valentine`).
+
+`midva` also stays out of `robots.txt` (a `Disallow` would announce it), and the privacy page
+describes what it stores without naming it. `tests/midva-private.test.mjs` holds both.
 
 `december22` to `december25` are the same but stricter, printed on QR codes: no analytics, no
 consent banner, no footer, and not in `robots.txt` either (a `Disallow` would announce them).
