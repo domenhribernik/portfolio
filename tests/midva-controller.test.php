@@ -38,6 +38,7 @@ const DB_PASS  = 'R2miswz1pNKOxdl4';
 const DOC_ROOT = __DIR__ . '/..';
 const HOST     = '127.0.0.1';
 const PORT     = 8974;
+const STUB     = '127.0.0.1:8975'; // stands in for Apple, nothing leaves this machine
 const API      = 'http://' . HOST . ':' . PORT . '/app/controllers/midva-controller.php';
 
 $A = str_repeat('a', 64);
@@ -55,7 +56,7 @@ function check(string $name, bool $cond, string $detail = ''): void
 }
 
 /** @return array{status:int, body:mixed, raw:string, headers:string} */
-function request(string $method, ?string $sid = null, mixed $body = null, array $extra = []): array
+function request(string $method, ?string $sid = null, mixed $body = null, array $extra = [], string $query = ''): array
 {
     $headers = $extra;
     if ($sid !== null) $headers[] = 'Cookie: portfolio_sid=' . $sid;
@@ -65,7 +66,7 @@ function request(string $method, ?string $sid = null, mixed $body = null, array 
         $opts['content'] = is_string($body) ? $body : json_encode($body);
     }
     $opts['header'] = implode("\r\n", $headers);
-    $raw = (string) @file_get_contents(API, false, stream_context_create(['http' => $opts]));
+    $raw = (string) @file_get_contents(API . $query, false, stream_context_create(['http' => $opts]));
     $head = implode("\n", $http_response_header ?? []);
     preg_match('#^HTTP/\S+\s+(\d{3})#', $head, $m);
     return ['status' => (int) ($m[1] ?? 0), 'body' => json_decode($raw, true), 'raw' => $raw, 'headers' => $head];
@@ -102,7 +103,12 @@ $pdo->exec('INSERT INTO midva_couples () VALUES ()');
 $coupleId = (int) $pdo->lastInsertId();
 $pdo->exec("INSERT INTO midva_members (couple_id, user_id, slot) VALUES ($coupleId, $adminId, 'a')");
 
+$stubLog = tempnam(sys_get_temp_dir(), 'midva-push-');
+$phone = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']);
 $env = array_merge(getenv(), [
+    'VAPID_PRIVATE_KEY' => rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '='),
+    'WEB_PUSH_ALLOW' => STUB, 'MIDVA_URL' => 'https://midva.test/views/midva/',
+    'STUB_DSN' => DB_DSN, 'STUB_USER' => DB_USER, 'STUB_PASS' => DB_PASS, 'STUB_LOG' => $stubLog,
     'DB_HOST' => '127.0.0.1', 'DB_PORT' => '3306', 'DB_NAME' => 'portfolio', 'DB_CHARSET' => 'utf8mb4',
     'DB_USER_W' => DB_USER, 'DB_PASS_W' => DB_PASS, 'DB_USER_R' => DB_USER, 'DB_PASS_R' => DB_PASS,
 ]);
@@ -111,14 +117,22 @@ $server = proc_open(
     [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
     $pipes, null, $env
 );
+$stub = proc_open(
+    [PHP_BINARY, '-d', 'variables_order=EGPCS', '-S', STUB, __DIR__ . '/fixtures/push-stub.php'],
+    [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+    $stubPipes, null, $env
+);
 $otherCouple = null;
-register_shutdown_function(function () use ($pdo, $server, $coupleId, &$otherCouple, $outsiderId, $otherId, $names, $rename) {
+register_shutdown_function(function () use ($pdo, $server, $stub, $stubLog, $coupleId, &$otherCouple, $outsiderId, $otherId, $names, $rename) {
     proc_terminate($server);
+    proc_terminate($stub);
+    @unlink($stubLog);
+    $pdo->exec("DELETE FROM midva_push_subscriptions WHERE push_endpoint LIKE 'http://" . STUB . "/%'");
     $pdo->exec("DELETE FROM midva_couples WHERE id IN ($coupleId, " . (int) $otherCouple . ')');
     $pdo->exec("DELETE FROM users WHERE id IN ($outsiderId, $otherId)");
     foreach ($names as $id => $name) $rename->execute([$name, $id]);
 });
-for ($i = 0; $i < 50 && !@fsockopen(HOST, PORT); $i++) usleep(100000);
+for ($i = 0; $i < 50 && !(@fsockopen(HOST, PORT) && @fsockopen('127.0.0.1', 8975)); $i++) usleep(100000);
 
 $ada = [
     'skin' => 'tone-2', 'face' => 'round', 'hair' => 'long-side', 'hairColor' => 'auburn',
@@ -272,6 +286,102 @@ check('they see none of it', $r['status'] === 200 && $r['body']['received'] === 
 check('and cannot open it by guessing its number', $patch($OUTSIDER, $newest) === 404 && $rows()[4]['opened_at'] === null);
 request('POST', $OUTSIDER, ['type' => 'flowers', 'key' => $key('5')]);
 check('what they send stays with them', request('GET', $A)['body']['received']['id'] === (int) $rows()[3]['id'] && count($rows()) === 5);
+
+echo "Notifications\n";
+$b64 = fn (string $s) => rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
+$ec = openssl_pkey_get_details($phone)['ec'];
+$phonePublic = "\x04" . str_pad($ec['x'], 32, "\0", STR_PAD_LEFT) . str_pad($ec['y'], 32, "\0", STR_PAD_LEFT);
+$phoneAuth = random_bytes(16);
+$device = fn (string $path) => ['endpoint' => 'http://' . STUB . $path, 'expirationTime' => null, 'keys' => ['p256dh' => $b64($phonePublic), 'auth' => $b64($phoneAuth)]];
+$subscribe = fn (?string $sid, mixed $body, array $extra = []) => request('POST', $sid, $body, $extra, '?resource=push');
+$subs = fn () => $pdo->query("SELECT * FROM midva_push_subscriptions WHERE push_endpoint LIKE 'http://" . STUB . "/%' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+$pushes = function () use ($stubLog) {
+    $all = array_map(fn ($l) => json_decode($l, true), array_filter(explode("\n", (string) file_get_contents($stubLog))));
+    file_put_contents($stubLog, '');
+    return array_values($all);
+};
+$n = 0;
+$sendFlowers = function (string $sid) use (&$n) {
+    return request('POST', $sid, ['type' => 'flowers', 'key' => str_pad(dechex(++$n), 32, 'c', STR_PAD_LEFT)]);
+};
+/** What a phone does with it: RFC 8291 from the other side. */
+$open = function (string $body) use ($phone, $phonePublic, $phoneAuth): ?array {
+    $salt = substr($body, 0, 16);
+    $theirs = substr($body, 21, 65);
+    $pem = "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode(hex2bin('3059301306072a8648ce3d020106082a8648ce3d030107034200') . $theirs)) . "-----END PUBLIC KEY-----\n";
+    $ikm = hash_hkdf('sha256', openssl_pkey_derive($pem, $phone, 32), 32, "WebPush: info\0" . $phonePublic . $theirs, $phoneAuth);
+    $plain = openssl_decrypt(substr($body, 86, -16), 'aes-128-gcm', hash_hkdf('sha256', $ikm, 16, "Content-Encoding: aes128gcm\0", $salt),
+        OPENSSL_RAW_DATA, hash_hkdf('sha256', $ikm, 12, "Content-Encoding: nonce\0", $salt), substr($body, -16));
+    return $plain === false ? null : json_decode(rtrim($plain, "\x02"), true);
+};
+
+check('signed out cannot subscribe', $subscribe(null, $device('/201/x'))['status'] === 401);
+check('a cross-origin subscribe is refused', $subscribe($B, $device('/201/x'), ['Origin: https://evil.example'])['status'] === 403);
+check('an address that is no push service is 422', $subscribe($B, ['endpoint' => 'http://127.0.0.1:3306/x'] + $device('/201/x'))['status'] === 422);
+check('a body with no keys is 422', $subscribe($B, ['endpoint' => 'http://' . STUB . '/201/x'])['status'] === 422 && $subscribe($B, ['endpoint' => 'http://' . STUB . '/201/x', 'keys' => 'x'])['status'] === 422);
+check('none of those were kept', $subs() === []);
+check('R11: sending works with nobody subscribed', $sendFlowers($A)['status'] === 200 && $pushes() === []);
+
+$r = $subscribe($B, $device('/201/phone'));
+check('B turns them on, and nothing is echoed back', $r['status'] === 200 && $r['body'] === ['ok' => true], $r['raw']);
+$subscribe($B, $device('/201/phone'));
+check('saying so again on the next visit keeps one row', count($subs()) === 1);
+$r = $sendFlowers($A);
+$got = $pushes();
+$id = (int) $pdo->query('SELECT MAX(id) FROM midva_moments')->fetchColumn();
+$total = (int) $pdo->query('SELECT COUNT(*) FROM midva_moments')->fetchColumn();
+check('A sends, and one push goes out', $r['status'] === 200 && count($got) === 1 && $got[0]['method'] === 'POST', (string) count($got));
+check('R1: it was already saved when the push arrived', ($got[0]['saved'] ?? 0) === $total);
+$message = $open(base64_decode($got[0]['body']));
+check('B\'s phone can read it: who, and which moment', $message === ['web_push' => 8030, 'notification' => [
+    'title' => 'Ada brought you something', 'navigate' => "https://midva.test/views/midva/?moment=$id", 'tag' => 'midva-moment',
+]], (string) json_encode($message));
+check('and nobody on the way can', !str_contains(base64_decode($got[0]['body']), 'Ada') && !str_contains(json_encode($got[0]['headers']), 'Ada'));
+$h = $got[0]['headers'];
+check('the headers are what Apple asks for', $h['ttl'] === '86400' && $h['urgency'] === 'high' && $h['content-encoding'] === 'aes128gcm'
+    && preg_match('/^[A-Za-z0-9_-]{1,32}$/D', $h['topic']) && preg_match('/^vapid t=[\w-]+\.[\w-]+\.[\w-]+, k=[\w-]{87}$/D', $h['authorization']), json_encode($h));
+$key1 = ['type' => 'flowers', 'key' => str_pad(dechex($n), 32, 'c', STR_PAD_LEFT)];
+check('R4: pressing again does not notify again', request('POST', $A, $key1)['status'] === 200 && $pushes() === []);
+$sendFlowers($A);
+check('the token is reused, not made anew each time', $pushes()[0]['headers']['authorization'] === $h['authorization']);
+$pdo->exec("UPDATE midva_push_subscriptions SET vapid_jwt_at = vapid_jwt_at - INTERVAL 13 HOUR WHERE push_endpoint LIKE 'http://" . STUB . "/%'");
+$sendFlowers($A);
+check('until it is old', $pushes()[0]['headers']['authorization'] !== $h['authorization']);
+$r = $sendFlowers($B);
+check('the sender is not notified of their own, and no name still reads well', $r['status'] === 200 && $pushes() === []);
+$subscribe($A, $device('/201/tablet'));
+$sendFlowers($B);
+$got = $pushes();
+check('A gets only what is A\'s, from "your partner"', count($got) === 1 && $got[0]['path'] === '/201/tablet' && $open(base64_decode($got[0]['body']))['notification']['title'] === 'Your partner brought you something');
+$subscribe($B, $device('/201/tablet'));
+check('a device belongs to whoever signed in on it last', count($subs()) === 2 && (int) $subs()[1]['user_id'] === $guestId);
+
+echo "When a push service says no\n";
+$subscribe($B, $device('/410/old'));
+$subscribe($B, $device('/404/older'));
+$subscribe($B, $device('/500/broken'));
+$r = $sendFlowers($A);
+$paths = array_column($subs(), 'push_endpoint');
+check('R1: a push that fails does not lose the moment', $r['status'] === 200 && $r['body']['sent'] !== null && str_ends_with($r['raw'], '}'), $r['raw']);
+check('all five were tried', count($pushes()) === 5);
+check('R10: 404 and 410 are forgotten', !preg_grep('#/4\d\d/#', $paths));
+check('a passing failure is not', count(preg_grep('#/500/#', $paths)) === 1);
+$pdo->exec("UPDATE midva_push_subscriptions SET push_endpoint = 'http://127.0.0.1:9/dead' WHERE push_endpoint LIKE '%/500/broken'");
+check('an address it would refuse today is never called', $sendFlowers($A)['status'] === 200 && count($pushes()) === 2);
+$pdo->exec("DELETE FROM midva_push_subscriptions WHERE push_endpoint = 'http://127.0.0.1:9/dead'");
+$export = (string) file_get_contents('http://' . HOST . ':' . PORT . '/app/controllers/auth-controller.php?action=export', false,
+    stream_context_create(['http' => ['header' => "Cookie: portfolio_sid=$B", 'ignore_errors' => true]]));
+check('the export lists the devices but holds nothing that could reach them', count(json_decode($export, true)['data']['midva_push_subscriptions'] ?? []) === 2
+    && !str_contains($export, STUB) && !str_contains($export, $b64($phoneAuth)) && !str_contains($export, 'vapid') && !str_contains($export, $b64($phonePublic)));
+
+echo "R9: opening the exact moment\n";
+$ask = fn (string $sid, string $id) => request('GET', $sid, null, [], "?moment=$id")['body'];
+$old = (int) $rows()[0]['id'];
+$r = $ask($B, (string) $old);
+check('an old one is still there for B', $r['asked'] === ['id' => $old, 'type' => 'flowers', 'opened' => false] && $r['received']['id'] !== $old, json_encode($r['asked']));
+check('not for its sender, nor another couple', $ask($A, (string) $old)['asked'] === null && $ask($OUTSIDER, (string) $old)['asked'] === null);
+check('a made up one is nothing', $ask($B, '99999999')['asked'] === null && $ask($B, 'x')['asked'] === null);
+check('without the question there is no answer', !array_key_exists('asked', request('GET', $B)['body']));
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

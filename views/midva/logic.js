@@ -23,6 +23,29 @@ export function homeOf(state) {
 /** Whether the page has anything new to draw. A poll that says the same thing changes nothing. */
 export const sameState = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+/**
+ * Where this device is with notifications. `none` means there is nothing to
+ * offer, so nothing about them is shown: everything works without.
+ */
+export function noticeStep({ iphone, installed, able, permission, subscribed, key }) {
+    // An iPhone in a browser cannot be notified at all until it is on the Home Screen.
+    if (iphone && !installed) return 'install';
+    if (!able || !key) return 'none';
+    if (permission === 'denied') return 'blocked';
+    // Someone who said yes is only offered it again once it is known to have broken.
+    return permission === 'granted' && subscribed !== false ? 'on' : 'ask';
+}
+
+/** iPads say they are Macs, and no Mac has a touch screen. */
+export const isIphone = ({ userAgent = '', platform = '', maxTouchPoints = 0 }) =>
+    /iPhone|iPad|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
+
+/** The moment a notification was about, from the address it opened. */
+export function askedFor(search) {
+    const id = new URLSearchParams(search).get('moment') ?? '';
+    return /^[1-9]\d{0,9}$/.test(id) ? Number(id) : null;
+}
+
 /** "Flowers from {name}", or "Flowers from your partner" for someone with no name set. */
 export function withName(text, name) {
     const out = text.replace('{name}', () => name ?? 'your partner');

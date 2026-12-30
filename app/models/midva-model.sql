@@ -67,3 +67,23 @@ CREATE TABLE IF NOT EXISTS midva_moments (
     CONSTRAINT fk_mo_sender FOREIGN KEY (sender_id)
         REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One row per phone or browser that said yes to notifications. Everything here
+-- but the owner is a credential: never print it, log it or export it.
+--
+-- vapid_jwt is the signed token last used for this row. Push services want it
+-- reused rather than made anew for every message.
+CREATE TABLE IF NOT EXISTS midva_push_subscriptions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    endpoint_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    push_endpoint VARCHAR(1024) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    p256dh VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    push_auth VARCHAR(40) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    vapid_jwt VARCHAR(600) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
+    vapid_jwt_at DATETIME DEFAULT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_mps_user (user_id),
+    CONSTRAINT fk_mps_user FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

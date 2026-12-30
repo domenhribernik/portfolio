@@ -14,12 +14,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 require_once __DIR__ . '/../config/dev-mode.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/auth.php';
+require_once __DIR__ . '/../services/web-push-service.php';
 
 /** The parts a recipe may use. The page draws the same ids, and a test holds the two together. */
 const PARTS_FILE = __DIR__ . '/../../views/midva/parts.json';
 /** Every moment there is. A new one is an entry in this file, nothing here changes. */
 const MOMENTS_FILE = __DIR__ . '/../../views/midva/moments.json';
 const MAX_BODY_BYTES = 4096;
+/** Most phones and browsers one person is notified on, newest first. */
+const MAX_DEVICES = 10;
 
 // The gate is membership of a couple, not a project role. A site admin passes
 // every role check, and must still never see into a couple they are not in.
@@ -33,12 +36,15 @@ try {
     }
     switch ($_SERVER['REQUEST_METHOD']) {
         case 'GET':
-            sendJson(coupleState($couple));
+            sendJson(coupleState($couple) + askedMoment($couple));
             // no break: sendJson exits
         case 'PUT':
             saveCharacter($couple);
             // no break: saveCharacter exits
         case 'POST':
+            if (($_GET['resource'] ?? null) === 'push') {
+                saveSubscription($couple);
+            }
             sendMoment($couple);
             // no break: sendMoment exits
         case 'PATCH':
@@ -129,6 +135,8 @@ function coupleState(array $couple): array
         'revealed' => $revealed,
         'moments'  => array_values($kinds),
         'received' => $revealed ? latestMoment($couple, 'partner') : null,
+        // Null when no key is configured, and the page then never offers notifications.
+        'pushKey'  => WebPushService::fromEnv()?->publicKey(),
         // Only that it was sent. Whether it was opened is not the sender's to know.
         'sent'     => $sent === null ? null : ['type' => $sent['type'], 'sentAt' => $sent['sentAt']],
     ];
@@ -171,6 +179,31 @@ function latestMoment(array $couple, string $from): ?array
     ];
 }
 
+/**
+ * ?moment=ID, from a tapped notification: that exact moment, even if it has
+ * ended or been replaced since. Null if it was never for this person.
+ */
+function askedMoment(array $couple): array
+{
+    if (!isset($_GET['moment'])) {
+        return [];
+    }
+    $id = filter_var($_GET['moment'], FILTER_VALIDATE_INT);
+    if ($id === false || $couple['partner'] === null) {
+        return ['asked' => null];
+    }
+    $stmt = Database::write()->prepare(
+        'SELECT id, type, opened_at FROM midva_moments WHERE id = ? AND couple_id = ? AND sender_id = ?'
+    );
+    $stmt->execute([$id, $couple['id'], $couple['partner']['id']]);
+    $row = $stmt->fetch();
+    return ['asked' => !$row || !isset(momentKinds()[$row['type']]) ? null : [
+        'id'     => (int) $row['id'],
+        'type'   => $row['type'],
+        'opened' => $row['opened_at'] !== null,
+    ]];
+}
+
 function readBody(): array
 {
     $raw = (string) file_get_contents('php://input', false, null, 0, MAX_BODY_BYTES + 1);
@@ -202,12 +235,105 @@ function sendMoment(array $couple): void
     }
 
     $hours = (int) $kind['expiresAfterHours'];
-    Database::write()->prepare(
+    $insert = Database::write()->prepare(
         "INSERT INTO midva_moments (couple_id, sender_id, type, client_key, sent_at, expires_at)
          VALUES (?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP() + INTERVAL $hours HOUR)
          ON DUPLICATE KEY UPDATE id = id"
-    )->execute([$couple['id'], $couple['me']['id'], $type, $key]);
-    sendJson(coupleState($couple));
+    );
+    $insert->execute([$couple['id'], $couple['me']['id'], $type, $key]);
+    $id = $insert->rowCount() === 1 ? (int) Database::write()->lastInsertId() : null;
+
+    // It is saved and the sender is told. Only now does anyone try to notify,
+    // and nothing that goes wrong there can reach this answer.
+    ignore_user_abort(true);
+    echo json_encode(coupleState($couple), JSON_UNESCAPED_UNICODE);
+    if (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    }
+    if ($id !== null) {
+        try {
+            notifyPartner($couple, $kind, $id);
+        } catch (\Throwable $e) {
+            error_log('Midva push: ' . get_class($e));
+        }
+    }
+    exit;
+}
+
+/** One notification on each device the partner turned them on for. */
+function notifyPartner(array $couple, array $kind, int $momentId): void
+{
+    $push = WebPushService::fromEnv();
+    if ($push === null) {
+        return;
+    }
+    $db   = Database::write();
+    $stmt = $db->prepare(
+        'SELECT id, push_endpoint, p256dh, push_auth,
+                IF(vapid_jwt_at > UTC_TIMESTAMP() - INTERVAL 12 HOUR, vapid_jwt, NULL) AS token
+         FROM midva_push_subscriptions WHERE user_id = ? ORDER BY id DESC LIMIT ' . MAX_DEVICES
+    );
+    $stmt->execute([$couple['partner']['id']]);
+
+    // This shape is what iOS 18.4 and later shows by itself. sw.js reads the same.
+    $title   = str_replace('{name}', $couple['me']['name'] ?? 'your partner', $kind['notification']);
+    $page    = getenv('MIDVA_URL') ?: 'https://domenhribernik.com/views/midva/';
+    $message = (string) json_encode([
+        'web_push'     => 8030,
+        'notification' => [
+            'title'    => mb_strtoupper(mb_substr($title, 0, 1)) . mb_substr($title, 1),
+            'navigate' => $page . '?moment=' . $momentId,
+            'tag'      => 'midva-moment',
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    $deadline = time() + 12;
+    foreach ($stmt->fetchAll() as $row) {
+        if (time() >= $deadline) {
+            break;
+        }
+        $token = $row['token'];
+        if ($token === null) {
+            $token = $push->token($row['push_endpoint']);
+            $db->prepare('UPDATE midva_push_subscriptions SET vapid_jwt = ?, vapid_jwt_at = UTC_TIMESTAMP() WHERE id = ?')
+                ->execute([$token, $row['id']]);
+        }
+        $status = $push->send(
+            ['endpoint' => $row['push_endpoint'], 'p256dh' => $row['p256dh'], 'auth' => $row['push_auth']],
+            $message,
+            (int) $kind['expiresAfterHours'] * 3600,
+            'midva-moment',
+            $token
+        );
+        if ($status === 404 || $status === 410) {
+            $db->prepare('DELETE FROM midva_push_subscriptions WHERE id = ?')->execute([$row['id']]);
+        } elseif ($status < 200 || $status > 299) {
+            error_log("Midva push: the push service answered $status");
+        }
+    }
+}
+
+/** Body: a browser's PushSubscription. A device belongs to whoever is signed in on it now. */
+function saveSubscription(array $couple): void
+{
+    if (WebPushService::fromEnv() === null) {
+        sendError('Notifications are not set up yet', 503);
+    }
+    $body     = readBody();
+    $endpoint = $body['endpoint'] ?? null;
+    $p256dh   = $body['keys']['p256dh'] ?? null;
+    $auth     = $body['keys']['auth'] ?? null;
+    if (!WebPushService::isValid($endpoint, $p256dh, $auth)) {
+        sendError('This browser can’t be notified', 422);
+    }
+    // The page repeats this on every visit. Same keys means the token still holds.
+    Database::write()->prepare(
+        'INSERT INTO midva_push_subscriptions (user_id, endpoint_hash, push_endpoint, p256dh, push_auth)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+             user_id = VALUES(user_id), p256dh = VALUES(p256dh), push_auth = VALUES(push_auth)'
+    )->execute([$couple['me']['id'], hash('sha256', $endpoint), $endpoint, $p256dh, $auth]);
+    sendJson(['ok' => true]);
 }
 
 /** Body {opened: id}. Only the person it was for can open it, and only the first time counts. */

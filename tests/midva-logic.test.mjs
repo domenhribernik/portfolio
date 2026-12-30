@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    choose, createSaver, createSender, editing, homeOf, isChosen, phaseOf, sentLine, withName,
+    askedFor, choose, createSaver, createSender, editing, homeOf, isChosen, isIphone, noticeStep, phaseOf, sentLine, withName,
 } from '../views/midva/logic.js';
 import { DEFAULT, PARTS } from '../views/midva/character.js';
 
@@ -155,4 +155,36 @@ test('a key that cannot be made does not block the next try', async () => {
     await assert.rejects(sender.send('flowers'));
     broken = false;
     assert.equal(await sender.send('flowers'), 'ok');
+});
+
+test('an iPhone in a browser is shown the Home Screen, and nothing is offered where nothing works', () => {
+    const ready = { iphone: true, installed: true, able: true, permission: 'default', subscribed: null, key: 'k' };
+    assert.equal(noticeStep({ ...ready, installed: false }), 'install');
+    assert.equal(noticeStep({ ...ready, installed: false, able: false, key: null }), 'install');
+    assert.equal(noticeStep(ready), 'ask');
+    assert.equal(noticeStep({ ...ready, able: false }), 'none');
+    assert.equal(noticeStep({ ...ready, key: null }), 'none');
+    assert.equal(noticeStep({ ...ready, permission: 'denied' }), 'blocked');
+    assert.equal(noticeStep({ ...ready, iphone: false, installed: false }), 'ask');
+});
+
+test('someone who said yes is only offered it again once it has broken', () => {
+    const yes = { iphone: false, installed: false, able: true, permission: 'granted', key: 'k' };
+    assert.equal(noticeStep({ ...yes, subscribed: null }), 'on');
+    assert.equal(noticeStep({ ...yes, subscribed: true }), 'on');
+    assert.equal(noticeStep({ ...yes, subscribed: false }), 'ask');
+});
+
+test('iPhones and iPads are told apart from Macs', () => {
+    assert.ok(isIphone({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)', platform: 'iPhone', maxTouchPoints: 5 }));
+    assert.ok(isIphone({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 5 }));
+    assert.ok(!isIphone({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', platform: 'MacIntel', maxTouchPoints: 0 }));
+    assert.ok(!isIphone({ userAgent: 'Mozilla/5.0 (Linux; Android 16)', platform: 'Linux armv8l', maxTouchPoints: 5 }));
+});
+
+test('only a plain number in the address is a moment', () => {
+    assert.equal(askedFor('?moment=42'), 42);
+    for (const odd of ['', '?moment=', '?moment=0', '?moment=-1', '?moment=1e3', '?moment=4&moment', '?moment=x', '?moment=99999999999']) {
+        assert.equal(askedFor(odd), odd === '?moment=4&moment' ? 4 : null, odd);
+    }
 });

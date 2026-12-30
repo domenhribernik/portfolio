@@ -6,7 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Midva</title>
     <meta name="theme-color" content="#9fd0d8">
-    <link rel="icon" type="image/x-icon" href="../../assets/favicon.ico">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Midva">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <!-- base-style.css is deliberately NOT linked: its body gradient would sit
          over this page's own paper ground. -->
     <link rel="stylesheet" href="../../assets/fonts/fonts.css">
@@ -31,6 +36,27 @@
             <a id="link" class="btn mt-5" hidden></a>
             <div id="buttons" class="mt-5 grid gap-3"></div>
             <div id="quiet" class="mt-1 flex flex-wrap gap-x-6"></div>
+        </section>
+
+        <!-- iPhone in a browser: how to put it on the Home Screen. The pictures are what to look for. -->
+        <section data-on="install" class="flex-1 min-h-0 overflow-y-auto flex flex-col px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.75rem,env(safe-area-inset-bottom))]">
+            <h1 id="install-title" tabindex="-1" class="m-0 mt-auto text-[2.1rem] leading-[1.08] font-bold text-balance outline-none">Put Midva on your Home Screen</h1>
+            <p class="mt-2 mb-0 text-[1.08rem] leading-snug text-pretty">On an iPhone, that’s what lets it tell you when something arrives.</p>
+            <ol class="steps">
+                <li>
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 19h-4v21h22V19h-4M24 30V8M17 14l7-7 7 7"/></svg>
+                    <span>Tap <b>Share</b>. If you don’t see it, tap the three dots first.</span>
+                </li>
+                <li>
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="30" rx="8"/><path d="M24 17v14M17 24h14"/></svg>
+                    <span>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</span>
+                </li>
+                <li>
+                    <img src="icon-192.png" alt="" width="60" height="60">
+                    <span>Open Midva from there. You may need to sign in once more.</span>
+                </li>
+            </ol>
+            <button id="install-skip" type="button" class="btn-quiet mt-3 mb-auto">Not now</button>
         </section>
 
         <!-- The builder -->

@@ -2,13 +2,16 @@
 import { gatedFetch, loginUrl } from '../../components/auth-gate.js';
 import { ART, DEFAULT, PARTS, complete, pair, portrait } from './character.js';
 import {
-    choose, createSaver, createSender, editing, homeOf, isChosen, phaseOf, sameState, sentLine, withName,
+    askedFor, choose, createSaver, createSender, editing, homeOf, isChosen, noticeStep, phaseOf, sameState, sentLine, withName,
 } from './logic.js';
+import { device, keepOn, onNotice, turnOn } from './notify.js';
 import { play, still } from './scene.js';
 
 const API = '../../app/controllers/midva-controller.php';
 const POLL_MS = { alone: 5000, waiting: 5000, home: 10000 };
 const MET_KEY = 'midva-met';
+const NO_INSTALL_KEY = 'midva-install-later';
+const ASKED_KEY = 'midva-notices-asked';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -34,29 +37,33 @@ let building = false;
 let playing = false;
 let drawn = false; // whether what is on screen came from the state, not from an error
 let poll = null;
+let asked = askedFor(location.search); // the moment a tapped notification was about
+let kept = false;
 
 const partner = () => state?.partner?.name ?? 'your partner';
 const capital = (s) => s[0].toUpperCase() + s.slice(1);
 
-// ----- storage: only whether this phone has played the reveal -----
-const met = () => { try { return localStorage.getItem(MET_KEY) === '1'; } catch { return false; } };
-const setMet = () => { try { localStorage.setItem(MET_KEY, '1'); } catch { /* it plays again, no harm */ } };
+// ----- storage: only what this phone has already been shown -----
+const seen = (key) => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
+const setSeen = (key) => { try { localStorage.setItem(key, '1'); } catch { /* it is shown again, no harm */ } };
+const met = () => seen(MET_KEY);
+const forgetMet = () => { try { localStorage.removeItem(MET_KEY); } catch { /* nothing was kept */ } };
 
 // ----- server -----
-async function call(method, job, say) {
+async function call(method, job, say, query = '') {
     let response;
     try {
-        response = await fetch(API, {
+        response = await fetch(API + query, {
             method,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(job),
         });
     } catch {
-        throw new Error(say.offline);
+        throw Object.assign(new Error(say.offline), { ours: true });
     }
     const data = await response.json().catch(() => null);
-    if (response.status === 401) throw new Error('You’ve been signed out. Reload to sign in again.');
-    if (!response.ok || !data) throw Object.assign(new Error(data?.error ?? say.failed), { status: response.status });
+    if (response.status === 401) throw Object.assign(new Error('You’ve been signed out. Reload to sign in again.'), { ours: true });
+    if (!response.ok || !data) throw Object.assign(new Error(data?.error ?? say.failed), { ours: true, status: response.status });
     return data;
 }
 
@@ -87,7 +94,7 @@ const opened = new Set();
 /** Tells the server. If that fails the scene still plays, and the next poll tells it again. */
 function markOpened(id) {
     opened.add(id);
-    state.received.opened = true;
+    if (state.received?.id === id) state.received.opened = true;
     call('PATCH', { opened: id }, {}).catch(() => {});
 }
 
@@ -96,19 +103,30 @@ const saver = createSaver(put, (status, error) => {
 });
 
 function load() {
-    return gatedFetch(API, {}, {
+    // Asked for once the setup is behind them: before that there is nothing to open.
+    return gatedFetch(API + (asked ? `?moment=${asked}` : ''), {}, {
         onSignedOut: () => wall({
             title: 'A little you, on their phone', text: 'Sign in to see your two.',
-            scene: portrait(DEFAULT, { pose: 'wave' }), one: true, link: ['Sign in', loginUrl()],
+            scene: portrait(DEFAULT, { pose: 'wave' }), one: true, link: ['Sign in', loginUrl(location.pathname + location.search)],
         }),
         onForbidden: () => wall({
             title: 'This one is for two people', text: 'Your account isn’t part of a pair here.',
             scene: portrait(DEFAULT, { mood: 'surprised' }), one: true,
         }),
-        onOk: (data) => {
+        onOk: ({ asked: wanted, ...data }) => {
             // Someone may have started drawing or watching while this was on its way.
             if (building || playing) return;
             sender.forget();
+            if (wanted !== undefined && data.revealed && met()) {
+                asked = null;
+                history.replaceState(null, '', location.pathname);
+                if (wanted) {
+                    state = data;
+                    drawn = true;
+                    watch(wanted);
+                    return;
+                }
+            }
             if (data.received && !data.received.opened && opened.has(data.received.id)) {
                 state = data;
                 markOpened(data.received.id);
@@ -119,6 +137,10 @@ function load() {
             }
             state = data;
             show();
+            if (!kept) {
+                kept = true;
+                keepOn(state.pushKey, saveSubscription);
+            }
         },
         // A failed poll keeps what is on screen. Only a failed first load has nothing to show.
         onError: (text) => (state ? schedule() : wall({
@@ -160,6 +182,7 @@ function message({ title, text, scene, one = false, link, buttons = [], quiet = 
     // Only ever our own drawing: recipes hold ids, and complete() drops unknown ones.
     $('scene').innerHTML = scene;
     $('scene').classList.toggle('one', one);
+    $('scene').classList.remove('noticed');
     $('link').hidden = !link;
     if (link) [$('link').textContent, $('link').href] = link;
     fillButtons($('buttons'), 'btn', buttons);
@@ -175,6 +198,13 @@ function schedule() {
 
 function show() {
     drawn = true;
+    // Making each other again, perhaps with someone else: that reveal is a new one.
+    if (!state.revealed) forgetMet();
+    // Before anything is made, so the making happens in the app they will keep.
+    if (step() === 'install' && !seen(NO_INSTALL_KEY)) {
+        install();
+        return;
+    }
     const phase = phaseOf(state, met());
     const theirs = state.partner?.character;
     if (phase === 'alone') {
@@ -206,6 +236,89 @@ function show() {
     schedule();
 }
 
+// ----- notifications -----
+const step = () => noticeStep({ ...device(), key: state.pushKey });
+const saveSubscription = (subscription) => call('POST', subscription, {
+    offline: 'No connection, so they’re not on yet. Try again in a moment.',
+    failed: 'That didn’t work. Try again in a moment.',
+}, '?resource=push');
+
+function install() {
+    clearTimeout(poll);
+    building = false;
+    $('status').textContent = '';
+    screen('install');
+}
+$('install-skip').onclick = () => {
+    setSeen(NO_INSTALL_KEY);
+    show();
+    $('title').focus({ preventScroll: true });
+};
+
+function explain() {
+    clearTimeout(poll);
+    const name = state.partner.name;
+    const later = () => { setSeen(ASKED_KEY); show(); };
+    message({
+        title: `Know when ${partner()} sends you something`,
+        text: 'One notification for each thing they send, and nothing else.',
+        scene: portrait(state.partner.character, { pose: 'wave' }), one: true,
+        buttons: [['Turn on notifications', allow]],
+        quiet: [['Not now', later]],
+    });
+    // Built from nodes, not markup: a name is whatever someone typed.
+    const notice = document.createElement('div');
+    const icon = Object.assign(document.createElement('img'), { src: 'icon-192.png', alt: '' });
+    const words = document.createElement('div');
+    words.append(
+        Object.assign(document.createElement('b'), { textContent: withName(state.moments[0].notification, name) }),
+        Object.assign(document.createElement('span'), { textContent: 'from Midva' }),
+    );
+    notice.className = 'notice';
+    notice.append(icon, words);
+    $('scene').classList.add('noticed');
+    $('scene').prepend(notice);
+}
+
+async function allow() {
+    const buttons = [...$('buttons').children, ...$('quiet').children];
+    for (const node of buttons) node.disabled = true;
+    $('status').textContent = '';
+    try {
+        const yes = await turnOn(state.pushKey, saveSubscription);
+        setSeen(ASKED_KEY);
+        show();
+        if (yes) say('Notifications are on.');
+    } catch (error) {
+        for (const node of buttons) node.disabled = false;
+        // The browser's own errors are written for developers.
+        $('status').textContent = error.ours ? error.message : 'That didn’t work. Try again in a moment.';
+    }
+}
+
+/** For someone who said no to the phone's own question: only the phone can undo that. */
+function blocked() {
+    clearTimeout(poll);
+    message({
+        title: 'Notifications are off',
+        text: device().iphone
+            ? 'To turn them on, open your iPhone’s Settings, then Notifications, then Midva.'
+            : 'To turn them on, allow notifications for this page in your browser’s settings.',
+        scene: portrait(state.partner.character, { mood: 'sleepy' }), one: true,
+        buttons: [['Back', show]],
+    });
+}
+
+function say(text) {
+    $('status').textContent = text;
+    setTimeout(() => { if ($('status').textContent === text) $('status').textContent = ''; }, 4000);
+}
+
+onNotice(({ type, id }) => {
+    if (type === 'open' && id) asked = id;
+    refresh();
+});
+
 // ----- moments -----
 const lessMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const kindOf = (moment) => state.moments.find((kind) => kind.id === moment.type);
@@ -219,16 +332,22 @@ function home() {
         message({
             title: withName(kind.notification, state.partner.name), text: '',
             scene: still(kind.scene, 'arriving', receiving(), kind.prop),
-            buttons: [['Open', watch]],
+            buttons: [['Open', () => watch(state.received)]],
         });
         return;
     }
+    // Once, the first time home is quiet. After that it is a link at the bottom.
+    if (!kind && step() === 'ask' && !seen(ASKED_KEY)) {
+        explain();
+        return;
+    }
+    const offer = { install: ['Get notified', install], ask: ['Get notified', explain], blocked: ['Get notified', blocked] }[step()];
     message({
         title: kind ? withName(kind.after, state.partner.name) : 'The two of you',
         text: sentLine(state.sent, state.moments),
         scene: kind ? still(kind.scene, 'after', receiving(), kind.prop) : pair(state.me.character, state.partner.character),
         buttons: state.moments.map(({ id, label }) => [label, () => send(id)]),
-        quiet: [...(kind ? [['See it again', watch]] : []), ['Change how you look', () => build(state.me.character)]],
+        quiet: [...(kind ? [['See it again', () => watch(state.received)]] : []), ['Change how you look', () => build(state.me.character)], ...(offer ? [offer] : [])],
     });
 }
 
@@ -241,18 +360,29 @@ function start(scene, people, holds, onEnd) {
     });
 }
 
-/** Home is laid out first and its words held back, so nothing moves when the scene ends. */
-function watch() {
-    const kind = kindOf(state.received);
-    if (!state.received.opened) markOpened(state.received.id);
-    home();
+/** What is left after watching one that has ended, or that something newer has replaced. */
+function remember(kind) {
+    message({
+        title: withName(kind.after, state.partner.name), text: '',
+        scene: still(kind.scene, 'after', receiving(), kind.prop),
+        buttons: [['Back', show]],
+    });
+}
+
+/** The words are laid out first and held back, so nothing moves when the scene ends. */
+function watch(moment) {
+    const kind = kindOf(moment);
+    const current = state.received?.id === moment.id;
+    if (!moment.opened) markOpened(moment.id);
+    if (current) home(); else remember(kind);
     app.classList.add('playing');
     for (const id of ['buttons', 'quiet']) $(id).inert = true;
     start(kind.scene, receiving(), kind.prop, () => {
         app.classList.remove('playing');
         for (const id of ['buttons', 'quiet']) $(id).inert = false;
         $('title').focus({ preventScroll: true });
-        schedule();
+        // One from before stays until they tap Back.
+        if (current) schedule();
     });
 }
 
@@ -298,9 +428,10 @@ $('open').onclick = () => {
     $('after').inert = false;
     $('doors').inert = true;
     $('after-title').focus({ preventScroll: true });
-    setMet();
+    setSeen(MET_KEY);
 };
-$('keep').onclick = show;
+// A notification may have been what brought them here.
+$('keep').onclick = () => (asked ? load() : show());
 
 // ----- builder -----
 function build(from) {

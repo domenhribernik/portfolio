@@ -53,6 +53,7 @@ const USER_DATA_TABLES = [
     'midva_characters'     => 'user_id',
     'midva_members'        => 'user_id',
     'midva_moments'        => 'sender_id',
+    'midva_push_subscriptions' => 'user_id',
     'plants'               => 'user_id',
     'recipes'              => 'user_id',
     'recipe_ratings'       => 'user_id',
@@ -72,8 +73,13 @@ const USER_DATA_TABLES = [
  *
  * opened_at is somebody else's: when a partner opened a Midva moment, which the
  * page promises never to tell the person who sent it.
+ *
+ * The push ones are credentials too: whoever holds them can reach the phone.
  */
-const EXPORT_HIDDEN_COLUMNS = ['token_hash', 'password_hash', 'opened_at'];
+const EXPORT_HIDDEN_COLUMNS = [
+    'token_hash', 'password_hash', 'opened_at',
+    'endpoint_hash', 'push_endpoint', 'p256dh', 'push_auth', 'vapid_jwt', 'vapid_jwt_at',
+];
 
 $method   = $_SERVER['REQUEST_METHOD'];
 $action   = $_GET['action'] ?? null;
