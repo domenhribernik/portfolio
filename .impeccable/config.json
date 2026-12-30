@@ -161,6 +161,15 @@
         ],
         "createdAt": "2026-12-18T00:11:59.044Z",
         "reason": "DESIGN.md: paper #f6f2ea is the documented house ground color across the site"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "barlow",
+        "files": [
+          "views/december23/index.html"
+        ],
+        "createdAt": "2026-12-23T10:20:36.478Z",
+        "reason": "Domen, 2026-12-21: the December pages 'don't have to fit my page, they are separate'; each has its own typeface"
       }
     ]
   }
