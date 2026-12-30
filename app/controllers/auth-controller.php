@@ -50,6 +50,10 @@ const USER_DATA_TABLES = [
     'list_collection_access' => 'user_id',
     'list_items'           => 'added_by_user_id',
     'list_purchases'       => 'bought_by_user_id',
+    'midva_characters'     => 'user_id',
+    'midva_members'        => 'user_id',
+    'midva_moments'        => 'sender_id',
+    'midva_push_subscriptions' => 'user_id',
     'plants'               => 'user_id',
     'recipes'              => 'user_id',
     'recipe_ratings'       => 'user_id',
@@ -66,8 +70,16 @@ const USER_DATA_TABLES = [
  * Columns never included in an export. These are credentials, not personal
  * data: handing someone a copy of their own session token hashes tells them
  * nothing about themselves and puts secrets in a file they will email around.
+ *
+ * opened_at is somebody else's: when a partner opened a Midva moment, which the
+ * page promises never to tell the person who sent it.
+ *
+ * The push ones are credentials too: whoever holds them can reach the phone.
  */
-const EXPORT_HIDDEN_COLUMNS = ['token_hash', 'password_hash'];
+const EXPORT_HIDDEN_COLUMNS = [
+    'token_hash', 'password_hash', 'opened_at',
+    'endpoint_hash', 'push_endpoint', 'p256dh', 'push_auth', 'vapid_jwt', 'vapid_jwt_at',
+];
 
 $method   = $_SERVER['REQUEST_METHOD'];
 $action   = $_GET['action'] ?? null;

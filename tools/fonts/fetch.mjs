@@ -18,6 +18,7 @@ import path from 'node:path';
 
 //? Every css2 URL the site used before the fonts were brought in-house.
 const SOURCES = [
+    "https://fonts.googleapis.com/css2?family=Baloo+2:wght@500..700&display=swap",
     "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Martian+Mono:wght@400..700&display=swap",
     "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&display=swap",
     "https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap",

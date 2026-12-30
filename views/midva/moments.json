@@ -1,0 +1,15 @@
+[
+    {
+        "id": "flowers",
+        "label": "Send flowers",
+        "notification": "{name} brought you something",
+        "scene": "handover",
+        "sendScene": "carry-off",
+        "prop": "bouquet",
+        "senderPose": "offering",
+        "receiverPoseAfter": "holding",
+        "after": "Flowers from {name}",
+        "sent": "You sent flowers",
+        "expiresAfterHours": 24
+    }
+]
